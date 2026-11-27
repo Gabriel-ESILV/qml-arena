@@ -1,5 +1,7 @@
 # qml-arena ⚛️ vs 🧠
 
+🔗 **[Voir le site du projet, avec explications et figures interactives](https://gabriel-esilv.github.io/qml-arena/)**
+
 **Les classifieurs quantiques battent-ils vraiment le machine learning classique ?**
 On teste trois modèles quantiques contre trois modèles classiques, à budget de paramètres égal, sur 5 jeux de données. On mesure ensuite ce que le bruit d'un vrai processeur fait aux modèles quantiques, on le corrige par atténuation d'erreurs (ZNE), et on exécute le meilleur **sur un vrai ordinateur quantique IBM (ibm_kingston, 156 qubits)**. Enfin, on mesure jusqu'à 16 qubits **le mur qui bloque le passage à l'échelle** : les barren plateaus.
 
