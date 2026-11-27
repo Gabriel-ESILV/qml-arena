@@ -97,6 +97,38 @@ main, header.hero, footer { margin-left: var(--rail); }
 .answer b { display: block; font-family: var(--display); font-weight: 600; font-size: 15.5px; line-height: 1.35; margin-bottom: 8px; color: var(--ink); }
 @media (max-width: 760px) { .answer { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
 
+
+/* ---------- Labo live */
+.lab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 34px; margin-top: 40px; align-items: start; }
+@media (max-width: 1000px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.map-wrap { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px -30px rgba(227,176,75,0.25); }
+#liveMap { display: block; width: 100%; aspect-ratio: 1 / 1; cursor: crosshair; touch-action: none; }
+.map-tag { position: absolute; left: 14px; top: 12px; font-size: 13px; color: var(--ink-2); background: rgba(16,13,28,0.72); padding: 4px 10px; border-radius: 99px; pointer-events: none; }
+.map-legend { position: absolute; right: 14px; top: 12px; display: flex; gap: 12px; font-size: 13px; color: var(--ink-2); background: rgba(16,13,28,0.72); padding: 4px 10px; border-radius: 99px; pointer-events: none; }
+.map-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+.live-stats { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 1.5fr); gap: 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; }
+.live-stats div { display: flex; flex-direction: column; }
+.live-stats span { font-size: 13px; color: var(--ink-2); }
+.live-stats b { font-family: var(--display); font-weight: 700; font-size: clamp(18px, 1.9vw, 26px); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1.2; }
+.live-stats b#stAcc { color: var(--quantum); }
+.rate { font-size: 13.5px; color: var(--ink-2); margin: 8px 0 18px; min-height: 1.3em; }
+.ctl { margin-bottom: 14px; }
+.ctl > label, .ctl > .lab2 { display: flex; justify-content: space-between; font-size: 14.5px; font-weight: 700; margin-bottom: 6px; }
+.ctl output { font-weight: 400; color: var(--ink-2); }
+.ctl input[type=range] { width: 100%; accent-color: var(--quantum); }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { font: 700 13.5px var(--text); color: var(--ink); background: transparent; border: 1px solid #3A3355; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--quantum); color: var(--bg); border-color: var(--quantum); }
+.actions { display: flex; gap: 10px; margin: 6px 0 4px; }
+.ghost { font: 700 14.5px var(--text); color: var(--ink); background: transparent; border: 1px solid #3A3355; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+.ghost:hover { border-color: var(--quantum); }
+.bloch-box { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+#bloch3d { width: 190px; aspect-ratio: 1 / 1; }
+#blochInfo { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+#blochInfo b { color: var(--ink); }
+.bloch-title { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+.lab-note { font-size: 14.5px; color: var(--ink-2); margin-top: 14px; max-width: 90ch; }
+
 /* ---------- Figures */
 figure { margin: 34px 0; }
 figure.panel { background: var(--bg-2); border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
@@ -179,10 +211,56 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 
 <header class="hero" id="top">
   <div class="wrap">
-    <h1>Quantique contre classique : l'arène.</h1>
-    <p class="lede">Trois modèles quantiques, trois modèles classiques, cinq jeux de données, à taille de modèle égale. Puis un passage sur un vrai processeur IBM de 156 qubits. Voici le score final, et pourquoi.</p>
+    <h1>Un réseau de neurones quantique s'entraîne sous vos yeux.</h1>
+    <p class="lede">Ce n'est pas une vidéo. Votre navigateur simule exactement deux qubits, des centaines de milliers de circuits par seconde, et entraîne le modèle avec la même règle de gradient que sur un processeur IBM. Ajoutez du bruit pour voir ce qui arrive aux vraies machines.</p>
 
-    <div class="board" role="img" aria-label="Score : classique 2 victoires, quantique 1 victoire, 2 égalités">
+    <div class="lab">
+      <div>
+        <div class="map-wrap">
+          <canvas id="liveMap" aria-label="Carte de décision du classifieur quantique, mise à jour à chaque pas d'entraînement. Survolez pour choisir un point."></canvas>
+          <span class="map-tag">Survolez la carte</span>
+          <span class="map-legend"><span><i style="background:#F5C860"></i>classe A</span><span><i style="background:#BBA6FF"></i>classe B</span></span>
+        </div>
+        <p class="lab-note">Chaque pixel est un circuit quantique exécuté pour ce point : la couleur donne la classe prédite, son intensité la confiance |⟨Z⟩|. Le bruit pâlit la carte, les mesures limitées la font scintiller. Essayez la spirale avec 4 couches : le jeu le plus difficile.</p>
+      </div>
+      <div>
+        <div class="live-stats" aria-live="off">
+          <div><span>Époque</span><b id="stEpoch">0</b></div>
+          <div><span>Précision</span><b id="stAcc">0 %</b></div>
+          <div><span>Circuits simulés</span><b id="stEvals">0</b></div>
+        </div>
+        <p class="rate" id="stRate"></p>
+
+        <div class="ctl"><span class="lab2">Données</span>
+          <div class="seg" id="ctlDs" role="group" aria-label="Jeu de données">
+            <button type="button" data-ds="moons" aria-pressed="true">Lunes</button>
+            <button type="button" data-ds="circles" aria-pressed="false">Cercles</button>
+            <button type="button" data-ds="xor" aria-pressed="false">XOR</button>
+            <button type="button" data-ds="spiral" aria-pressed="false">Spirale</button>
+          </div>
+        </div>
+        <div class="ctl"><span class="lab2">Couches du circuit</span>
+          <div class="seg" id="ctlL" role="group" aria-label="Nombre de couches">
+            <button type="button" data-l="1" aria-pressed="false">1</button>
+            <button type="button" data-l="2" aria-pressed="false">2</button>
+            <button type="button" data-l="3" aria-pressed="true">3</button>
+            <button type="button" data-l="4" aria-pressed="false">4</button>
+          </div>
+        </div>
+        <div class="ctl"><label for="ctlNoise">Bruit du processeur, par couche <output id="ctlNoiseV">0 %</output></label><input type="range" id="ctlNoise" min="0" max="0.35" step="0.01" value="0"></div>
+        <div class="ctl"><label for="ctlShots">Mesures par prédiction <output id="ctlShotsV">infini (simulateur parfait)</output></label><input type="range" id="ctlShots" min="0" max="4" step="1" value="0"></div>
+        <div class="actions"><button type="button" class="btn" id="ctlPlay">Pause</button><button type="button" class="ghost" id="ctlReset">Recommencer</button></div>
+
+        <div class="bloch-box">
+          <canvas id="bloch3d" aria-label="Sphère de Bloch du qubit 0 pour le point survolé : trajectoire couche après couche."></canvas>
+          <div><p class="bloch-title">Le qubit 0, couche après couche</p><p id="blochInfo"></p></div>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:90px">Quantique contre classique : le verdict de l'arène</h2>
+    <p class="lede" style="margin-top:0">Trois modèles quantiques, trois modèles classiques, cinq jeux de données, à taille de modèle égale. Puis un passage sur un vrai processeur IBM de 156 qubits.</p>
+    <div class="board" style="margin-top:30px" role="img" aria-label="Score : classique 2 victoires, quantique 1 victoire, 2 égalités">
       <div class="side c"><span class="who">Classique</span><span class="n">2</span></div>
       <div class="mid"><span class="n">2</span><span class="who">égalités</span></div>
       <div class="side q"><span class="who">Quantique</span><span class="n">1</span></div>
@@ -675,5 +753,7 @@ const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isInterse
 document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 })();
 </script>
+<script src="qsim.js"></script>
+<script src="live.js"></script>
 </body>
 </html>
