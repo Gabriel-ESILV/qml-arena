@@ -1,0 +1,11 @@
+{
+  "backend": "fake_torino",
+  "points": 30,
+  "shots": 1000,
+  "precision_materiel": 0.9333,
+  "precision_simulateur_parfait": 0.9333,
+  "signal_moyen_materiel": 0.5903,
+  "signal_moyen_ideal": 0.7555,
+  "attenuation_signal": 0.781,
+  "duree_s": 297.6
+}

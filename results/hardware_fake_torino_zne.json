@@ -1,0 +1,17 @@
+{
+  "backend": "fake_torino",
+  "points": 20,
+  "shots": 1000,
+  "precision_brut": 0.9,
+  "signal_moyen_brut": 0.6028,
+  "signal_moyen_ideal": 0.7641,
+  "attenuation_signal_brut": 0.789,
+  "erreur_vs_ideal_brut": 0.1613,
+  "duree_s_brut": 12.5,
+  "precision_simulateur_parfait": 0.9,
+  "precision_zne": 0.9,
+  "signal_moyen_zne": 0.6815,
+  "attenuation_signal_zne": 0.892,
+  "erreur_vs_ideal_zne": 0.0827,
+  "duree_s_zne": 12.5
+}

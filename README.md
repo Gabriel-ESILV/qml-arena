@@ -1,0 +1,155 @@
+# qml-arena ⚛️ vs 🧠
+
+**Les classifieurs quantiques battent-ils vraiment le machine learning classique ?**
+On teste trois modèles quantiques contre trois modèles classiques, à budget de paramètres égal, sur 5 jeux de données. On mesure ensuite ce que le bruit d'un vrai processeur fait aux modèles quantiques, on le corrige par atténuation d'erreurs (ZNE), et on exécute le meilleur **sur un vrai ordinateur quantique IBM (ibm_kingston, 156 qubits)**. Enfin, on mesure jusqu'à 16 qubits **le mur qui bloque le passage à l'échelle** : les barren plateaus.
+
+👉 **Pour tout lancer sur ton PC : [MANIP.md](MANIP.md)**
+
+![Précision](figures/1_precision.png)
+
+## Résultats en 30 secondes
+
+| Constat | Chiffres |
+|---|---|
+| **Sur des données réelles, le classique gagne ou fait jeu égal** | breast_cancer : 0,95 (logistique) contre 0,93 au mieux en quantique ; moons : 0,96 (MLP) contre 0,90 ; égalité sur circles et iris |
+| **Le quantique gagne nettement… sur des données générées par un circuit quantique** | quantum_teacher : **0,77** (noyau quantique) contre 0,60 au mieux en classique |
+| **Même là, tous les modèles quantiques ne gagnent pas** | VQC et re-uploading restent à 0,56 sur quantum_teacher : c'est le *biais inductif* du noyau qui fait la différence, pas le simple fait d'être quantique |
+| **Le bruit tue le signal de façon exponentielle** | Le signal ⟨Z⟩ est divisé par environ 10 entre p = 0 et p = 0,2 |
+| **Le vrai seuil, c'est le signal face au nombre de mesures** | La précision s'effondre quand \|⟨Z⟩\| passe sous 1/√N (≈ 0,03 pour 1 000 mesures). Le VQC lâche dès p = 0,1, le re-uploading tient jusqu'à p = 0,2 car sa marge est plus grande |
+| **🔥 Sur le vrai processeur IBM Kingston (Heron r2, 156 qubits)** | 20 patients : précision **0,90, identique au simulateur parfait**, 20 signes sur 20 corrects, corrélation **0,9992** avec le simulateur ; signal mesuré = **0,85 × l'idéal** |
+| **La réplique bruitée est pessimiste** | FakeTorino atténue le signal à 0,79 × l'idéal, contre 0,85 sur le vrai Kingston (un processeur de génération plus récente) |
+| **L'atténuation d'erreurs ZNE aide, à budget de mesures égal** | VQC à p = 0,1 : précision 0,84 → **0,88** ; écart au résultat idéal divisé par 1,8. Sur la réplique Torino : écart divisé par **1,9** (0,21 → 0,11) |
+| **Barren plateaus : le gradient disparaît de façon exponentielle** | Avec un coût global, la variance du gradient est divisée par **3,9 à chaque qubit ajouté**, soit 160 millions de fois plus petite entre 2 et 16 qubits. Théorie : ÷4 (2⁻²ⁿ, McClean 2018) |
+| **…mais ce n'est pas une fatalité** | Avec un coût local et un circuit peu profond, ou une initialisation en petits angles, la variance reste **stable** jusqu'à 16 qubits (Cerezo 2021) |
+
+**Conclusion honnête :** à cette échelle (2 à 4 qubits), rien ne justifie d'utiliser un modèle quantique sur des données classiques. L'avantage n'apparaît que lorsque la structure des données correspond à ce que le circuit sait représenter. C'est exactement ce que dit la littérature sérieuse (Schuld & Killoran, *PRX Quantum* 2022 ; Bowles et al., *Better than classical? The subtle art of benchmarking QML*, 2024).
+
+## Les modèles
+
+| Modèle | Famille | Idée |
+|---|---|---|
+| Régression logistique | classique | Référence linéaire |
+| SVM RBF | classique | Référence non linéaire forte |
+| MLP à 1 couche cachée | classique | **Même nombre de paramètres** que le re-uploading (25 pour 2 qubits, 49 pour 4). Optimiseur et activation choisis par validation croisée interne |
+| VQC | quantique | Encodage d'angles, puis 3 couches `StronglyEntanglingLayers` (Schuld et al. 2020) |
+| Re-uploading | quantique | Données ré-injectées à chaque couche avec une échelle apprise : série de Fourier plus riche (Pérez-Salinas et al. 2020) |
+| Noyau quantique | quantique | Noyau de fidélité \|⟨φ(x')\|φ(x)⟩\|² avec encodage IQP, puis SVM (Havlíček et al., *Nature* 2019) |
+
+## Les jeux de données
+
+Toutes les variables sont mises à l'échelle dans [0, π], avec un qubit par variable.
+- `moons`, `circles` (2 qubits) : formes non linéaires classiques.
+- `iris_hard` (4 qubits) : versicolor contre virginica, la paire d'Iris non séparable.
+- `breast_cancer` (4 qubits) : diagnostic de tumeur, 30 variables compressées en 4 par ACP.
+- `quantum_teacher` (4 qubits) : étiquettes produites par un circuit IQP aléatoire. C'est le **témoin** : le seul cas où un avantage quantique est attendu.
+
+## Bruit et mesures
+
+![Signal](figures/3_bruit_signal.png)
+
+Le bruit dépolarisant ne change pas le *signe* de ⟨Z⟩, il l'écrase vers 0. Avec un simulateur parfait (espérance exacte), la précision semble donc insensible au bruit. Sur une vraie machine, en revanche, ⟨Z⟩ est **estimé** avec N mesures, ce qui ajoute une erreur d'environ 1/√N. Dès que le signal passe sous cette erreur, les prédictions deviennent aléatoires. En pratique, le nombre de mesures nécessaire croît comme **1/signal²**, donc exponentiellement avec la profondeur du circuit et le taux d'erreur.
+
+![Robustesse](figures/2_bruit_precision.png)
+![Shots](figures/4_shots.png)
+![Frontières](figures/5_frontieres.png)
+
+## 🔥 Résultat sur un vrai ordinateur quantique
+
+![IBM Kingston](figures/8_ibm_kingston.png)
+
+Le 27/11/2026, le modèle re-uploading (4 qubits, 3 couches, entraîné en simulation) a classé 20 patients du jeu breast_cancer sur **ibm_kingston**, un processeur IBM Heron r2 de 156 qubits, avec 1 000 mesures par patient. Les identifiants des jobs sont dans `results/hardware_ibm_kingston.json`.
+
+| | Simulateur parfait | Réplique FakeTorino | **Vrai ibm_kingston** |
+|---|---|---|---|
+| Précision | 0,90 | 0,90 | **0,90** |
+| Signal moyen \|⟨Z⟩\| | 0,764 | 0,61 | **0,649** |
+| Facteur d'atténuation | 1 | 0,79 | **0,85** |
+| Écart moyen à l'idéal | 0 | 0,16 | **0,115** |
+
+**Ce que ça montre :**
+- **Le bruit agit presque comme un simple facteur d'échelle.** La corrélation de 0,9992 indique que le matériel « rétrécit » toutes les sorties d'environ 15 % sans les déformer, exactement comme le prédit le modèle de bruit dépolarisant de l'étude en simulation.
+- **Ce facteur ne change aucune décision** : le signe de ⟨Z⟩ est conservé pour les 20 patients. Il devient en revanche critique quand le signal est faible. Le patient 20 (⟨Z⟩ idéal = 0,15, mesuré 0,11) est le plus proche du seuil.
+- **Corriger ce facteur réduit l'écart de 0,115 à 0,025.** Mais l'estimer ici demande de connaître le résultat idéal, ce qui n'est pas possible en vrai. C'est précisément ce que la ZNE fait sans tricher : sur la réplique Torino, elle divise l'écart par 2 (0,16 → 0,08).
+
+## Atténuation d'erreurs (ZNE)
+
+![ZNE](figures/7_zne.png)
+
+**Principe (Temme et al., PRL 2017) :** on ne sait pas réduire le bruit d'un processeur, mais on sait **l'augmenter** volontairement. En simulation, on multiplie p par 1, 2 et 3 ; sur le matériel, on « plie » le circuit (U → U U† U), ce qui triple le bruit sans changer le calcul. On regarde ensuite comment le résultat se dégrade, puis on **extrapole jusqu'à un bruit nul**.
+
+**Comparaison honnête :** la ZNE utilise 3 × 1 000 mesures. On la compare donc au résultat brut obtenu avec 3 000 mesures, pas avec 1 000.
+- **Richardson** donne le meilleur compromis : à p = 0,1, l'écart au résultat idéal passe de 0,31 à 0,17 (VQC) et de 0,48 à 0,18 (re-uploading).
+- **L'extrapolation exponentielle** est la plus précise quand le signal est fort, mais elle **explose** quand il est noyé dans le bruit de mesure : on a observé des valeurs > 100 avant de borner le résultat à [−1, 1].
+- **Au-delà de p ≈ 0,3**, aucune méthode ne récupère rien : on ne peut pas extrapoler un signal qu'on ne mesure plus.
+
+Sur le matériel : `python -m qarena.hardware run --fake torino --zne` (ou `--ibm --zne`).
+
+## Barren plateaus : le mur du passage à l'échelle
+
+![Barren plateaus](figures/6_barren_plateaus.png)
+
+**Protocole (McClean et al., *Nature Comm.* 2018) :**
+- circuit « hardware-efficient » : RY·RZ sur chaque qubit, puis une échelle de CZ ;
+- 200 initialisations aléatoires par point ;
+- gradient **exact** par la règle du décalage de paramètre, vérifié contre la différentiation automatique dans les tests ;
+- on mesure Var[∂C/∂θ₁] de 2 à 16 qubits.
+
+| Configuration | Évolution de la variance | Interprétation |
+|---|---|---|
+| Coût **global**, circuit profond (L = n), init aléatoire | **÷3,9 par qubit** | Barren plateau : à 16 qubits, il faudrait environ 5 milliards de mesures pour estimer un seul gradient |
+| Coût **local**, circuit profond, init aléatoire | ÷1,2 par qubit | Plateau plus doux, dû à la profondeur |
+| Coût **local**, circuit **peu profond** (L = 2) | stable | Pas de plateau : le cône de lumière reste borné (Cerezo et al., *Nature Comm.* 2021) |
+| Coût global, init **petits angles** (σ = 0,1) | stable | Le circuit démarre près de l'identité, hors de la zone « aléatoire » |
+
+**À retenir :** un circuit quantique profond, aléatoire et mesuré globalement est **impossible à entraîner** au-delà de quelques dizaines de qubits, quelle que soit la puissance du processeur. Les solutions passent par l'architecture : coûts locaux, circuits peu profonds, initialisation intelligente. C'est aujourd'hui l'un des sujets de recherche les plus actifs du domaine.
+
+## Utilisation
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+
+python -m qarena.benchmark          # ≈ 15 min : validation croisée, bruit, shots -> results/*.csv
+python -m qarena.benchmark --quick  # version rapide
+python -m qarena.plateaus           # ≈ 5 min jusqu'à 14 qubits (--max-qubits 16 : ≈ 20 min)
+python -m qarena.mitigation         # ≈ 2 min : ZNE
+python -m qarena.plots              # -> figures/*.png
+```
+
+### Sur un processeur IBM
+
+```bash
+pip install -e ".[ibm]"
+python -m qarena.hardware train --out modele.npz
+
+# Réplique hors ligne d'un processeur IBM (modèle de bruit issu des calibrations réelles) :
+python -m qarena.hardware run --model modele.npz --fake torino --n 30 --zne
+
+# Vrai matériel : crée un compte gratuit sur quantum.cloud.ibm.com, copie ta clé API, puis :
+python -m qarena.hardware save-token <TA_CLE_API>
+python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne
+python -m qarena.hardware recover --model modele.npz   # récupère des jobs déjà terminés
+```
+
+Tous les circuits (points × niveaux de ZNE) sont compilés pour le processeur puis envoyés dans **un seul job EstimatorV2** : une seule attente en file, et le coût fixe par job n'est payé qu'une fois. Le crédit d'essai est petit, alors garde `--n` modeste. Note aussi que la réplique est lente (environ 10 s par point), car elle simule le bruit d'un processeur de 133 qubits.
+
+## Limites (à lire avant de citer un chiffre)
+
+- **Petite échelle** : 2 à 4 qubits, 100 à 250 points. Tout cela se simule exactement sur un portable. Aucune conclusion sur un éventuel avantage à grande échelle n'est possible ici.
+- **Hyperparamètres** : les modèles quantiques ne sont pas réglés (3 couches, lr 0,1, 100 pas d'Adam). Seul l'optimiseur du MLP l'est, pour éviter qu'il reste bloqué : cela corrige un échec d'optimisation, pas sa capacité.
+- **Modèle de bruit** : la simulation utilise un bruit dépolarisant local simple. La réplique IBM, elle, utilise un vrai modèle de bruit (erreurs de portes, de lecture, T1/T2).
+- **Temps de calcul** : les temps d'entraînement mesurés sont des temps de *simulation*. Ils ne disent rien de la vitesse d'un vrai processeur.
+
+## Pistes ambitieuses
+
+- [ ] **Lancer sur le vrai IBM** et comparer le résultat à la réplique.
+- [x] **Barren plateaus** de 2 à 16 qubits, avec 4 configurations
+- [x] **Atténuation d'erreurs ZNE** en simulation et sur le matériel
+- [ ] Barren plateaus **avec bruit** (« noise-induced barren plateaus », Wang et al. 2021)
+- [ ] Entraîner directement sur le matériel, avec des gradients mesurés sur le processeur
+- [ ] Datasets plus grands avec réduction de dimension apprise (auto-encodeur + couche quantique).
+
+## Licence
+
+MIT

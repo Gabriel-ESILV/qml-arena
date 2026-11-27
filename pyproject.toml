@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qml-arena"
+version = "0.1.0"
+description = "Classifieurs quantiques vs classiques : benchmark honnête, étude du bruit, exécution sur processeur IBM"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Gabriel Mendes" }]
+dependencies = ["pennylane>=0.40", "scikit-learn>=1.4", "matplotlib>=3.8"]
+
+[project.optional-dependencies]
+ibm = ["pennylane-qiskit", "qiskit-ibm-runtime", "qiskit-aer"]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["qarena"]

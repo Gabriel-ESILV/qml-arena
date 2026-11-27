@@ -1,0 +1,8 @@
+dataset,modele,shots,precision,ecart_type
+breast_cancer,Re-uploading,10,0.9267,0.0171
+breast_cancer,Re-uploading,30,0.936,0.0116
+breast_cancer,Re-uploading,100,0.9373,0.0104
+breast_cancer,Re-uploading,300,0.944,0.0053
+breast_cancer,Re-uploading,1000,0.9427,0.0061
+breast_cancer,Re-uploading,3000,0.9467,0.0
+breast_cancer,Re-uploading,exact,0.9467,0

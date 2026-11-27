@@ -1,0 +1,6 @@
+pennylane>=0.40
+scikit-learn>=1.4
+matplotlib>=3.8
+pytest>=8
+# Optionnel : exécution sur processeur IBM (réel ou réplique bruitée)
+# pennylane-qiskit qiskit-ibm-runtime qiskit-aer

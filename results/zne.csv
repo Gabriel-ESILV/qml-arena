@@ -1,0 +1,51 @@
+modele,bruit,strategie,precision,ecart_type,erreur_vs_ideal,signal_recupere
+VQC,0.02,brut (1 000 mesures),0.9467,0.0,0.0902,0.792
+VQC,0.02,brut (3 000 mesures),0.9467,0.0,0.0876,0.797
+VQC,0.02,ZNE linéaire,0.9413,0.0065,0.0427,0.941
+VQC,0.02,ZNE Richardson,0.9227,0.01,0.0992,1.01
+VQC,0.02,ZNE exponentielle,0.9413,0.0065,0.0533,1.038
+VQC,0.05,brut (1 000 mesures),0.9227,0.0196,0.1936,0.55
+VQC,0.05,brut (3 000 mesures),0.9387,0.0065,0.19,0.557
+VQC,0.05,ZNE linéaire,0.9387,0.0065,0.1174,0.732
+VQC,0.05,ZNE Richardson,0.9227,0.0177,0.1096,0.973
+VQC,0.05,ZNE exponentielle,0.9227,0.0155,0.1421,1.174
+VQC,0.1,brut (1 000 mesures),0.84,0.0239,0.3059,0.288
+VQC,0.1,brut (3 000 mesures),0.8347,0.0107,0.3062,0.286
+VQC,0.1,ZNE linéaire,0.8667,0.0189,0.2579,0.403
+VQC,0.1,ZNE Richardson,0.8827,0.0196,0.1668,0.692
+VQC,0.1,ZNE exponentielle,0.8667,0.0169,0.2185,0.817
+VQC,0.2,brut (1 000 mesures),0.6267,0.0084,0.401,0.086
+VQC,0.2,brut (3 000 mesures),0.608,0.0065,0.4017,0.07
+VQC,0.2,ZNE linéaire,0.7067,0.028,0.3859,0.131
+VQC,0.2,ZNE Richardson,0.7227,0.0213,0.3505,0.303
+VQC,0.2,ZNE exponentielle,0.6613,0.0107,0.3857,0.178
+VQC,0.3,brut (1 000 mesures),0.6027,0.0053,0.425,0.057
+VQC,0.3,brut (3 000 mesures),0.6,0.0,0.4231,0.036
+VQC,0.3,ZNE linéaire,0.5947,0.0217,0.4263,0.097
+VQC,0.3,ZNE Richardson,0.568,0.0435,0.4182,0.267
+VQC,0.3,ZNE exponentielle,0.6027,0.039,0.4422,0.149
+ReUploading,0.02,brut (1 000 mesures),0.9387,0.0065,0.1293,0.828
+ReUploading,0.02,brut (3 000 mesures),0.9467,0.0,0.13,0.827
+ReUploading,0.02,ZNE linéaire,0.944,0.0053,0.0429,0.956
+ReUploading,0.02,ZNE Richardson,0.9413,0.0065,0.08,0.989
+ReUploading,0.02,ZNE exponentielle,0.9413,0.0065,0.0379,1.008
+ReUploading,0.05,brut (1 000 mesures),0.9413,0.0065,0.2875,0.617
+ReUploading,0.05,brut (3 000 mesures),0.9387,0.0065,0.2873,0.617
+ReUploading,0.05,ZNE linéaire,0.9387,0.0065,0.1449,0.809
+ReUploading,0.05,ZNE Richardson,0.9333,0.0084,0.1,0.958
+ReUploading,0.05,ZNE exponentielle,0.944,0.0053,0.0889,1.067
+ReUploading,0.1,brut (1 000 mesures),0.9413,0.0107,0.4761,0.366
+ReUploading,0.1,brut (3 000 mesures),0.9333,0.0119,0.4753,0.367
+ReUploading,0.1,ZNE linéaire,0.944,0.0053,0.3656,0.514
+ReUploading,0.1,ZNE Richardson,0.9387,0.0136,0.1833,0.776
+ReUploading,0.1,ZNE exponentielle,0.9413,0.0065,0.152,1.014
+ReUploading,0.2,brut (1 000 mesures),0.92,0.0119,0.6671,0.113
+ReUploading,0.2,brut (3 000 mesures),0.9413,0.016,0.6642,0.115
+ReUploading,0.2,ZNE linéaire,0.9093,0.0244,0.6376,0.154
+ReUploading,0.2,ZNE Richardson,0.9253,0.02,0.5123,0.331
+ReUploading,0.2,ZNE exponentielle,0.928,0.02,0.5435,0.312
+ReUploading,0.3,brut (1 000 mesures),0.696,0.0449,0.7295,0.04
+ReUploading,0.3,brut (3 000 mesures),0.7547,0.0612,0.7295,0.032
+ReUploading,0.3,ZNE linéaire,0.6667,0.0711,0.7229,0.058
+ReUploading,0.3,ZNE Richardson,0.6347,0.0582,0.6958,0.159
+ReUploading,0.3,ZNE exponentielle,0.6987,0.0481,0.7141,0.096

@@ -1,0 +1,31 @@
+dataset,qubits,modele,famille,precision,ecart_type,parametres,temps_fit_s
+moons,2,Régression logistique,classique,0.86,0.0464,3,0.001
+moons,2,SVM RBF,classique,0.955,0.0292,45,0.001
+moons,2,MLP (25 param.),classique,0.96,0.03,25,0.957
+moons,2,VQC,quantique,0.86,0.0464,19,1.045
+moons,2,Re-uploading,quantique,0.865,0.0436,25,1.419
+moons,2,Noyau quantique,quantique,0.895,0.0748,73,0.353
+circles,2,Régression logistique,classique,0.38,0.0534,3,0.001
+circles,2,SVM RBF,classique,1.0,0.0,38,0.001
+circles,2,MLP (25 param.),classique,0.97,0.0485,25,1.574
+circles,2,VQC,quantique,0.995,0.01,19,0.974
+circles,2,Re-uploading,quantique,1.0,0.0,25,1.464
+circles,2,Noyau quantique,quantique,0.96,0.0255,78,0.383
+iris_hard,4,Régression logistique,classique,0.95,0.0447,5,0.002
+iris_hard,4,SVM RBF,classique,0.94,0.0374,25,0.001
+iris_hard,4,MLP (49 param.),classique,0.95,0.0548,49,1.232
+iris_hard,4,VQC,quantique,0.95,0.0447,37,1.912
+iris_hard,4,Re-uploading,quantique,0.95,0.0447,49,2.83
+iris_hard,4,Noyau quantique,quantique,0.93,0.051,53,0.494
+breast_cancer,4,Régression logistique,classique,0.948,0.016,5,0.002
+breast_cancer,4,SVM RBF,classique,0.948,0.0204,59,0.001
+breast_cancer,4,MLP (49 param.),classique,0.936,0.0344,49,1.441
+breast_cancer,4,VQC,quantique,0.92,0.0335,37,2.15
+breast_cancer,4,Re-uploading,quantique,0.928,0.0371,49,3.228
+breast_cancer,4,Noyau quantique,quantique,0.912,0.0325,91,1.705
+quantum_teacher,4,Régression logistique,classique,0.565,0.0515,5,0.002
+quantum_teacher,4,SVM RBF,classique,0.6,0.0707,142,0.001
+quantum_teacher,4,MLP (49 param.),classique,0.545,0.0765,49,0.853
+quantum_teacher,4,VQC,quantique,0.56,0.0374,37,2.18
+quantum_teacher,4,Re-uploading,quantique,0.56,0.1079,49,3.32
+quantum_teacher,4,Noyau quantique,quantique,0.765,0.0644,139,1.284
