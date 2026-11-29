@@ -1,6 +1,11 @@
-/* live.js — démo d'ouverture : entraînement en direct d'un classifieur quantique à 2 qubits. */
 (() => {
   "use strict";
+  const EN = document.documentElement.lang === "en";
+  const LOC = EN ? "en-US" : "fr-FR", PCT = EN ? "%" : " %";
+  const f2 = (v) => v.toLocaleString(LOC, { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  const T = EN ? { out: "Output ⟨Z⟩", len: "· arrow length", ent: "The arrow has moved inside the sphere: the qubit is <b>entangled</b> with the second one.", pure: "Arrow on the surface: the qubit is in a pure state.", rate: "million circuits per second", inf: "infinite (perfect simulator)", pause: "Pause", resume: "Resume", start: "Start training" }
+    : { out: "Sortie ⟨Z⟩", len: "· longueur de la flèche", ent: "La flèche est rentrée dans la sphère : le qubit est <b>intriqué</b> avec le second.", pure: "Flèche sur la surface : le qubit est dans un état pur.", rate: "million de circuits par seconde", inf: "infini (simulateur parfait)", pause: "Pause", resume: "Reprendre", start: "Lancer l'entraînement" };
+  /* live.js — démo d'ouverture : entraînement en direct d'un classifieur quantique à 2 qubits. */
   const Q = window.QSim;
   const $ = (id) => document.getElementById(id);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -99,16 +104,16 @@
     bctx.beginPath(); bctx.moveTo(o[0], o[1]); bctx.lineTo(e[0], e[1]); bctx.strokeStyle = "#E3B04B"; bctx.lineWidth = lw * 3; bctx.lineCap = "round"; bctx.stroke();
     bctx.beginPath(); bctx.arc(e[0], e[1], lw * 4.5, 0, 7); bctx.fillStyle = "#E3B04B"; bctx.fill();
     const len = Math.hypot(...end);
-    $("blochInfo").innerHTML = `Sortie ⟨Z⟩ = <b>${end[2].toLocaleString("fr-FR", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}</b> · longueur de la flèche ${len.toLocaleString("fr-FR", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}<br>${len < 0.97 ? "La flèche est rentrée dans la sphère : le qubit est <b>intriqué</b> avec le second." : "Flèche sur la surface : le qubit est dans un état pur."}`;
+    $("blochInfo").innerHTML = `${T.out} = <b>${f2(end[2])}</b> ${T.len} ${f2(len)}<br>${len < 0.97 ? T.ent : T.pure}`;
   }
 
   /* ------------------------------------------------ Boucle */
-  const fmt = (n) => Math.round(n).toLocaleString("fr-FR");
+  const fmt = (n) => Math.round(n).toLocaleString(LOC);
   function stats() {
     $("stEpoch").textContent = fmt(S.epoch);
-    $("stAcc").textContent = `${Math.round(S.acc * 100)} %`;
+    $("stAcc").textContent = `${Math.round(S.acc * 100)}${PCT}`;
     $("stEvals").textContent = fmt(model.evals);
-    $("stRate").textContent = rate ? `${(rate / 1e6).toLocaleString("fr-FR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} million de circuits par seconde` : "";
+    $("stRate").textContent = rate ? `${(rate / 1e6).toLocaleString(LOC, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} ${T.rate}` : "";
   }
   function frame(force) {
     if (S.running && S.visible) {
@@ -135,10 +140,10 @@
   }
   group("ctlDs", "ds", "ds", String);
   group("ctlL", "l", "L", Number);
-  $("ctlNoise").addEventListener("input", (e) => { S.noise = +e.target.value; $("ctlNoiseV").textContent = `${Math.round(S.noise * 100)} %`; if (!S.running) frame(true); });
-  $("ctlShots").addEventListener("input", (e) => { S.shotsIdx = +e.target.value; const s = SHOTS[S.shotsIdx]; $("ctlShotsV").textContent = isFinite(s) ? fmt(s) : "infini (simulateur parfait)"; if (!S.running) frame(true); });
+  $("ctlNoise").addEventListener("input", (e) => { S.noise = +e.target.value; $("ctlNoiseV").textContent = `${Math.round(S.noise * 100)}${PCT}`; if (!S.running) frame(true); });
+  $("ctlShots").addEventListener("input", (e) => { S.shotsIdx = +e.target.value; const s = SHOTS[S.shotsIdx]; $("ctlShotsV").textContent = isFinite(s) ? fmt(s) : T.inf; if (!S.running) frame(true); });
   const play = $("ctlPlay");
-  const setPlay = () => { play.textContent = S.running ? "Pause" : (S.epoch ? "Reprendre" : "Lancer l'entraînement"); };
+  const setPlay = () => { play.textContent = S.running ? T.pause : (S.epoch ? T.resume : T.start); };
   play.addEventListener("click", () => { S.running = !S.running; setPlay(); });
   $("ctlReset").addEventListener("click", () => { restart(); });
 

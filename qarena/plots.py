@@ -118,18 +118,20 @@ def shots_figure(res="results", out="figures"):
     _save(fig, out, "4_shots.png")
 
 
-def decision_boundaries(out="figures"):
+def decision_boundaries(out="figures", lang="fr"):
+    en = lang == "en"
+    cl, qu = ("classical", "quantum") if en else ("classique", "quantique")
     from sklearn.model_selection import GridSearchCV
     from sklearn.neural_network import MLPClassifier
     from sklearn.svm import SVC
     X, y = DATASETS["moons"]()
     models = {
-        "SVM RBF (classique)": SVC(),
-        "MLP 25 param. (classique)": GridSearchCV(MLPClassifier((4,), max_iter=5000, random_state=0),
+        f"SVM RBF ({cl})": SVC(),
+        f"MLP 25 param. ({cl})": GridSearchCV(MLPClassifier((4,), max_iter=5000, random_state=0),
                                                   {"solver": ["adam", "lbfgs"], "activation": ["relu", "tanh"]}, cv=3),
-        "VQC (quantique)": VQC(n_layers=3, steps=100),
-        "Re-uploading (quantique)": ReUploading(n_layers=3, steps=100),
-        "Noyau quantique": QuantumKernelSVM(),
+        f"VQC ({qu})": VQC(n_layers=3, steps=100),
+        f"Re-uploading ({qu})": ReUploading(n_layers=3, steps=100),
+        "Quantum kernel" if en else "Noyau quantique": QuantumKernelSVM(),
     }
     g = np.linspace(0, np.pi, 70)
     xx, yy = np.meshgrid(g, g)
@@ -143,11 +145,11 @@ def decision_boundaries(out="figures"):
         ax.contour(xx, yy, z, levels=[0], colors=INK, linewidths=1.5)
         ax.scatter(X[:, 0], X[:, 1], c=np.where(y == 1, BLUE, ORANGE), s=12, edgecolors="white", linewidths=0.6)
         acc = (m.predict(X) == y).mean()
-        ax.set_title(f"{name}\nprécision entraînement {acc:.2f}", fontsize=9)
+        ax.set_title(f"{name}\n{'training accuracy' if en else 'précision entraînement'} {acc:.2f}", fontsize=9)
         ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
-    fig.suptitle("Frontières de décision sur moons", fontweight="bold", y=1.03)
+    fig.suptitle("Decision boundaries on moons" if en else "Frontières de décision sur moons", fontweight="bold", y=1.03)
     fig.tight_layout()
-    _save(fig, out, "5_frontieres.png")
+    _save(fig, out, "5_boundaries.png" if en else "5_frontieres.png")
 
 
 def _save(fig, out, name):

@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qml-arena — le machine learning quantique face au classique, jusqu'au vrai processeur IBM</title>
+<meta name="description" content="Trois modèles quantiques contre trois modèles classiques, une étude du bruit, des barren plateaus jusqu'à 16 qubits, et 20 patients classés sur le processeur IBM Kingston. Explications et figures interactives.">
+<link rel="alternate" hreflang="en" href="https://gabriel-esilv.github.io/qml-arena/">
+<link rel="alternate" hreflang="fr" href="https://gabriel-esilv.github.io/qml-arena/fr/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #100D1C;
+  --bg-2: #171328;
+  --line: #2A2540;
+  --ink: #ECE6D8;
+  --ink-2: #A79FBF;
+  --classic: #6FA3EF;
+  --quantum: #E3B04B;
+  --ideal: #8C84A6;
+  --good: #5CC8A1;
+  --focus: #E3B04B;
+  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --rail: 232px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.68 var(--text); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--quantum); color: var(--bg); }
+a { color: var(--ink); text-decoration-color: var(--quantum); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+a:hover { color: var(--quantum); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: clamp(26px, 3.3vw, 40px); margin-bottom: 22px; max-width: 24ch; }
+h3 { font-size: 19px; margin: 42px 0 12px; font-weight: 600; }
+p { margin: 0 0 16px; }
+b, strong { color: #FFF8EA; }
+code { font-family: var(--mono); font-size: 0.84em; background: var(--bg-2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 40px; }
+.col { max-width: 66ch; }
+.muted { color: var(--ink-2); }
+.small { font-size: 15px; }
+
+/* ---------- Rail */
+nav.top { position: fixed; left: 0; top: 0; bottom: 0; width: var(--rail); border-right: 1px solid var(--line); padding: 34px 26px; display: flex; flex-direction: column; gap: 34px; z-index: 20; background: var(--bg); }
+nav.top .wrap { display: contents; }
+nav.top .brand { font-family: var(--display); font-weight: 800; font-size: 19px; text-decoration: none; letter-spacing: 0.02em; white-space: nowrap; }
+nav.top .brand::after { content: ""; display: block; width: 28px; height: 3px; background: var(--quantum); margin-top: 10px; }
+nav.top ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; counter-reset: ch; }
+nav.top li { counter-increment: ch; }
+nav.top li a { display: grid; grid-template-columns: 34px 1fr; align-items: baseline; padding: 7px 0; font-size: 15.5px; color: var(--ink-2); text-decoration: none; }
+nav.top li a::before { content: counter(ch, upper-roman); font-family: var(--display); font-size: 11.5px; color: #5E567C; }
+nav.top li a:hover, nav.top li a[aria-current="true"] { color: var(--ink); }
+nav.top li a[aria-current="true"]::before { color: var(--quantum); }
+nav.top .gh { margin-top: auto; font-size: 15px; color: var(--ink-2); }
+nav.top .lang { align-self: flex-start; margin-top: -22px; font: 600 12.5px var(--display); letter-spacing: 0.06em; color: var(--ink); text-decoration: none; border: 1px solid #4A4366; border-radius: 4px; padding: 5px 9px; }
+nav.top .lang:hover, nav.top .lang:focus-visible { border-color: var(--quantum); color: var(--quantum); }
+main, header.hero, footer { margin-left: var(--rail); }
+@media (max-width: 1100px) {
+  nav.top { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 18px 24px; flex-direction: row; align-items: center; gap: 20px; }
+  nav.top ul { flex-direction: row; overflow-x: auto; scrollbar-width: none; min-width: 0; gap: 16px; }
+  nav.top ul::-webkit-scrollbar { display: none; }
+  nav.top li a { display: flex; gap: 6px; white-space: nowrap; }
+  nav.top .brand::after { display: none; }
+  nav.top .gh { display: none; }
+  nav.top .lang { margin: 0 0 0 auto; align-self: center; flex-shrink: 0; }
+  main, header.hero, footer { margin-left: 0; }
+  .wrap { padding: 0 24px; }
+}
+
+/* ---------- Hero : tableau des scores */
+.hero { padding: 76px 0 40px; }
+.hero h1 { font-size: clamp(34px, 5.2vw, 72px); font-weight: 800; max-width: 15ch; line-height: 1.04; letter-spacing: -0.02em; }
+.hero .lede { font-size: 20px; line-height: 1.6; max-width: 56ch; margin-top: 26px; color: #D9D2C3; }
+.board { margin: 52px 0 18px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 10px 28px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 30px 0 26px; }
+.board .side { display: flex; flex-direction: column; }
+.board .side.q { align-items: flex-end; text-align: right; }
+.board .who { font-family: var(--display); font-size: 14px; letter-spacing: 0.04em; color: var(--ink-2); }
+.board .n { font-family: var(--display); font-weight: 800; font-size: clamp(84px, 13vw, 170px); line-height: 0.9; font-variant-numeric: tabular-nums; }
+.board .side.c .n { color: var(--classic); }
+.board .side.q .n { color: var(--quantum); }
+.board .mid { text-align: center; padding-bottom: 14px; }
+.board .mid .n { font-size: clamp(40px, 5vw, 64px); color: var(--ink-2); }
+.board .mid .who { display: block; margin-top: 6px; }
+.rounds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
+.round { border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px 10px; font-size: 14.5px; line-height: 1.35; }
+.round b { display: block; font-size: 15px; margin-bottom: 4px; }
+.round span { color: var(--ink-2); }
+.round.c { border-color: rgba(111,163,239,0.55); }
+.round.q { border-color: rgba(227,176,75,0.7); }
+.round.c b { color: var(--classic); }
+.round.q b { color: var(--quantum); }
+.board-note { font-size: 14.5px; color: var(--ink-2); max-width: 80ch; }
+@media (max-width: 760px) { .rounds { grid-template-columns: 1fr 1fr; } .board { grid-template-columns: 1fr 1fr; } .board .mid { grid-column: 1 / -1; grid-row: 2; text-align: left; padding: 0; } }
+.answer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin: 46px 0 10px; }
+.answer div { font-size: 16.5px; line-height: 1.55; color: #D9D2C3; padding-left: 16px; border-left: 2px solid var(--quantum); }
+.answer b { display: block; font-family: var(--display); font-weight: 600; font-size: 15.5px; line-height: 1.35; margin-bottom: 8px; color: var(--ink); }
+@media (max-width: 760px) { .answer { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
+
+
+/* ---------- Labo live */
+.lab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 34px; margin-top: 40px; align-items: start; }
+@media (max-width: 1000px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.map-wrap { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px -30px rgba(227,176,75,0.25); }
+#liveMap { display: block; width: 100%; aspect-ratio: 1 / 1; cursor: crosshair; touch-action: none; }
+.map-tag { position: absolute; left: 14px; top: 12px; font-size: 13px; color: var(--ink-2); background: rgba(16,13,28,0.72); padding: 4px 10px; border-radius: 99px; pointer-events: none; }
+.map-legend { position: absolute; right: 14px; top: 12px; display: flex; gap: 12px; font-size: 13px; color: var(--ink-2); background: rgba(16,13,28,0.72); padding: 4px 10px; border-radius: 99px; pointer-events: none; }
+.map-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+.live-stats { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 1.5fr); gap: 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; }
+.live-stats div { display: flex; flex-direction: column; }
+.live-stats span { font-size: 13px; color: var(--ink-2); }
+.live-stats b { font-family: var(--display); font-weight: 700; font-size: clamp(18px, 1.9vw, 26px); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1.2; }
+.live-stats b#stAcc { color: var(--quantum); }
+.rate { font-size: 13.5px; color: var(--ink-2); margin: 8px 0 18px; min-height: 1.3em; }
+.ctl { margin-bottom: 14px; }
+.ctl > label, .ctl > .lab2 { display: flex; justify-content: space-between; font-size: 14.5px; font-weight: 700; margin-bottom: 6px; }
+.ctl output { font-weight: 400; color: var(--ink-2); }
+.ctl input[type=range] { width: 100%; accent-color: var(--quantum); }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { font: 700 13.5px var(--text); color: var(--ink); background: transparent; border: 1px solid #3A3355; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--quantum); color: var(--bg); border-color: var(--quantum); }
+.actions { display: flex; gap: 10px; margin: 6px 0 4px; }
+.ghost { font: 700 14.5px var(--text); color: var(--ink); background: transparent; border: 1px solid #3A3355; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+.ghost:hover { border-color: var(--quantum); }
+.bloch-box { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+#bloch3d { width: 190px; aspect-ratio: 1 / 1; }
+#blochInfo { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+#blochInfo b { color: var(--ink); }
+.bloch-title { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+.lab-note { font-size: 14.5px; color: var(--ink-2); margin-top: 14px; max-width: 90ch; }
+
+/* ---------- Figures */
+figure { margin: 34px 0; }
+figure.panel { background: var(--bg-2); border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
+figcaption { font-size: 15px; color: var(--ink-2); margin-top: 14px; max-width: 80ch; line-height: 1.55; }
+figcaption b { color: var(--ink); }
+svg { display: block; max-width: 100%; height: auto; }
+svg text { font-family: var(--text); }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+.controls button { font: 700 14px var(--text); color: var(--ink); background: transparent; border: 1px solid #3A3355; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.controls button:hover { border-color: var(--quantum); }
+.controls button[aria-pressed="true"] { background: var(--quantum); color: var(--bg); border-color: var(--quantum); }
+.controls .lab { font-size: 14.5px; color: var(--ink-2); margin-right: 4px; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14.5px; color: var(--ink-2); margin-top: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.legend i.dot { border-radius: 50%; }
+.legend i.line { height: 3px; width: 18px; border-radius: 2px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.tip { position: fixed; z-index: 50; pointer-events: none; display: none; background: #1E1932; color: var(--ink); border: 1px solid #3A3355; border-radius: 8px; padding: 9px 11px; font-size: 14px; line-height: 1.5; box-shadow: 0 10px 30px rgba(0,0,0,0.45); max-width: 280px; }
+.plate { background: #fff; border-radius: 12px; padding: 10px; }
+.plate img { display: block; width: 100%; }
+
+section.part { padding: 96px 0 30px; }
+section.part + section.part { border-top: 1px solid var(--line); }
+.part-label { font-family: var(--display); font-size: 13px; letter-spacing: 0.06em; color: var(--quantum); margin-bottom: 14px; display: flex; gap: 12px; align-items: center; }
+.part-label::before { content: attr(data-n); display: inline-grid; place-items: center; min-width: 34px; height: 34px; border: 1.5px solid var(--quantum); border-radius: 50%; font-size: 12px; padding: 0 6px; }
+
+/* ---------- Qubit */
+.qubit { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 30px; align-items: center; }
+@media (max-width: 700px) { .qubit { grid-template-columns: minmax(0, 1fr); } }
+.qubit input[type=range] { width: 100%; accent-color: var(--quantum); }
+.probs { display: grid; grid-template-columns: 60px 1fr 54px; gap: 10px 12px; align-items: center; font-size: 15.5px; margin: 16px 0; }
+.probs .track { height: 14px; background: var(--bg); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+.probs .fill { height: 100%; background: var(--quantum); border-radius: 99px; }
+.probs .v { font-variant-numeric: tabular-nums; text-align: right; font-weight: 700; }
+.btn { font: 700 15px var(--text); color: var(--bg); background: var(--quantum); border: 0; border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+.btn:hover { background: #F2C76A; }
+.shots-out { font-size: 15.5px; margin-top: 12px; min-height: 1.5em; color: #D9D2C3; }
+
+/* ---------- Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 16px; }
+th { text-align: left; font-weight: 700; font-size: 14px; color: var(--ink-2); padding: 12px 16px; border-bottom: 1px solid #3A3355; white-space: nowrap; }
+td { padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.hl { font-weight: 700; color: var(--quantum); }
+.pill { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 99px; }
+.pill.c { background: rgba(111,163,239,0.16); color: #A9C8F5; }
+.pill.q { background: rgba(227,176,75,0.16); color: #F0CB7E; }
+ul { padding-left: 22px; }
+li { margin-bottom: 8px; }
+
+pre { font-family: var(--mono); font-size: 14px; background: #0A0814; color: #E6DFCF; border: 1px solid var(--line); border-radius: 14px; padding: 20px; overflow-x: auto; line-height: 1.7; }
+.refs { padding-left: 22px; font-size: 15.5px; columns: 2 340px; column-gap: 40px; color: #D9D2C3; }
+.refs li { margin-bottom: 9px; break-inside: avoid; }
+footer { border-top: 1px solid var(--line); margin-top: 60px; padding: 34px 0 70px; color: var(--ink-2); font-size: 15px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+@media (max-width: 600px) { #figK text, #figZne text, #figBP text { font-size: 21px; } #figAcc text { font-size: 16px; } #figSig text, #figNAcc text { font-size: 16px; } body { font-size: 17px; } figure.panel { padding: 16px; } }
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">qml-arena</a>
+    <ul>
+      <li><a href="#bases">Les bases</a></li>
+      <li><a href="#arene">L'arène</a></li>
+      <li><a href="#bruit">Le bruit</a></li>
+      <li><a href="#zne">Corriger</a></li>
+      <li><a href="#plateaus">Le mur</a></li>
+      <li><a href="#ibm">Sur IBM</a></li>
+      <li><a href="#reproduire">Reproduire</a></li>
+    </ul>
+    <a class="gh" href="https://github.com/Gabriel-ESILV/qml-arena">Code sur GitHub</a>
+    <a class="lang" href="../" hreflang="en" lang="en" title="Read in English">EN</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>Un réseau de neurones quantique s'entraîne sous vos yeux.</h1>
+    <p class="lede">Ce n'est pas une vidéo. Votre navigateur simule exactement deux qubits, des centaines de milliers de circuits par seconde, et entraîne le modèle avec la même règle de gradient que sur un processeur IBM. Ajoutez du bruit pour voir ce qui arrive aux vraies machines.</p>
+
+    <div class="lab">
+      <div>
+        <div class="map-wrap">
+          <canvas id="liveMap" aria-label="Carte de décision du classifieur quantique, mise à jour à chaque pas d'entraînement. Survolez pour choisir un point."></canvas>
+          <span class="map-tag">Survolez la carte</span>
+          <span class="map-legend"><span><i style="background:#F5C860"></i>classe A</span><span><i style="background:#BBA6FF"></i>classe B</span></span>
+        </div>
+        <p class="lab-note">Chaque pixel est un circuit quantique exécuté pour ce point : la couleur donne la classe prédite, son intensité la confiance |⟨Z⟩|. Le bruit pâlit la carte, les mesures limitées la font scintiller. Essayez la spirale avec 4 couches : le jeu le plus difficile.</p>
+      </div>
+      <div>
+        <div class="live-stats" aria-live="off">
+          <div><span>Époque</span><b id="stEpoch">0</b></div>
+          <div><span>Précision</span><b id="stAcc">0 %</b></div>
+          <div><span>Circuits simulés</span><b id="stEvals">0</b></div>
+        </div>
+        <p class="rate" id="stRate"></p>
+
+        <div class="ctl"><span class="lab2">Données</span>
+          <div class="seg" id="ctlDs" role="group" aria-label="Jeu de données">
+            <button type="button" data-ds="moons" aria-pressed="true">Lunes</button>
+            <button type="button" data-ds="circles" aria-pressed="false">Cercles</button>
+            <button type="button" data-ds="xor" aria-pressed="false">XOR</button>
+            <button type="button" data-ds="spiral" aria-pressed="false">Spirale</button>
+          </div>
+        </div>
+        <div class="ctl"><span class="lab2">Couches du circuit</span>
+          <div class="seg" id="ctlL" role="group" aria-label="Nombre de couches">
+            <button type="button" data-l="1" aria-pressed="false">1</button>
+            <button type="button" data-l="2" aria-pressed="false">2</button>
+            <button type="button" data-l="3" aria-pressed="true">3</button>
+            <button type="button" data-l="4" aria-pressed="false">4</button>
+          </div>
+        </div>
+        <div class="ctl"><label for="ctlNoise">Bruit du processeur, par couche <output id="ctlNoiseV">0 %</output></label><input type="range" id="ctlNoise" min="0" max="0.35" step="0.01" value="0"></div>
+        <div class="ctl"><label for="ctlShots">Mesures par prédiction <output id="ctlShotsV">infini (simulateur parfait)</output></label><input type="range" id="ctlShots" min="0" max="4" step="1" value="0"></div>
+        <div class="actions"><button type="button" class="btn" id="ctlPlay">Pause</button><button type="button" class="ghost" id="ctlReset">Recommencer</button></div>
+
+        <div class="bloch-box">
+          <canvas id="bloch3d" aria-label="Sphère de Bloch du qubit 0 pour le point survolé : trajectoire couche après couche."></canvas>
+          <div><p class="bloch-title">Le qubit 0, couche après couche</p><p id="blochInfo"></p></div>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:90px">Quantique contre classique : le verdict de l'arène</h2>
+    <p class="lede" style="margin-top:0">Trois modèles quantiques, trois modèles classiques, cinq jeux de données, à taille de modèle égale. Puis un passage sur un vrai processeur IBM de 156 qubits.</p>
+    <div class="board" style="margin-top:30px" role="img" aria-label="Score : classique 2 victoires, quantique 1 victoire, 2 égalités">
+      <div class="side c"><span class="who">Classique</span><span class="n">2</span></div>
+      <div class="mid"><span class="n">2</span><span class="who">égalités</span></div>
+      <div class="side q"><span class="who">Quantique</span><span class="n">1</span></div>
+    </div>
+    <div class="rounds">
+      <div class="round c"><b>Classique</b>Moons<br><span>0,96 contre 0,90</span></div>
+      <div class="round"><b>Égalité</b>Circles<br><span>1,00 partout</span></div>
+      <div class="round"><b>Égalité</b>Iris<br><span>0,95 partout</span></div>
+      <div class="round c"><b>Classique</b>Cancer du sein<br><span>0,95 contre 0,93</span></div>
+      <div class="round q"><b>Quantique</b>Données quantiques<br><span>0,77 contre 0,60</span></div>
+    </div>
+    <p class="board-note">Meilleur modèle de chaque camp, précision en validation croisée à 5 plis. Écart de moins de 0,01 compté comme égalité.</p>
+
+    <h2 style="margin-top:80px">Le moment de vérité : un vrai processeur quantique</h2>
+    <figure class="panel">
+      <div class="controls" role="group" aria-label="Comparer">
+        <span class="lab">Afficher :</span>
+        <button type="button" data-k="kingston" aria-pressed="true">Vrai processeur IBM</button>
+        <button type="button" data-k="both" aria-pressed="false">+ réplique simulée</button>
+      </div>
+      <svg id="figK" viewBox="0 0 720 420" role="img" aria-label="Pour 20 patients, la valeur mesurée sur ibm_kingston est presque exactement 0,85 fois la valeur du simulateur parfait ; tous les signes concordent."></svg>
+      <div class="legend" id="legK"></div>
+      <figcaption><b>Figure 1.</b> 20 patients du jeu « cancer du sein » classés le 27/11/2026 sur <b>ibm_kingston</b> (IBM Heron r2, 156 qubits), 1 000 mesures chacun. Chaque point compare la sortie du vrai processeur à celle d'un simulateur parfait. La diagonale pointillée correspond à « aucun bruit ». Les points s'alignent sur une droite de pente 0,85 : le processeur rétrécit le signal d'environ 15 % sans le déformer (corrélation 0,9992). Les 20 décisions sont identiques. Survolez un point pour le détail.</figcaption>
+    </figure>
+
+    <div class="answer">
+      <div><b>Sur des données réelles, le classique gagne ou égalise.</b>À taille de modèle égale, aucun modèle quantique ne fait mieux qu'un SVM ou une régression logistique.</div>
+      <div><b>Le quantique gagne là où les données lui ressemblent.</b>Sur des données générées par un circuit quantique : 0,77 contre 0,60. Mais un seul des trois modèles quantiques en profite.</div>
+      <div><b>Le vrai mur, c'est l'entraînement.</b>À 16 qubits, le gradient est 160 millions de fois plus petit qu'à 2 qubits. Le bruit n'est que le deuxième problème.</div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================ BASES -->
+<section class="part" id="bases">
+  <div class="wrap">
+    <p class="part-label" data-n="I">Les bases en trois minutes</p>
+    <h2>Qu'est-ce qu'un modèle de machine learning quantique ?</h2>
+    <div class="col">
+      <p>Un bit vaut 0 ou 1. Un <b>qubit</b> peut être dans une superposition des deux : on le représente par un angle θ. Quand on le mesure, il tombe sur 0 avec la probabilité cos²(θ/2), et sur 1 sinon. Une mesure ne donne donc qu'un 0 ou un 1 : pour connaître les probabilités, il faut <b>répéter l'expérience</b> des centaines de fois. Retenez ce point, il reviendra.</p>
+    </div>
+
+    <figure class="panel">
+      <div class="qubit">
+        <svg id="bloch" viewBox="0 0 250 250" role="img" aria-label="Un qubit représenté par une flèche dans un cercle : en haut l'état 0, en bas l'état 1."></svg>
+        <div>
+          <label for="theta" style="font-weight:600">Angle θ du qubit : <span id="thetaVal">60°</span></label>
+          <input type="range" id="theta" min="0" max="180" value="60">
+          <div class="probs" aria-live="polite">
+            <span>P(0)</span><div class="track"><div class="fill" id="p0"></div></div><span class="v" id="p0v"></span>
+            <span>P(1)</span><div class="track"><div class="fill" id="p1"></div></div><span class="v" id="p1v"></span>
+          </div>
+          <button type="button" class="btn" id="measure">Mesurer 100 fois</button>
+          <p class="shots-out" id="shotsOut"></p>
+        </div>
+      </div>
+      <figcaption><b>Figure 2.</b> Un qubit et sa mesure. Chaque série de 100 mesures donne un résultat légèrement différent : c'est le <b>bruit statistique</b> en 1/√N, qui jouera un rôle central plus bas.</figcaption>
+    </figure>
+
+    <div class="col">
+      <p>Un <b>modèle quantique</b> ressemble beaucoup à un réseau de neurones. Les données d'entrée deviennent des angles de rotation des qubits (l'<b>encodage</b>). Viennent ensuite des couches de rotations dont les angles sont les <b>paramètres appris</b>, entrecoupées de portes CNOT qui <b>intriquent</b> les qubits. Enfin, on mesure un qubit : la moyenne ⟨Z⟩, entre −1 et +1, donne la classe prédite. L'entraînement ajuste les angles par descente de gradient, comme pour un réseau classique.</p>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 900 250" role="img" aria-label="Schéma du circuit : quatre qubits, encodage des données en rotations RY, couches de rotations apprises reliées par des CNOT en anneau, répétées trois fois, puis mesure du premier qubit.">
+        <g font-size="14">
+          <g stroke="#5E567C" stroke-width="1.4">
+            <line x1="56" y1="50" x2="820" y2="50"/><line x1="56" y1="100" x2="820" y2="100"/><line x1="56" y1="150" x2="820" y2="150"/><line x1="56" y1="200" x2="820" y2="200"/>
+          </g>
+          <g fill="#A79FBF" font-size="13"><text x="10" y="55">q₀ |0⟩</text><text x="10" y="105">q₁ |0⟩</text><text x="10" y="155">q₂ |0⟩</text><text x="10" y="205">q₃ |0⟩</text></g>
+          <g>
+            <rect x="96" y="34" width="70" height="32" rx="4" fill="rgba(111,163,239,0.14)" stroke="#6FA3EF"/><text x="131" y="55" text-anchor="middle" fill="#A9C8F5">RY(x₁)</text>
+            <rect x="96" y="84" width="70" height="32" rx="4" fill="rgba(111,163,239,0.14)" stroke="#6FA3EF"/><text x="131" y="105" text-anchor="middle" fill="#A9C8F5">RY(x₂)</text>
+            <rect x="96" y="134" width="70" height="32" rx="4" fill="rgba(111,163,239,0.14)" stroke="#6FA3EF"/><text x="131" y="155" text-anchor="middle" fill="#A9C8F5">RY(x₃)</text>
+            <rect x="96" y="184" width="70" height="32" rx="4" fill="rgba(111,163,239,0.14)" stroke="#6FA3EF"/><text x="131" y="205" text-anchor="middle" fill="#A9C8F5">RY(x₄)</text>
+          </g>
+          <rect x="200" y="20" width="420" height="214" rx="8" fill="none" stroke="#E3B04B" stroke-dasharray="5 4"/>
+          <text x="410" y="246" text-anchor="middle" fill="#F0CB7E" font-size="13">couche répétée 3 fois · paramètres appris θ</text>
+          <g>
+            <rect x="222" y="34" width="84" height="32" rx="4" fill="rgba(227,176,75,0.14)" stroke="#E3B04B"/><text x="264" y="55" text-anchor="middle" fill="#F0CB7E">Rot(θ)</text>
+            <rect x="222" y="84" width="84" height="32" rx="4" fill="rgba(227,176,75,0.14)" stroke="#E3B04B"/><text x="264" y="105" text-anchor="middle" fill="#F0CB7E">Rot(θ)</text>
+            <rect x="222" y="134" width="84" height="32" rx="4" fill="rgba(227,176,75,0.14)" stroke="#E3B04B"/><text x="264" y="155" text-anchor="middle" fill="#F0CB7E">Rot(θ)</text>
+            <rect x="222" y="184" width="84" height="32" rx="4" fill="rgba(227,176,75,0.14)" stroke="#E3B04B"/><text x="264" y="205" text-anchor="middle" fill="#F0CB7E">Rot(θ)</text>
+          </g>
+          <g stroke="#ECE6D8" stroke-width="1.6" fill="#ECE6D8">
+            <circle cx="350" cy="50" r="5"/><line x1="350" y1="50" x2="350" y2="100"/><circle cx="350" cy="100" r="10" fill="none"/><line x1="340" y1="100" x2="360" y2="100"/>
+            <circle cx="400" cy="100" r="5"/><line x1="400" y1="100" x2="400" y2="150"/><circle cx="400" cy="150" r="10" fill="none"/><line x1="390" y1="150" x2="410" y2="150"/>
+            <circle cx="450" cy="150" r="5"/><line x1="450" y1="150" x2="450" y2="200"/><circle cx="450" cy="200" r="10" fill="none"/><line x1="440" y1="200" x2="460" y2="200"/>
+            <circle cx="500" cy="200" r="5"/><line x1="500" y1="50" x2="500" y2="200"/><circle cx="500" cy="50" r="10" fill="none"/><line x1="490" y1="50" x2="510" y2="50"/>
+          </g>
+          <text x="425" y="13" text-anchor="middle" fill="#A79FBF" font-size="12.5">intrication (CNOT en anneau)</text>
+          <text x="690" y="125" text-anchor="middle" fill="#A79FBF" font-size="22">· · ·</text>
+          <rect x="770" y="32" width="70" height="36" rx="4" fill="#E3B04B"/><text x="805" y="55" text-anchor="middle" fill="#100D1C" font-weight="700">⟨Z⟩</text>
+          <text x="805" y="92" text-anchor="middle" fill="#A79FBF" font-size="12.5">&gt; 0 : classe 1</text>
+        </g>
+      </svg>
+      <figcaption><b>Figure 3.</b> Le circuit « VQC » à 4 qubits utilisé dans l'arène. En bleu, les données ; en or, ce qui est appris. Le modèle « re-uploading » réinjecte les données à chaque couche, ce qui le rend plus expressif.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ ARENE -->
+<section class="part" id="arene">
+  <div class="wrap">
+    <p class="part-label" data-n="II">L'arène</p>
+    <h2>Six modèles, cinq jeux de données, aucune complaisance</h2>
+    <div class="col">
+      <p>Beaucoup de publications annoncent qu'un modèle quantique « fonctionne », sans le comparer sérieusement à un modèle classique. Ici, chaque modèle passe par la même validation croisée à 5 plis, et le petit réseau de neurones a <b>exactement le même nombre de paramètres</b> que le modèle quantique, soit 25 pour 2 qubits et 49 pour 4.</p>
+      <p>Un détail a failli fausser le résultat : avec ses réglages par défaut, ce petit réseau restait bloqué à 41 % sur <i>circles</i>, ce qui aurait offert une victoire facile au quantique. Il choisit désormais son optimiseur par validation croisée interne, sans changer de taille.</p>
+    </div>
+
+    <div class="table-wrap" style="margin:26px 0">
+      <table>
+        <thead><tr><th>Modèle</th><th>Famille</th><th>Principe</th></tr></thead>
+        <tbody>
+          <tr><td>Régression logistique</td><td><span class="pill c">Classique</span></td><td>Frontière linéaire, la référence la plus simple</td></tr>
+          <tr><td>SVM à noyau RBF</td><td><span class="pill c">Classique</span></td><td>Référence non linéaire, très solide sur petits jeux</td></tr>
+          <tr><td>Réseau de neurones (MLP)</td><td><span class="pill c">Classique</span></td><td>Même budget de paramètres que le modèle quantique</td></tr>
+          <tr><td>VQC</td><td><span class="pill q">Quantique</span></td><td>Encodage une fois, puis couches intriquées (Figure 3)</td></tr>
+          <tr><td>Re-uploading</td><td><span class="pill q">Quantique</span></td><td>Données réinjectées à chaque couche, plus expressif</td></tr>
+          <tr><td>Noyau quantique</td><td><span class="pill q">Quantique</span></td><td>Similarité entre points calculée par le circuit, puis SVM</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="panel">
+      <div class="controls" role="group" aria-label="Jeu de données" id="dsCtl"></div>
+      <svg id="figAcc" viewBox="0 0 720 330" role="img" aria-label="Précision des six modèles pour le jeu de données choisi."></svg>
+      <div class="legend"><span><i style="background:var(--classic)"></i>Classique</span><span><i style="background:var(--quantum)"></i>Quantique (simulé)</span><span><i class="line" style="background:#ECE6D8"></i>± un écart-type</span></div>
+      <figcaption id="accCap"><b>Figure 4.</b></figcaption>
+    </figure>
+
+    <h3>Pourquoi le quantique ne gagne qu'une fois</h3>
+    <div class="col">
+      <p>Le jeu <i>quantum_teacher</i> est volontairement fabriqué par un circuit quantique aléatoire. C'est le seul où un modèle quantique écrase la concurrence. Encore faut-il que ce soit le bon : le noyau quantique atteint 0,77, alors que le VQC et le re-uploading plafonnent à 0,56, comme les modèles classiques.</p>
+      <p>Ce n'est donc pas le fait d'être quantique qui donne l'avantage, mais d'avoir le bon <b>biais inductif</b> : une forme de modèle adaptée à la structure des données. Les travaux récents arrivent à la même conclusion, par exemple Bowles et al. (2024) et Schuld &amp; Killoran (2022).</p>
+    </div>
+
+    <figure>
+      <div class="plate"><img src="../img/5_frontieres.png" alt="Frontières de décision de cinq modèles sur le jeu moons : le SVM et le MLP suivent les deux croissants, les modèles quantiques produisent des frontières plus lisses." ></div>
+      <figcaption><b>Figure 5.</b> Frontières de décision sur <i>moons</i>. Avec seulement 2 qubits, les modèles variationnels produisent des frontières très lisses, faute d'expressivité. Le noyau quantique suit mieux la forme des données.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ BRUIT -->
+<section class="part" id="bruit">
+  <div class="wrap">
+    <p class="part-label" data-n="III">Le bruit</p>
+    <h2>Le bruit ne fausse pas le calcul : il l'écrase</h2>
+    <div class="col">
+      <p>Un vrai processeur commet des erreurs à chaque porte. Le modèle le plus simple de ce bruit, dit « dépolarisant », tire la sortie ⟨Z⟩ vers 0 sans en changer le signe. Sur un simulateur qui calcule ⟨Z⟩ exactement, la précision semble donc presque insensible au bruit.</p>
+      <p>Mais un vrai processeur <b>estime</b> ⟨Z⟩ à partir de N mesures, avec une erreur d'environ 1/√N (Figure 2). Tant que le signal reste au-dessus de cette erreur, tout va bien. Dès qu'il passe en dessous, les prédictions deviennent du hasard. Le nombre de mesures nécessaire croît comme 1/signal², donc exponentiellement avec le bruit.</p>
+    </div>
+
+    <figure class="panel">
+      <div class="two">
+        <div>
+          <svg id="figSig" viewBox="0 0 440 320" role="img" aria-label="Amplitude du signal en fonction du bruit, en échelle logarithmique, pour VQC et re-uploading, avec le seuil de 1 sur racine de 1000."></svg>
+        </div>
+        <div>
+          <svg id="figNAcc" viewBox="0 0 440 320" role="img" aria-label="Précision avec 1000 mesures en fonction du bruit pour les trois modèles quantiques."></svg>
+        </div>
+      </div>
+      <div class="legend" id="legNoise"></div>
+      <figcaption><b>Figure 6.</b> Jeu « cancer du sein », modèles entraînés sans bruit puis évalués sur un processeur bruité. À gauche, le signal décroît exponentiellement ; la ligne pointillée marque l'erreur de mesure avec 1 000 mesures. À droite, la précision s'effondre au moment précis où le signal croise ce seuil : vers p = 0,1 pour le VQC, et p = 0,2 pour le re-uploading, dont le signal de départ est plus fort.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ ZNE -->
+<section class="part" id="zne">
+  <div class="wrap">
+    <p class="part-label" data-n="IV">Corriger</p>
+    <h2>Ajouter du bruit pour en retirer</h2>
+    <div class="col">
+      <p>On ne sait pas réduire le bruit d'un processeur, mais on sait <b>l'augmenter volontairement</b>. L'astuce s'appelle l'extrapolation au bruit nul (ZNE) : on exécute le même calcul avec un bruit multiplié par 1, 3 et 5, en « pliant » le circuit (U devient U·U†·U, ce qui fait le même calcul avec trois fois plus de portes). On observe comment le résultat se dégrade, puis on prolonge la courbe jusqu'à un bruit nul.</p>
+      <p>La comparaison est honnête : la ZNE consomme trois fois plus de mesures. On la compare donc à un calcul brut qui dispose du même budget.</p>
+    </div>
+
+    <figure class="panel">
+      <div class="controls" role="group" aria-label="Modèle" id="zneCtl"></div>
+      <svg id="figZne" viewBox="0 0 720 320" role="img" aria-label="Écart au résultat idéal en fonction du bruit, pour le calcul brut et trois méthodes d'extrapolation."></svg>
+      <div class="legend" id="legZne"></div>
+      <figcaption><b>Figure 7.</b> Écart moyen entre la sortie mesurée et la sortie idéale (plus bas = mieux), à budget égal de 3 000 mesures. L'extrapolation de Richardson divise l'erreur par environ 2 à bruit modéré. Au-delà de p ≈ 0,3, plus rien n'est récupérable : on ne peut pas extrapoler un signal qu'on ne mesure plus. Sur la réplique du processeur IBM Torino, la ZNE divise aussi l'erreur par 2 (0,16 → 0,08).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ PLATEAUS -->
+<section class="part" id="plateaus">
+  <div class="wrap">
+    <p class="part-label" data-n="V">Le mur</p>
+    <h2>Barren plateaus : quand le gradient disparaît</h2>
+    <div class="col">
+      <p>Pour entraîner un modèle, il faut un gradient : la direction dans laquelle ajuster les paramètres. En 2018, McClean et ses collègues (Google) ont montré que pour un circuit profond et aléatoire, ce gradient devient <b>exponentiellement petit</b> à mesure qu'on ajoute des qubits. Le paysage d'optimisation devient un immense plateau plat : un « barren plateau ».</p>
+      <p>J'ai mesuré ce phénomène de 2 à 16 qubits, avec 200 initialisations aléatoires par point et un gradient exact calculé par la règle du décalage de paramètre.</p>
+    </div>
+
+    <figure class="panel">
+      <svg id="figBP" viewBox="0 0 720 360" role="img" aria-label="Variance du gradient en fonction du nombre de qubits pour quatre configurations, en échelle logarithmique."></svg>
+      <div class="legend" id="legBP"></div>
+      <figcaption><b>Figure 8.</b> Variance du gradient, en échelle logarithmique. Avec un coût global, elle est divisée par <b>3,9 à chaque qubit ajouté</b>, alors que la théorie prédit 4. À 16 qubits, il faudrait environ 5 milliards de mesures pour estimer un seul gradient. Avec un coût local sur un circuit peu profond, ou une initialisation en petits angles, elle reste stable : le problème vient de l'architecture, et il a des parades.</figcaption>
+    </figure>
+    <div class="col">
+      <p>C'est le résultat le plus important du projet. Un ordinateur quantique plus gros et moins bruité ne suffira pas : un circuit mal conçu restera <b>impossible à entraîner</b>, quelle que soit la machine. La conception des circuits (coûts locaux, faible profondeur, initialisation soignée) est aujourd'hui l'un des sujets de recherche les plus actifs du domaine.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ IBM -->
+<section class="part" id="ibm">
+  <div class="wrap">
+    <p class="part-label" data-n="VI">Sur un vrai processeur</p>
+    <h2>De la simulation au processeur IBM Kingston</h2>
+    <div class="col">
+      <p>Le modèle re-uploading, entraîné en simulation, a été compilé pour le processeur, puis exécuté sur <b>ibm_kingston</b> via l'offre gratuite d'IBM Quantum. Résultat (Figure 1) : <b>les 20 décisions sont identiques</b> à celles du simulateur parfait, et le signal mesuré vaut 0,85 fois le signal idéal.</p>
+    </div>
+    <div class="table-wrap" style="margin:24px 0">
+      <table>
+        <thead><tr><th></th><th class="num">Simulateur parfait</th><th class="num">Réplique bruitée (FakeTorino)</th><th class="num">Vrai ibm_kingston</th></tr></thead>
+        <tbody>
+          <tr><td>Précision sur 20 patients</td><td class="num">0,90</td><td class="num">0,90</td><td class="num hl">0,90</td></tr>
+          <tr><td>Signal moyen |⟨Z⟩|</td><td class="num">0,764</td><td class="num">0,603</td><td class="num hl">0,649</td></tr>
+          <tr><td>Facteur d'atténuation</td><td class="num">1</td><td class="num">0,79</td><td class="num hl">0,85</td></tr>
+          <tr><td>Écart moyen à l'idéal</td><td class="num">0</td><td class="num">0,161</td><td class="num hl">0,115</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Trois leçons d'ingénierie</h3>
+    <div class="col">
+      <ul>
+        <li><b>La réplique simulée était pessimiste.</b> Le vrai processeur, de génération plus récente, perd moins de signal (0,85 contre 0,79).</li>
+        <li><b>Le bruit agit presque comme un facteur d'échelle.</b> C'est exactement ce que prédisait l'étude en simulation, et c'est pourquoi la ZNE est efficace.</li>
+        <li><b>Chaque envoi au processeur coûte cher.</b> La première version envoyait un job par patient, et le crédit gratuit a fondu. La version actuelle compile tous les circuits (points × niveaux de ZNE) et les envoie dans <b>un seul job</b>. Les jobs déjà payés ont pu être récupérés après coup depuis les serveurs d'IBM.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ REPRODUIRE -->
+<section class="part" id="reproduire">
+  <div class="wrap">
+    <p class="part-label" data-n="VII">Reproduire</p>
+    <h2>Tout est reproductible</h2>
+    <div class="col"><p>Le code, les données brutes et les identifiants des jobs IBM sont publics. Toutes les expériences tournent sur un ordinateur portable, en environ 25 minutes.</p></div>
+<pre>git clone https://github.com/Gabriel-ESILV/qml-arena && cd qml-arena
+pip install -e ".[dev,ibm]"
+
+python -m qarena.benchmark      # arène + bruit + mesures
+python -m qarena.plateaus       # barren plateaus jusqu'à 14 qubits
+python -m qarena.mitigation     # extrapolation au bruit nul
+python -m qarena.hardware train --out modele.npz
+python -m qarena.hardware run --model modele.npz --fake torino --zne   # réplique IBM
+python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # vrai processeur</pre>
+
+    <h3>Limites</h3>
+    <div class="col">
+      <ul>
+        <li>2 à 4 qubits et 100 à 250 exemples : tout se simule exactement sur un portable. Rien ne permet de conclure sur un avantage éventuel à grande échelle.</li>
+        <li>Les modèles quantiques ne sont pas finement réglés (3 couches, 100 pas d'Adam). Une recherche d'hyperparamètres pourrait les améliorer un peu.</li>
+        <li>Le passage sur matériel porte sur 20 patients : c'est une démonstration, pas une étude statistique.</li>
+      </ul>
+    </div>
+
+    <h3>Références</h3>
+    <ol class="refs">
+      <li>M. Schuld, N. Killoran, <a href="https://doi.org/10.1103/PRXQuantum.3.030101">Is quantum advantage the right goal for quantum machine learning?</a>, PRX Quantum, 2022.</li>
+      <li>J. Bowles, S. Ahmed, M. Schuld, <a href="https://arxiv.org/abs/2403.07059">Better than classical? The subtle art of benchmarking quantum machine learning models</a>, 2024.</li>
+      <li>J. McClean et al., <a href="https://doi.org/10.1038/s41467-018-07090-4">Barren plateaus in quantum neural network training landscapes</a>, Nature Communications, 2018.</li>
+      <li>M. Cerezo et al., <a href="https://doi.org/10.1038/s41467-021-21728-w">Cost function dependent barren plateaus</a>, Nature Communications, 2021.</li>
+      <li>A. Pérez-Salinas et al., <a href="https://doi.org/10.22331/q-2020-02-06-226">Data re-uploading for a universal quantum classifier</a>, Quantum, 2020.</li>
+      <li>V. Havlíček et al., <a href="https://doi.org/10.1038/s41586-019-0980-2">Supervised learning with quantum-enhanced feature spaces</a>, Nature, 2019.</li>
+      <li>K. Temme, S. Bravyi, J. Gambetta, <a href="https://doi.org/10.1103/PhysRevLett.119.180509">Error mitigation for short-depth quantum circuits</a>, PRL, 2017.</li>
+      <li>M. Schuld et al., Circuit-centric quantum classifiers, Physical Review A, 2020.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Gabriel Mendes, élève-ingénieur Data &amp; IA à l'ESILV. Licence MIT.</span>
+    <span><a href="https://github.com/Gabriel-ESILV/qml-arena">Code et données</a> · <a href="https://gabriel-esilv.github.io/pqc-readiness/">Projet pqc-readiness</a></span>
+  </div>
+</footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+"use strict";
+const D = {"acc":[["moons",2,"Régression logistique","classique",0.86,0.0464,"3"],["moons",2,"SVM RBF","classique",0.955,0.0292,"45"],["moons",2,"MLP (25 param.)","classique",0.96,0.03,"25"],["moons",2,"VQC","quantique",0.86,0.0464,"19"],["moons",2,"Re-uploading","quantique",0.865,0.0436,"25"],["moons",2,"Noyau quantique","quantique",0.895,0.0748,"73"],["circles",2,"Régression logistique","classique",0.38,0.0534,"3"],["circles",2,"SVM RBF","classique",1.0,0.0,"38"],["circles",2,"MLP (25 param.)","classique",0.97,0.0485,"25"],["circles",2,"VQC","quantique",0.995,0.01,"19"],["circles",2,"Re-uploading","quantique",1.0,0.0,"25"],["circles",2,"Noyau quantique","quantique",0.96,0.0255,"78"],["iris_hard",4,"Régression logistique","classique",0.95,0.0447,"5"],["iris_hard",4,"SVM RBF","classique",0.94,0.0374,"25"],["iris_hard",4,"MLP (49 param.)","classique",0.95,0.0548,"49"],["iris_hard",4,"VQC","quantique",0.95,0.0447,"37"],["iris_hard",4,"Re-uploading","quantique",0.95,0.0447,"49"],["iris_hard",4,"Noyau quantique","quantique",0.93,0.051,"53"],["breast_cancer",4,"Régression logistique","classique",0.948,0.016,"5"],["breast_cancer",4,"SVM RBF","classique",0.948,0.0204,"59"],["breast_cancer",4,"MLP (49 param.)","classique",0.936,0.0344,"49"],["breast_cancer",4,"VQC","quantique",0.92,0.0335,"37"],["breast_cancer",4,"Re-uploading","quantique",0.928,0.0371,"49"],["breast_cancer",4,"Noyau quantique","quantique",0.912,0.0325,"91"],["quantum_teacher",4,"Régression logistique","classique",0.565,0.0515,"5"],["quantum_teacher",4,"SVM RBF","classique",0.6,0.0707,"142"],["quantum_teacher",4,"MLP (49 param.)","classique",0.545,0.0765,"49"],["quantum_teacher",4,"VQC","quantique",0.56,0.0374,"37"],["quantum_teacher",4,"Re-uploading","quantique",0.56,0.1079,"49"],["quantum_teacher",4,"Noyau quantique","quantique",0.765,0.0644,"139"]],"noise":[["moons","VQC",0.0,0.87,0.0067,0.6002],["moons","VQC",0.005,0.8733,0.017,0.5835],["moons","VQC",0.01,0.8667,0.0149,0.5673],["moons","VQC",0.02,0.8767,0.017,0.5357],["moons","VQC",0.05,0.87,0.0067,0.4494],["moons","VQC",0.1,0.8867,0.0067,0.3297],["moons","VQC",0.2,0.8833,0.0149,0.1649],["moons","VQC",0.3,0.8567,0.0389,0.0723],["moons","Re-uploading",0.0,0.8833,0.0149,0.6957],["moons","Re-uploading",0.005,0.8767,0.0082,0.6776],["moons","Re-uploading",0.01,0.8833,0.0149,0.6598],["moons","Re-uploading",0.02,0.8833,0.0,0.6253],["moons","Re-uploading",0.05,0.8833,0.0,0.5299],["moons","Re-uploading",0.1,0.8933,0.017,0.3957],["moons","Re-uploading",0.2,0.8867,0.0125,0.2052],["moons","Re-uploading",0.3,0.87,0.0194,0.0935],["moons","Noyau quantique",0.0,0.87,0.0163,null],["moons","Noyau quantique",0.005,0.8667,0.0105,null],["moons","Noyau quantique",0.01,0.8767,0.0082,null],["moons","Noyau quantique",0.02,0.8833,0.0105,null],["moons","Noyau quantique",0.05,0.8633,0.0067,null],["moons","Noyau quantique",0.1,0.8533,0.0194,null],["moons","Noyau quantique",0.2,0.8533,0.0067,null],["moons","Noyau quantique",0.3,0.8367,0.0163,null],["breast_cancer","VQC",0.0,0.9413,0.0065,0.4286],["breast_cancer","VQC",0.005,0.944,0.0053,0.4049],["breast_cancer","VQC",0.01,0.944,0.0053,0.3822],["breast_cancer","VQC",0.02,0.9413,0.0065,0.3402],["breast_cancer","VQC",0.05,0.9253,0.0136,0.2371],["breast_cancer","VQC",0.1,0.8507,0.0155,0.1244],["breast_cancer","VQC",0.2,0.6267,0.0084,0.0286],["breast_cancer","VQC",0.3,0.6027,0.0053,0.0048],["breast_cancer","Re-uploading",0.0,0.944,0.0053,0.7503],["breast_cancer","Re-uploading",0.005,0.944,0.0053,0.7159],["breast_cancer","Re-uploading",0.01,0.944,0.0053,0.683],["breast_cancer","Re-uploading",0.02,0.944,0.0053,0.6209],["breast_cancer","Re-uploading",0.05,0.9413,0.0065,0.4628],["breast_cancer","Re-uploading",0.1,0.936,0.01,0.2755],["breast_cancer","Re-uploading",0.2,0.9333,0.0223,0.0855],["breast_cancer","Re-uploading",0.3,0.6933,0.052,0.021],["breast_cancer","Noyau quantique",0.0,0.9067,0.0,null],["breast_cancer","Noyau quantique",0.005,0.9067,0.0,null],["breast_cancer","Noyau quantique",0.01,0.9067,0.0,null],["breast_cancer","Noyau quantique",0.02,0.9067,0.0,null],["breast_cancer","Noyau quantique",0.05,0.912,0.0065,null],["breast_cancer","Noyau quantique",0.1,0.912,0.0065,null],["breast_cancer","Noyau quantique",0.2,0.8933,0.0239,null],["breast_cancer","Noyau quantique",0.3,0.7093,0.0259,null]],"shots":[["10",0.9267,0.0171],["30",0.936,0.0116],["100",0.9373,0.0104],["300",0.944,0.0053],["1000",0.9427,0.0061],["3000",0.9467,0.0],["exact",0.9467,0.0]],"zne":[["VQC",0.02,"brut (1 000 mesures)",0.9467,0.0902],["VQC",0.02,"brut (3 000 mesures)",0.9467,0.0876],["VQC",0.02,"ZNE linéaire",0.9413,0.0427],["VQC",0.02,"ZNE Richardson",0.9227,0.0992],["VQC",0.02,"ZNE exponentielle",0.9413,0.0533],["VQC",0.05,"brut (1 000 mesures)",0.9227,0.1936],["VQC",0.05,"brut (3 000 mesures)",0.9387,0.19],["VQC",0.05,"ZNE linéaire",0.9387,0.1174],["VQC",0.05,"ZNE Richardson",0.9227,0.1096],["VQC",0.05,"ZNE exponentielle",0.9227,0.1421],["VQC",0.1,"brut (1 000 mesures)",0.84,0.3059],["VQC",0.1,"brut (3 000 mesures)",0.8347,0.3062],["VQC",0.1,"ZNE linéaire",0.8667,0.2579],["VQC",0.1,"ZNE Richardson",0.8827,0.1668],["VQC",0.1,"ZNE exponentielle",0.8667,0.2185],["VQC",0.2,"brut (1 000 mesures)",0.6267,0.401],["VQC",0.2,"brut (3 000 mesures)",0.608,0.4017],["VQC",0.2,"ZNE linéaire",0.7067,0.3859],["VQC",0.2,"ZNE Richardson",0.7227,0.3505],["VQC",0.2,"ZNE exponentielle",0.6613,0.3857],["VQC",0.3,"brut (1 000 mesures)",0.6027,0.425],["VQC",0.3,"brut (3 000 mesures)",0.6,0.4231],["VQC",0.3,"ZNE linéaire",0.5947,0.4263],["VQC",0.3,"ZNE Richardson",0.568,0.4182],["VQC",0.3,"ZNE exponentielle",0.6027,0.4422],["ReUploading",0.02,"brut (1 000 mesures)",0.9387,0.1293],["ReUploading",0.02,"brut (3 000 mesures)",0.9467,0.13],["ReUploading",0.02,"ZNE linéaire",0.944,0.0429],["ReUploading",0.02,"ZNE Richardson",0.9413,0.08],["ReUploading",0.02,"ZNE exponentielle",0.9413,0.0379],["ReUploading",0.05,"brut (1 000 mesures)",0.9413,0.2875],["ReUploading",0.05,"brut (3 000 mesures)",0.9387,0.2873],["ReUploading",0.05,"ZNE linéaire",0.9387,0.1449],["ReUploading",0.05,"ZNE Richardson",0.9333,0.1],["ReUploading",0.05,"ZNE exponentielle",0.944,0.0889],["ReUploading",0.1,"brut (1 000 mesures)",0.9413,0.4761],["ReUploading",0.1,"brut (3 000 mesures)",0.9333,0.4753],["ReUploading",0.1,"ZNE linéaire",0.944,0.3656],["ReUploading",0.1,"ZNE Richardson",0.9387,0.1833],["ReUploading",0.1,"ZNE exponentielle",0.9413,0.152],["ReUploading",0.2,"brut (1 000 mesures)",0.92,0.6671],["ReUploading",0.2,"brut (3 000 mesures)",0.9413,0.6642],["ReUploading",0.2,"ZNE linéaire",0.9093,0.6376],["ReUploading",0.2,"ZNE Richardson",0.9253,0.5123],["ReUploading",0.2,"ZNE exponentielle",0.928,0.5435],["ReUploading",0.3,"brut (1 000 mesures)",0.696,0.7295],["ReUploading",0.3,"brut (3 000 mesures)",0.7547,0.7295],["ReUploading",0.3,"ZNE linéaire",0.6667,0.7229],["ReUploading",0.3,"ZNE Richardson",0.6347,0.6958],["ReUploading",0.3,"ZNE exponentielle",0.6987,0.7141]],"bp":[["Global · profond · init aléatoire",2,0.029540012334840125],["Local · profond · init aléatoire",2,0.3038024161571926],["Local · peu profond (L=2) · init aléatoire",2,0.3038024161571926],["Global · profond · init petits angles",2,0.00528066103648792],["Global · profond · init aléatoire",4,0.001911530412722314],["Local · profond · init aléatoire",4,0.16302229738137478],["Local · peu profond (L=2) · init aléatoire",4,0.25872904269897024],["Global · profond · init petits angles",4,0.00888686730969743],["Global · profond · init aléatoire",6,0.0001439932698709482],["Local · profond · init aléatoire",6,0.10956041326861808],["Local · peu profond (L=2) · init aléatoire",6,0.29925043742874907],["Global · profond · init petits angles",6,0.01018343722787763],["Global · profond · init aléatoire",8,1.4811110892206155e-05],["Local · profond · init aléatoire",8,0.06574220364234508],["Local · peu profond (L=2) · init aléatoire",8,0.35220009342366226],["Global · profond · init petits angles",8,0.013312000079598143],["Global · profond · init aléatoire",10,8.398574328488079e-07],["Local · profond · init aléatoire",10,0.05080506096969879],["Local · peu profond (L=2) · init aléatoire",10,0.3132523463726721],["Global · profond · init petits angles",10,0.012755016735328376],["Global · profond · init aléatoire",12,6.634813444501258e-08],["Local · profond · init aléatoire",12,0.03995965922522444],["Local · peu profond (L=2) · init aléatoire",12,0.29756430535867456],["Global · profond · init petits angles",12,0.011822970974112605],["Global · profond · init aléatoire",14,2.149171742396528e-09],["Local · profond · init aléatoire",14,0.03284244980164533],["Local · peu profond (L=2) · init aléatoire",14,0.2957480145896987],["Global · profond · init petits angles",14,0.014377137101286417],["Global · profond · init aléatoire",16,1.8195466137694465e-10],["Local · profond · init aléatoire",16,0.031041020189758076],["Local · peu profond (L=2) · init aléatoire",16,0.34363207608372476],["Global · profond · init petits angles",16,0.010328981274007639]],"k":{"zi":[-0.5884,0.9982,0.9776,0.5353,-0.8968,0.466,0.3226,0.8801,0.932,-0.6608,-0.8404,0.9814,-0.8769,-0.8683,-0.9309,0.9557,0.9845,-0.5795,0.8533,0.154],"zk":[-0.5101,0.8618,0.852,0.4365,-0.7306,0.3729,0.2807,0.7705,0.7947,-0.5258,-0.638,0.8233,-0.7744,-0.7514,-0.7816,0.8314,0.8541,-0.5338,0.7406,0.1127],"zt":[-0.44655344655344653,0.7562437562437563,0.7722277722277723,0.41858141858141856,-0.6783216783216783,0.37662337662337664,0.33266733266733267,0.7062937062937062,0.7442557442557443,-0.5444555444555444,-0.6803196803196803,0.7982017982017982,-0.6723276723276723,-0.7442557442557443,-0.7662337662337663,0.7822177822177823,0.7522477522477522,-0.44655344655344653,0.6423576423576424,0.07692307692307693],"cl":[0,1,1,1,0,1,0,1,1,0,0,1,0,0,0,1,1,0,1,0],"bias":-0.011462548716738439}};
+const C = { ink: "#ECE6D8", ink2: "#A79FBF", rule: "#2A2540", grid: "#241F37", classic: "#6FA3EF", quantum: "#E3B04B", ideal: "#8C84A6", good: "#5CC8A1", violet: "#A98BFF", cyan: "#F07A5A", bg: "#171328" };
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a, p, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; if (p) p.appendChild(e); return e; };
+const fr = (v, d = 2) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const tip = document.getElementById("tip");
+const showTip = (html, ev) => { tip.innerHTML = html; tip.style.display = "block"; const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14; if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14; tip.style.left = x + "px"; tip.style.top = y + "px"; };
+const hideTip = () => (tip.style.display = "none");
+const legend = (id, items) => { document.getElementById(id).innerHTML = items.map(([c, l, k]) => `<span><i class="${k || "line"}" style="background:${c}"></i>${l}</span>`).join(""); };
+
+/* Axes génériques */
+function frame(svg, o) {
+  svg.innerHTML = "";
+  const { L, R, T, B, x0, x1, y0, y1, xt, yt, xl, yl, logY, fx, fy } = o;
+  const x = (v) => L + ((v - x0) / (x1 - x0)) * (R - L);
+  const y = logY ? (v) => B - ((Math.log10(v) - y0) / (y1 - y0)) * (B - T) : (v) => B - ((v - y0) / (y1 - y0)) * (B - T);
+  yt.forEach((v) => { const yy = logY ? y(10 ** v) : y(v); el("line", { x1: L, x2: R, y1: yy, y2: yy, stroke: C.grid }, svg); el("text", { x: L - 8, y: yy + 4, "text-anchor": "end", "font-size": 12, fill: C.ink2 }, svg, fy ? fy(v) : v); });
+  xt.forEach((v) => el("text", { x: x(v), y: B + 18, "text-anchor": "middle", "font-size": 12, fill: C.ink2 }, svg, fx ? fx(v) : v));
+  el("line", { x1: L, x2: R, y1: B, y2: B, stroke: "#4A4366" }, svg);
+  if (xl) el("text", { x: (L + R) / 2, y: B + 38, "text-anchor": "middle", "font-size": 13, fill: C.ink2 }, svg, xl);
+  if (yl) el("text", { x: 14, y: (T + B) / 2, "text-anchor": "middle", "font-size": 13, fill: C.ink2, transform: `rotate(-90 14 ${(T + B) / 2})` }, svg, yl);
+  return { x, y };
+}
+
+/* ---------------- Figure 1 : IBM Kingston */
+(function figK() {
+  const svg = document.getElementById("figK"), K = D.k;
+  let mode = "kingston";
+  function draw() {
+    const { x, y } = frame(svg, { L: 66, R: 700, T: 16, B: 370, x0: -1.05, x1: 1.05, y0: -1.05, y1: 1.05, xt: [-1, -0.5, 0, 0.5, 1], yt: [-1, -0.5, 0, 0.5, 1], fx: (v) => fr(v, 1), fy: (v) => fr(v, 1), xl: "Sortie ⟨Z⟩ du simulateur parfait", yl: "Sortie ⟨Z⟩ mesurée" });
+    el("line", { x1: x(-1), y1: y(-1), x2: x(1), y2: y(1), stroke: C.ideal, "stroke-dasharray": "5 5" }, svg);
+    el("text", { x: x(-0.55), y: y(-0.62), "font-size": 12.5, fill: C.ink2, transform: `rotate(-29 ${x(-0.55)} ${y(-0.62)})` }, svg, "aucun bruit");
+    el("line", { x1: x(0), x2: x(0), y1: y(-1.05), y2: y(1.05), stroke: "#3A3355" }, svg);
+    const series = mode === "both" ? [["zt", C.violet, "Réplique FakeTorino", "s"], ["zk", C.quantum, "ibm_kingston", "o"]] : [["zk", C.quantum, "ibm_kingston", "o"]];
+    series.forEach(([key, col]) => {
+      const z = K[key], k = z.reduce((s, v, i) => s + v * K.zi[i], 0) / K.zi.reduce((s, v) => s + v * v, 0);
+      el("line", { x1: x(-1), y1: y(-k), x2: x(1), y2: y(k), stroke: col, "stroke-width": 1.5, opacity: 0.55 }, svg);
+      el("text", { x: x(0.62), y: y(0.62 * k) + (key === "zk" ? 22 : 40), "text-anchor": "start", "font-size": 13, "font-weight": 600, fill: col }, svg, `pente ${fr(k)}`);
+    });
+    series.forEach(([key, col, name, shape]) => {
+      K[key].forEach((v, i) => {
+        const cx = x(K.zi[i]), cy = y(v);
+        const m = shape === "s" ? el("rect", { x: cx - 5.5, y: cy - 5.5, width: 11, height: 11, fill: col, stroke: C.bg, "stroke-width": 2 }, svg) : el("circle", { cx, cy, r: 6.5, fill: col, stroke: C.bg, "stroke-width": 2 }, svg);
+        const hit = el("circle", { cx, cy, r: 14, fill: "transparent" }, svg);
+        const pred = v + K.bias > 0 ? 1 : 0, ideal = K.zi[i] + K.bias > 0 ? 1 : 0;
+        const html = `<b>Patient ${i + 1}</b> · ${name}<br>Simulateur : ${fr(K.zi[i], 3)}<br>Mesuré : ${fr(v, 3)}<br>Décision : ${pred === ideal ? "identique au simulateur ✓" : "différente ✗"}<br><span style="color:#A79FBF">Classe réelle : ${K.cl[i] ? "bénigne" : "maligne"}</span>`;
+        hit.addEventListener("mousemove", (e) => { showTip(html, e); m.setAttribute("stroke", C.ink); });
+        hit.addEventListener("mouseleave", () => { hideTip(); m.setAttribute("stroke", C.bg); });
+      });
+    });
+    legend("legK", [[C.quantum, "ibm_kingston, vrai processeur (20 points)", "dot"], ...(mode === "both" ? [[C.violet, "Réplique bruitée FakeTorino", ""]] : []), [C.ideal, "Diagonale : aucun bruit", "line"]]);
+  }
+  document.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => {
+    mode = b.dataset.k; document.querySelectorAll("[data-k]").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw();
+  }));
+  draw();
+})();
+
+/* ---------------- Figure 2 : qubit */
+(function qubit() {
+  const svg = document.getElementById("bloch"), th = document.getElementById("theta");
+  const cx = 125, cy = 125, r = 92;
+  el("circle", { cx, cy, r, fill: "#100D1C", stroke: "#3A3355", "stroke-width": 1.5 }, svg);
+  el("line", { x1: cx, x2: cx, y1: cy - r, y2: cy + r, stroke: C.grid }, svg);
+  el("text", { x: cx, y: cy - r - 9, "text-anchor": "middle", "font-size": 15, "font-weight": 600, fill: C.ink }, svg, "|0⟩");
+  el("text", { x: cx, y: cy + r + 21, "text-anchor": "middle", "font-size": 15, "font-weight": 600, fill: C.ink }, svg, "|1⟩");
+  const arc = el("path", { fill: "none", stroke: C.ink2, "stroke-width": 1.2 }, svg);
+  const arrow = el("line", { x1: cx, y1: cy, stroke: C.quantum, "stroke-width": 3.5, "stroke-linecap": "round" }, svg);
+  const head = el("circle", { r: 6, fill: C.quantum }, svg);
+  const lab = el("text", { "font-size": 13, fill: C.ink2 }, svg, "θ");
+  function upd() {
+    const t = (+th.value * Math.PI) / 180;
+    const ex = cx + r * Math.sin(t), ey = cy - r * Math.cos(t);
+    arrow.setAttribute("x2", ex); arrow.setAttribute("y2", ey); head.setAttribute("cx", ex); head.setAttribute("cy", ey);
+    const ar = 30, ax = cx + ar * Math.sin(t), ay = cy - ar * Math.cos(t);
+    arc.setAttribute("d", `M ${cx} ${cy - ar} A ${ar} ${ar} 0 0 1 ${ax} ${ay}`);
+    lab.setAttribute("x", cx + 38 * Math.sin(t / 2) + 2); lab.setAttribute("y", cy - 38 * Math.cos(t / 2) + 4);
+    const p0 = Math.cos(t / 2) ** 2;
+    document.getElementById("thetaVal").textContent = `${th.value}°`;
+    document.getElementById("p0").style.width = `${p0 * 100}%`; document.getElementById("p1").style.width = `${(1 - p0) * 100}%`;
+    document.getElementById("p0v").textContent = `${Math.round(p0 * 100)} %`; document.getElementById("p1v").textContent = `${Math.round((1 - p0) * 100)} %`;
+    return p0;
+  }
+  th.addEventListener("input", () => { upd(); document.getElementById("shotsOut").textContent = ""; });
+  document.getElementById("measure").addEventListener("click", () => {
+    const p0 = upd(); let n0 = 0; for (let i = 0; i < 100; i++) if (Math.random() < p0) n0++;
+    const z = (n0 - (100 - n0)) / 100;
+    document.getElementById("shotsOut").innerHTML = `Résultat : <b>${n0} fois 0</b> et <b>${100 - n0} fois 1</b>. Estimation de ⟨Z⟩ = ${fr(z)}, valeur exacte ${fr(2 * p0 - 1)}.`;
+  });
+  upd();
+})();
+
+/* ---------------- Figure 4 : précision */
+(function figAcc() {
+  const svg = document.getElementById("figAcc"), ctl = document.getElementById("dsCtl");
+  const DS = [...new Set(D.acc.map((r) => r[0]))];
+  const NAMES = { moons: "Moons", circles: "Circles", iris_hard: "Iris (difficile)", breast_cancer: "Cancer du sein", quantum_teacher: "Données quantiques" };
+  const CAPS = {
+    moons: "Deux croissants imbriqués, 2 qubits. Le réseau de neurones (0,96) et le SVM (0,95) dominent ; le meilleur modèle quantique, le noyau, atteint 0,90.",
+    circles: "Deux cercles concentriques, 2 qubits. La régression logistique, linéaire, échoue (0,38). Tous les autres modèles, quantiques compris, atteignent 0,96 à 1,00 : égalité.",
+    iris_hard: "Versicolor contre virginica, 4 qubits. Tout le monde est entre 0,93 et 0,95 : le problème est trop simple pour départager les modèles.",
+    breast_cancer: "30 mesures de tumeur compressées en 4 variables, 4 qubits. Les modèles classiques (0,94 à 0,95) devancent légèrement les quantiques (0,91 à 0,93).",
+    quantum_teacher: "Étiquettes produites par un circuit quantique aléatoire. Le noyau quantique l'emporte nettement (0,77) ; les autres modèles, quantiques compris, restent proches du hasard.",
+  };
+  let ds = "breast_cancer";
+  ctl.innerHTML = `<span class="lab">Jeu de données :</span>` + DS.map((d) => `<button type="button" data-ds="${d}" aria-pressed="${d === ds}">${NAMES[d] || d}</button>`).join("");
+  function draw() {
+    svg.innerHTML = "";
+    const rows = D.acc.filter((r) => r[0] === ds);
+    const L = 190, R = 640, T = 10, rowH = 50;
+    const x = (v) => L + ((v - 0.3) / 0.7) * (R - L);
+    [0.4, 0.6, 0.8, 1].forEach((v) => { el("line", { x1: x(v), x2: x(v), y1: T, y2: T + rows.length * rowH, stroke: C.grid }, svg); el("text", { x: x(v), y: T + rows.length * rowH + 18, "text-anchor": "middle", "font-size": 12, fill: C.ink2 }, svg, fr(v, 1)); });
+    const best = Math.max(...rows.map((r) => r[4]));
+    rows.forEach((r, i) => {
+      const cy = T + i * rowH + rowH / 2, col = r[3] === "classique" ? C.classic : C.quantum;
+      el("text", { x: L - 12, y: cy + 5, "text-anchor": "end", "font-size": 14.5, fill: C.ink, "font-weight": r[4] === best ? 700 : 400 }, svg, r[2].replace(/ \(\d+ param\.\)/, ""));
+      el("rect", { x: x(0.3), y: cy - 11, width: Math.max(2, x(r[4]) - x(0.3)), height: 22, rx: 3, fill: col }, svg);
+      el("line", { x1: x(Math.max(0.3, r[4] - r[5])), x2: x(Math.min(1, r[4] + r[5])), y1: cy, y2: cy, stroke: C.ink, "stroke-width": 1.5 }, svg);
+      el("text", { x: x(Math.min(1, r[4] + r[5])) + 8, y: cy + 5, "font-size": 14, "font-weight": r[4] === best ? 700 : 600, fill: C.ink }, svg, fr(r[4]));
+      const hit = el("rect", { x: 0, y: cy - rowH / 2, width: 720, height: rowH, fill: "transparent" }, svg);
+      hit.addEventListener("mousemove", (e) => showTip(`<b>${r[2]}</b> (${r[3]})<br>Précision : ${fr(r[4], 3)} ± ${fr(r[5], 3)}<br>Paramètres : ${r[6]}`, e));
+      hit.addEventListener("mouseleave", hideTip);
+    });
+    el("text", { x: (L + R) / 2, y: T + rows.length * rowH + 40, "text-anchor": "middle", "font-size": 13, fill: C.ink2 }, svg, "Précision moyenne en validation croisée (5 plis)");
+    document.getElementById("accCap").innerHTML = `<b>Figure 4.</b> ${CAPS[ds] || ""}`;
+  }
+  ctl.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { ds = b.dataset.ds; ctl.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); }));
+  draw();
+})();
+
+/* ---------------- Figure 6 : bruit */
+(function figNoise() {
+  const rows = D.noise.filter((r) => r[0] === "breast_cancer");
+  const models = [["VQC", C.violet], ["Re-uploading", C.quantum], ["Noyau quantique", C.good]];
+  const s1 = document.getElementById("figSig");
+  let a = frame(s1, { L: 58, R: 425, T: 14, B: 262, x0: 0, x1: 0.3, y0: -2.5, y1: 0, logY: true, xt: [0, 0.1, 0.2, 0.3], yt: [-2, -1, 0], fx: (v) => fr(v, 1), fy: (v) => ({ "-2": "0,01", "-1": "0,1", "0": "1" })[v], xl: "Probabilité d'erreur par qubit et par couche", yl: "Signal |⟨Z⟩|" });
+  const thr = 1 / Math.sqrt(1000);
+  el("line", { x1: 58, x2: 425, y1: a.y(thr), y2: a.y(thr), stroke: C.ink2, "stroke-dasharray": "5 4" }, s1);
+  el("text", { x: 64, y: a.y(thr) + 16, "text-anchor": "start", "font-size": 12, fill: C.ink2 }, s1, "erreur de mesure (1 000 mesures)");
+  models.slice(0, 2).forEach(([m, col]) => {
+    const pts = rows.filter((r) => r[1] === m && r[5]);
+    el("polyline", { points: pts.map((r) => `${a.x(r[2])},${a.y(r[5])}`).join(" "), fill: "none", stroke: col, "stroke-width": 2.4 }, s1);
+    pts.forEach((r) => { const c = el("circle", { cx: a.x(r[2]), cy: a.y(r[5]), r: 4.5, fill: col, stroke: C.bg, "stroke-width": 1.5 }, s1); const h = el("circle", { cx: a.x(r[2]), cy: a.y(r[5]), r: 12, fill: "transparent" }, s1); h.addEventListener("mousemove", (e) => showTip(`<b>${m}</b>, p = ${fr(r[2], 3)}<br>Signal moyen : ${fr(r[5], 3)}`, e)); h.addEventListener("mouseleave", hideTip); });
+  });
+  const s2 = document.getElementById("figNAcc");
+  a = frame(s2, { L: 58, R: 425, T: 14, B: 262, x0: 0, x1: 0.3, y0: 0.4, y1: 1, xt: [0, 0.1, 0.2, 0.3], yt: [0.4, 0.6, 0.8, 1], fx: (v) => fr(v, 1), fy: (v) => fr(v, 1), xl: "Probabilité d'erreur par qubit et par couche", yl: "Précision (1 000 mesures)" });
+  el("line", { x1: 58, x2: 425, y1: a.y(0.5), y2: a.y(0.5), stroke: C.ink2, "stroke-dasharray": "3 4" }, s2);
+  el("text", { x: 422, y: a.y(0.5) - 7, "text-anchor": "end", "font-size": 12, fill: C.ink2 }, s2, "hasard");
+  models.forEach(([m, col]) => {
+    const pts = rows.filter((r) => r[1] === m);
+    el("polyline", { points: pts.map((r) => `${a.x(r[2])},${a.y(r[3])}`).join(" "), fill: "none", stroke: col, "stroke-width": 2.4 }, s2);
+    pts.forEach((r) => { el("circle", { cx: a.x(r[2]), cy: a.y(r[3]), r: 4.5, fill: col, stroke: C.bg, "stroke-width": 1.5 }, s2); const h = el("circle", { cx: a.x(r[2]), cy: a.y(r[3]), r: 12, fill: "transparent" }, s2); h.addEventListener("mousemove", (e) => showTip(`<b>${m}</b>, p = ${fr(r[2], 3)}<br>Précision : ${fr(r[3], 3)}`, e)); h.addEventListener("mouseleave", hideTip); });
+  });
+  legend("legNoise", models.map(([m, c]) => [c, m, "line"]));
+})();
+
+/* ---------------- Figure 7 : ZNE */
+(function figZne() {
+  const svg = document.getElementById("figZne"), ctl = document.getElementById("zneCtl");
+  const S = [["brut (3 000 mesures)", C.ink2, "Calcul brut, 3 000 mesures", "6 4"], ["ZNE linéaire", C.violet, "ZNE linéaire"], ["ZNE Richardson", C.quantum, "ZNE Richardson"], ["ZNE exponentielle", C.good, "ZNE exponentielle"]];
+  let m = "VQC";
+  ctl.innerHTML = `<span class="lab">Modèle :</span>` + ["VQC", "ReUploading"].map((v) => `<button type="button" data-m="${v}" aria-pressed="${v === m}">${v === "ReUploading" ? "Re-uploading" : v}</button>`).join("");
+  function draw() {
+    const a = frame(svg, { L: 66, R: 700, T: 14, B: 262, x0: 0, x1: 0.31, y0: 0, y1: 0.8, xt: [0.02, 0.05, 0.1, 0.2, 0.3], yt: [0, 0.2, 0.4, 0.6, 0.8], fx: (v) => fr(v, 2), fy: (v) => fr(v, 1), xl: "Probabilité d'erreur par qubit et par couche", yl: "Écart à l'idéal" });
+    S.forEach(([key, col, name, dash]) => {
+      const pts = D.zne.filter((r) => r[0] === m && r[2] === key);
+      el("polyline", { points: pts.map((r) => `${a.x(r[1])},${a.y(r[4])}`).join(" "), fill: "none", stroke: col, "stroke-width": 2.4, "stroke-dasharray": dash || "" }, svg);
+      pts.forEach((r) => { el("circle", { cx: a.x(r[1]), cy: a.y(r[4]), r: 4.5, fill: col, stroke: C.bg, "stroke-width": 1.5 }, svg); const h = el("circle", { cx: a.x(r[1]), cy: a.y(r[4]), r: 12, fill: "transparent" }, svg); h.addEventListener("mousemove", (e) => showTip(`<b>${name}</b>, p = ${fr(r[1], 2)}<br>Écart à l'idéal : ${fr(r[4], 3)}<br>Précision : ${fr(r[3], 3)}`, e)); h.addEventListener("mouseleave", hideTip); });
+    });
+    legend("legZne", S.map(([, c, n]) => [c, n, "line"]));
+  }
+  ctl.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { m = b.dataset.m; ctl.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); }));
+  draw();
+})();
+
+/* ---------------- Figure 8 : barren plateaus */
+(function figBP() {
+  const svg = document.getElementById("figBP");
+  const CF = [...new Set(D.bp.map((r) => r[0]))];
+  const cols = [C.quantum, C.violet, C.good, C.cyan];
+  const NM = (c) => c.replace("Global", "Coût global").replace("Local", "Coût local").replace(/ · /g, ", ").replace("init aléatoire", "init. aléatoire").replace("init petits angles", "init. petits angles");
+  const a = frame(svg, { L: 70, R: 700, T: 14, B: 300, x0: 1, x1: 17, y0: -10, y1: 0, logY: true, xt: [2, 4, 6, 8, 10, 12, 14, 16], yt: [-10, -8, -6, -4, -2, 0], fy: (v) => (v === 0 ? "1" : `10${String(v).replace("-", "⁻").replace("10", "¹⁰").replace("8", "⁸").replace("6", "⁶").replace("4", "⁴").replace("2", "²")}`), xl: "Nombre de qubits", yl: "Variance du gradient" });
+  CF.forEach((cf, i) => {
+    const pts = D.bp.filter((r) => r[0] === cf);
+    el("polyline", { points: pts.map((r) => `${a.x(r[1])},${a.y(r[2])}`).join(" "), fill: "none", stroke: cols[i], "stroke-width": 2.4 }, svg);
+    pts.forEach((r) => { el("circle", { cx: a.x(r[1]), cy: a.y(r[2]), r: 4.5, fill: cols[i], stroke: C.bg, "stroke-width": 1.5 }, svg); const h = el("circle", { cx: a.x(r[1]), cy: a.y(r[2]), r: 12, fill: "transparent" }, svg); h.addEventListener("mousemove", (e) => showTip(`<b>${NM(cf)}</b><br>${r[1]} qubits : variance ${r[2].toExponential(1).replace(".", ",")}`, e)); h.addEventListener("mouseleave", hideTip); });
+  });
+  const g = D.bp.filter((r) => r[0] === CF[0]), last = g[g.length - 1];
+  const p12 = g.find((r) => r[1] === 12) || last;
+  el("text", { x: a.x(p12[1]) + 14, y: a.y(p12[2]) + 4, "text-anchor": "start", "font-size": 13, "font-weight": 600, fill: cols[0] }, svg, "÷ 3,9 par qubit ajouté");
+  legend("legBP", CF.map((c, i) => [cols[i], NM(c), "line"]));
+})();
+
+/* ---------------- Nav */
+const links = [...document.querySelectorAll("nav.top li a")];
+const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === `#${e.target.id}`)); }), { rootMargin: "-45% 0px -50% 0px" });
+document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
+})();
+</script>
+<script src="../qsim.js"></script>
+<script src="../live.js"></script>
+</body>
+</html>

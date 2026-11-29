@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>qml-arena — le machine learning quantique face au classique, jusqu'au vrai processeur IBM</title>
-<meta name="description" content="Trois modèles quantiques contre trois modèles classiques, une étude du bruit, des barren plateaus jusqu'à 16 qubits, et 20 patients classés sur le processeur IBM Kingston. Explications et figures interactives.">
+<title>qml-arena — quantum machine learning vs classical, all the way to a real IBM processor</title>
+<meta name="description" content="Three quantum models against three classical ones, a noise study, barren plateaus up to 16 qubits, and 20 patients classified on the IBM Kingston processor. Live in-browser training and interactive figures.">
+<link rel="alternate" hreflang="en" href="https://gabriel-esilv.github.io/qml-arena/">
+<link rel="alternate" hreflang="fr" href="https://gabriel-esilv.github.io/qml-arena/fr/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@400;600;800&display=swap" rel="stylesheet">
@@ -56,6 +58,8 @@ nav.top li a::before { content: counter(ch, upper-roman); font-family: var(--dis
 nav.top li a:hover, nav.top li a[aria-current="true"] { color: var(--ink); }
 nav.top li a[aria-current="true"]::before { color: var(--quantum); }
 nav.top .gh { margin-top: auto; font-size: 15px; color: var(--ink-2); }
+nav.top .lang { align-self: flex-start; margin-top: -22px; font: 600 12.5px var(--display); letter-spacing: 0.06em; color: var(--ink); text-decoration: none; border: 1px solid #4A4366; border-radius: 4px; padding: 5px 9px; }
+nav.top .lang:hover, nav.top .lang:focus-visible { border-color: var(--quantum); color: var(--quantum); }
 main, header.hero, footer { margin-left: var(--rail); }
 @media (max-width: 1100px) {
   nav.top { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 18px 24px; flex-direction: row; align-items: center; gap: 20px; }
@@ -64,6 +68,7 @@ main, header.hero, footer { margin-left: var(--rail); }
   nav.top li a { display: flex; gap: 6px; white-space: nowrap; }
   nav.top .brand::after { display: none; }
   nav.top .gh { display: none; }
+  nav.top .lang { margin: 0 0 0 auto; align-self: center; flex-shrink: 0; }
   main, header.hero, footer { margin-left: 0; }
   .wrap { padding: 0 24px; }
 }
@@ -197,99 +202,100 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
   <div class="wrap">
     <a class="brand" href="#top">qml-arena</a>
     <ul>
-      <li><a href="#bases">Les bases</a></li>
-      <li><a href="#arene">L'arène</a></li>
-      <li><a href="#bruit">Le bruit</a></li>
-      <li><a href="#zne">Corriger</a></li>
-      <li><a href="#plateaus">Le mur</a></li>
-      <li><a href="#ibm">Sur IBM</a></li>
-      <li><a href="#reproduire">Reproduire</a></li>
+      <li><a href="#bases">Basics</a></li>
+      <li><a href="#arene">The arena</a></li>
+      <li><a href="#bruit">Noise</a></li>
+      <li><a href="#zne">Mitigation</a></li>
+      <li><a href="#plateaus">The wall</a></li>
+      <li><a href="#ibm">On IBM</a></li>
+      <li><a href="#reproduire">Reproduce</a></li>
     </ul>
-    <a class="gh" href="https://github.com/Gabriel-ESILV/qml-arena">Code sur GitHub</a>
+    <a class="gh" href="https://github.com/Gabriel-ESILV/qml-arena">Code on GitHub</a>
+    <a class="lang" href="fr/" hreflang="fr" lang="fr" title="Lire en français">FR</a>
   </div>
 </nav>
 
 <header class="hero" id="top">
   <div class="wrap">
-    <h1>Un réseau de neurones quantique s'entraîne sous vos yeux.</h1>
-    <p class="lede">Ce n'est pas une vidéo. Votre navigateur simule exactement deux qubits, des centaines de milliers de circuits par seconde, et entraîne le modèle avec la même règle de gradient que sur un processeur IBM. Ajoutez du bruit pour voir ce qui arrive aux vraies machines.</p>
+    <h1>A quantum neural network trains before your eyes.</h1>
+    <p class="lede">This is not a video. Your browser simulates two qubits exactly, hundreds of thousands of circuits per second, and trains the model with the same gradient rule used on an IBM processor. Add noise to see what happens on real machines.</p>
 
     <div class="lab">
       <div>
         <div class="map-wrap">
-          <canvas id="liveMap" aria-label="Carte de décision du classifieur quantique, mise à jour à chaque pas d'entraînement. Survolez pour choisir un point."></canvas>
-          <span class="map-tag">Survolez la carte</span>
-          <span class="map-legend"><span><i style="background:#F5C860"></i>classe A</span><span><i style="background:#BBA6FF"></i>classe B</span></span>
+          <canvas id="liveMap" aria-label="Decision map of the quantum classifier, updated at every training step. Hover to pick a point."></canvas>
+          <span class="map-tag">Hover the map</span>
+          <span class="map-legend"><span><i style="background:#F5C860"></i>class A</span><span><i style="background:#BBA6FF"></i>class B</span></span>
         </div>
-        <p class="lab-note">Chaque pixel est un circuit quantique exécuté pour ce point : la couleur donne la classe prédite, son intensité la confiance |⟨Z⟩|. Le bruit pâlit la carte, les mesures limitées la font scintiller. Essayez la spirale avec 4 couches : le jeu le plus difficile.</p>
+        <p class="lab-note">Each pixel is a quantum circuit run for that point: the color gives the predicted class, its intensity the confidence |⟨Z⟩|. Noise fades the map, limited shots make it flicker. Try the spiral with 4 layers: the hardest dataset.</p>
       </div>
       <div>
         <div class="live-stats" aria-live="off">
-          <div><span>Époque</span><b id="stEpoch">0</b></div>
-          <div><span>Précision</span><b id="stAcc">0 %</b></div>
-          <div><span>Circuits simulés</span><b id="stEvals">0</b></div>
+          <div><span>Epoch</span><b id="stEpoch">0</b></div>
+          <div><span>Accuracy</span><b id="stAcc">0%</b></div>
+          <div><span>Circuits simulated</span><b id="stEvals">0</b></div>
         </div>
         <p class="rate" id="stRate"></p>
 
-        <div class="ctl"><span class="lab2">Données</span>
-          <div class="seg" id="ctlDs" role="group" aria-label="Jeu de données">
-            <button type="button" data-ds="moons" aria-pressed="true">Lunes</button>
-            <button type="button" data-ds="circles" aria-pressed="false">Cercles</button>
+        <div class="ctl"><span class="lab2">Data</span>
+          <div class="seg" id="ctlDs" role="group" aria-label="Dataset">
+            <button type="button" data-ds="moons" aria-pressed="true">Moons</button>
+            <button type="button" data-ds="circles" aria-pressed="false">Circles</button>
             <button type="button" data-ds="xor" aria-pressed="false">XOR</button>
-            <button type="button" data-ds="spiral" aria-pressed="false">Spirale</button>
+            <button type="button" data-ds="spiral" aria-pressed="false">Spiral</button>
           </div>
         </div>
-        <div class="ctl"><span class="lab2">Couches du circuit</span>
-          <div class="seg" id="ctlL" role="group" aria-label="Nombre de couches">
+        <div class="ctl"><span class="lab2">Circuit layers</span>
+          <div class="seg" id="ctlL" role="group" aria-label="Number of layers">
             <button type="button" data-l="1" aria-pressed="false">1</button>
             <button type="button" data-l="2" aria-pressed="false">2</button>
             <button type="button" data-l="3" aria-pressed="true">3</button>
             <button type="button" data-l="4" aria-pressed="false">4</button>
           </div>
         </div>
-        <div class="ctl"><label for="ctlNoise">Bruit du processeur, par couche <output id="ctlNoiseV">0 %</output></label><input type="range" id="ctlNoise" min="0" max="0.35" step="0.01" value="0"></div>
-        <div class="ctl"><label for="ctlShots">Mesures par prédiction <output id="ctlShotsV">infini (simulateur parfait)</output></label><input type="range" id="ctlShots" min="0" max="4" step="1" value="0"></div>
-        <div class="actions"><button type="button" class="btn" id="ctlPlay">Pause</button><button type="button" class="ghost" id="ctlReset">Recommencer</button></div>
+        <div class="ctl"><label for="ctlNoise">Processor noise, per layer <output id="ctlNoiseV">0%</output></label><input type="range" id="ctlNoise" min="0" max="0.35" step="0.01" value="0"></div>
+        <div class="ctl"><label for="ctlShots">Shots per prediction <output id="ctlShotsV">infinite (perfect simulator)</output></label><input type="range" id="ctlShots" min="0" max="4" step="1" value="0"></div>
+        <div class="actions"><button type="button" class="btn" id="ctlPlay">Pause</button><button type="button" class="ghost" id="ctlReset">Restart</button></div>
 
         <div class="bloch-box">
-          <canvas id="bloch3d" aria-label="Sphère de Bloch du qubit 0 pour le point survolé : trajectoire couche après couche."></canvas>
-          <div><p class="bloch-title">Le qubit 0, couche après couche</p><p id="blochInfo"></p></div>
+          <canvas id="bloch3d" aria-label="Bloch sphere of qubit 0 for the hovered point: its path layer after layer."></canvas>
+          <div><p class="bloch-title">Qubit 0, layer after layer</p><p id="blochInfo"></p></div>
         </div>
       </div>
     </div>
 
-    <h2 style="margin-top:90px">Quantique contre classique : le verdict de l'arène</h2>
-    <p class="lede" style="margin-top:0">Trois modèles quantiques, trois modèles classiques, cinq jeux de données, à taille de modèle égale. Puis un passage sur un vrai processeur IBM de 156 qubits.</p>
-    <div class="board" style="margin-top:30px" role="img" aria-label="Score : classique 2 victoires, quantique 1 victoire, 2 égalités">
-      <div class="side c"><span class="who">Classique</span><span class="n">2</span></div>
-      <div class="mid"><span class="n">2</span><span class="who">égalités</span></div>
-      <div class="side q"><span class="who">Quantique</span><span class="n">1</span></div>
+    <h2 style="margin-top:90px">Quantum vs classical: the arena's verdict</h2>
+    <p class="lede" style="margin-top:0">Three quantum models, three classical models, five datasets, at equal model size. Then a run on a real 156-qubit IBM processor.</p>
+    <div class="board" style="margin-top:30px" role="img" aria-label="Score: classical 2 wins, quantum 1 win, 2 ties">
+      <div class="side c"><span class="who">Classical</span><span class="n">2</span></div>
+      <div class="mid"><span class="n">2</span><span class="who">ties</span></div>
+      <div class="side q"><span class="who">Quantum</span><span class="n">1</span></div>
     </div>
     <div class="rounds">
-      <div class="round c"><b>Classique</b>Moons<br><span>0,96 contre 0,90</span></div>
-      <div class="round"><b>Égalité</b>Circles<br><span>1,00 partout</span></div>
-      <div class="round"><b>Égalité</b>Iris<br><span>0,95 partout</span></div>
-      <div class="round c"><b>Classique</b>Cancer du sein<br><span>0,95 contre 0,93</span></div>
-      <div class="round q"><b>Quantique</b>Données quantiques<br><span>0,77 contre 0,60</span></div>
+      <div class="round c"><b>Classical</b>Moons<br><span>0.96 vs 0.90</span></div>
+      <div class="round"><b>Tie</b>Circles<br><span>1.00 across the board</span></div>
+      <div class="round"><b>Tie</b>Iris<br><span>0.95 across the board</span></div>
+      <div class="round c"><b>Classical</b>Breast cancer<br><span>0.95 vs 0.93</span></div>
+      <div class="round q"><b>Quantum</b>Quantum data<br><span>0.77 vs 0.60</span></div>
     </div>
-    <p class="board-note">Meilleur modèle de chaque camp, précision en validation croisée à 5 plis. Écart de moins de 0,01 compté comme égalité.</p>
+    <p class="board-note">Best model on each side, 5-fold cross-validated accuracy. A gap under 0.01 counts as a tie.</p>
 
-    <h2 style="margin-top:80px">Le moment de vérité : un vrai processeur quantique</h2>
+    <h2 style="margin-top:80px">The moment of truth: a real quantum processor</h2>
     <figure class="panel">
-      <div class="controls" role="group" aria-label="Comparer">
-        <span class="lab">Afficher :</span>
-        <button type="button" data-k="kingston" aria-pressed="true">Vrai processeur IBM</button>
-        <button type="button" data-k="both" aria-pressed="false">+ réplique simulée</button>
+      <div class="controls" role="group" aria-label="Compare">
+        <span class="lab">Show:</span>
+        <button type="button" data-k="kingston" aria-pressed="true">Real IBM processor</button>
+        <button type="button" data-k="both" aria-pressed="false">+ simulated replica</button>
       </div>
-      <svg id="figK" viewBox="0 0 720 420" role="img" aria-label="Pour 20 patients, la valeur mesurée sur ibm_kingston est presque exactement 0,85 fois la valeur du simulateur parfait ; tous les signes concordent."></svg>
+      <svg id="figK" viewBox="0 0 720 420" role="img" aria-label="For 20 patients, the value measured on ibm_kingston is almost exactly 0.85 times the perfect simulator value; every sign matches."></svg>
       <div class="legend" id="legK"></div>
-      <figcaption><b>Figure 1.</b> 20 patients du jeu « cancer du sein » classés le 27/11/2026 sur <b>ibm_kingston</b> (IBM Heron r2, 156 qubits), 1 000 mesures chacun. Chaque point compare la sortie du vrai processeur à celle d'un simulateur parfait. La diagonale pointillée correspond à « aucun bruit ». Les points s'alignent sur une droite de pente 0,85 : le processeur rétrécit le signal d'environ 15 % sans le déformer (corrélation 0,9992). Les 20 décisions sont identiques. Survolez un point pour le détail.</figcaption>
+      <figcaption><b>Figure 1.</b> 20 patients from the breast cancer dataset classified on 27 Nov 2026 on <b>ibm_kingston</b> (IBM Heron r2, 156 qubits), 1,000 shots each. Each point compares the real processor's output with a perfect simulator's. The dashed diagonal means “no noise”. The points line up on a line of slope 0.85: the processor shrinks the signal by about 15% without distorting it (correlation 0.9992). All 20 decisions are identical. Hover a point for details.</figcaption>
     </figure>
 
     <div class="answer">
-      <div><b>Sur des données réelles, le classique gagne ou égalise.</b>À taille de modèle égale, aucun modèle quantique ne fait mieux qu'un SVM ou une régression logistique.</div>
-      <div><b>Le quantique gagne là où les données lui ressemblent.</b>Sur des données générées par un circuit quantique : 0,77 contre 0,60. Mais un seul des trois modèles quantiques en profite.</div>
-      <div><b>Le vrai mur, c'est l'entraînement.</b>À 16 qubits, le gradient est 160 millions de fois plus petit qu'à 2 qubits. Le bruit n'est que le deuxième problème.</div>
+      <div><b>On real data, classical wins or ties.</b>At equal model size, no quantum model beats an SVM or a logistic regression.</div>
+      <div><b>Quantum wins where the data looks like it.</b>On data generated by a quantum circuit: 0.77 vs 0.60. But only one of the three quantum models benefits.</div>
+      <div><b>The real wall is training.</b>At 16 qubits, the gradient is 160 million times smaller than at 2 qubits. Noise is only the second problem.</div>
     </div>
   </div>
 </header>
@@ -299,35 +305,35 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 <!-- ============================================================ BASES -->
 <section class="part" id="bases">
   <div class="wrap">
-    <p class="part-label" data-n="I">Les bases en trois minutes</p>
-    <h2>Qu'est-ce qu'un modèle de machine learning quantique ?</h2>
+    <p class="part-label" data-n="I">The basics in three minutes</p>
+    <h2>What is a quantum machine learning model?</h2>
     <div class="col">
-      <p>Un bit vaut 0 ou 1. Un <b>qubit</b> peut être dans une superposition des deux : on le représente par un angle θ. Quand on le mesure, il tombe sur 0 avec la probabilité cos²(θ/2), et sur 1 sinon. Une mesure ne donne donc qu'un 0 ou un 1 : pour connaître les probabilités, il faut <b>répéter l'expérience</b> des centaines de fois. Retenez ce point, il reviendra.</p>
+      <p>A bit is 0 or 1. A <b>qubit</b> can be in a superposition of both: we represent it by an angle θ. When measured, it lands on 0 with probability cos²(θ/2), and on 1 otherwise. A single measurement only gives a 0 or a 1: to know the probabilities, you have to <b>repeat the experiment</b> hundreds of times. Keep this in mind, it will come back.</p>
     </div>
 
     <figure class="panel">
       <div class="qubit">
-        <svg id="bloch" viewBox="0 0 250 250" role="img" aria-label="Un qubit représenté par une flèche dans un cercle : en haut l'état 0, en bas l'état 1."></svg>
+        <svg id="bloch" viewBox="0 0 250 250" role="img" aria-label="A qubit shown as an arrow in a circle: state 0 at the top, state 1 at the bottom."></svg>
         <div>
-          <label for="theta" style="font-weight:600">Angle θ du qubit : <span id="thetaVal">60°</span></label>
+          <label for="theta" style="font-weight:600">Qubit angle θ: <span id="thetaVal">60°</span></label>
           <input type="range" id="theta" min="0" max="180" value="60">
           <div class="probs" aria-live="polite">
             <span>P(0)</span><div class="track"><div class="fill" id="p0"></div></div><span class="v" id="p0v"></span>
             <span>P(1)</span><div class="track"><div class="fill" id="p1"></div></div><span class="v" id="p1v"></span>
           </div>
-          <button type="button" class="btn" id="measure">Mesurer 100 fois</button>
+          <button type="button" class="btn" id="measure">Measure 100 times</button>
           <p class="shots-out" id="shotsOut"></p>
         </div>
       </div>
-      <figcaption><b>Figure 2.</b> Un qubit et sa mesure. Chaque série de 100 mesures donne un résultat légèrement différent : c'est le <b>bruit statistique</b> en 1/√N, qui jouera un rôle central plus bas.</figcaption>
+      <figcaption><b>Figure 2.</b> A qubit and its measurement. Each series of 100 shots gives a slightly different result: this is <b>shot noise</b>, scaling as 1/√N, which plays a central role below.</figcaption>
     </figure>
 
     <div class="col">
-      <p>Un <b>modèle quantique</b> ressemble beaucoup à un réseau de neurones. Les données d'entrée deviennent des angles de rotation des qubits (l'<b>encodage</b>). Viennent ensuite des couches de rotations dont les angles sont les <b>paramètres appris</b>, entrecoupées de portes CNOT qui <b>intriquent</b> les qubits. Enfin, on mesure un qubit : la moyenne ⟨Z⟩, entre −1 et +1, donne la classe prédite. L'entraînement ajuste les angles par descente de gradient, comme pour un réseau classique.</p>
+      <p>A <b>quantum model</b> looks a lot like a neural network. Input data become rotation angles of the qubits (the <b>encoding</b>). Then come layers of rotations whose angles are the <b>learned parameters</b>, interleaved with CNOT gates that <b>entangle</b> the qubits. Finally, one qubit is measured: the average ⟨Z⟩, between −1 and +1, gives the predicted class. Training adjusts the angles by gradient descent, just like a classical network.</p>
     </div>
 
     <figure>
-      <svg viewBox="0 0 900 250" role="img" aria-label="Schéma du circuit : quatre qubits, encodage des données en rotations RY, couches de rotations apprises reliées par des CNOT en anneau, répétées trois fois, puis mesure du premier qubit.">
+      <svg viewBox="0 0 900 250" role="img" aria-label="Circuit diagram: four qubits, data encoded as RY rotations, learned rotation layers linked by ring CNOTs, repeated three times, then measurement of the first qubit.">
         <g font-size="14">
           <g stroke="#5E567C" stroke-width="1.4">
             <line x1="56" y1="50" x2="820" y2="50"/><line x1="56" y1="100" x2="820" y2="100"/><line x1="56" y1="150" x2="820" y2="150"/><line x1="56" y1="200" x2="820" y2="200"/>
@@ -340,7 +346,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
             <rect x="96" y="184" width="70" height="32" rx="4" fill="rgba(111,163,239,0.14)" stroke="#6FA3EF"/><text x="131" y="205" text-anchor="middle" fill="#A9C8F5">RY(x₄)</text>
           </g>
           <rect x="200" y="20" width="420" height="214" rx="8" fill="none" stroke="#E3B04B" stroke-dasharray="5 4"/>
-          <text x="410" y="246" text-anchor="middle" fill="#F0CB7E" font-size="13">couche répétée 3 fois · paramètres appris θ</text>
+          <text x="410" y="246" text-anchor="middle" fill="#F0CB7E" font-size="13">layer repeated 3 times · learned parameters θ</text>
           <g>
             <rect x="222" y="34" width="84" height="32" rx="4" fill="rgba(227,176,75,0.14)" stroke="#E3B04B"/><text x="264" y="55" text-anchor="middle" fill="#F0CB7E">Rot(θ)</text>
             <rect x="222" y="84" width="84" height="32" rx="4" fill="rgba(227,176,75,0.14)" stroke="#E3B04B"/><text x="264" y="105" text-anchor="middle" fill="#F0CB7E">Rot(θ)</text>
@@ -353,13 +359,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
             <circle cx="450" cy="150" r="5"/><line x1="450" y1="150" x2="450" y2="200"/><circle cx="450" cy="200" r="10" fill="none"/><line x1="440" y1="200" x2="460" y2="200"/>
             <circle cx="500" cy="200" r="5"/><line x1="500" y1="50" x2="500" y2="200"/><circle cx="500" cy="50" r="10" fill="none"/><line x1="490" y1="50" x2="510" y2="50"/>
           </g>
-          <text x="425" y="13" text-anchor="middle" fill="#A79FBF" font-size="12.5">intrication (CNOT en anneau)</text>
+          <text x="425" y="13" text-anchor="middle" fill="#A79FBF" font-size="12.5">entanglement (ring of CNOTs)</text>
           <text x="690" y="125" text-anchor="middle" fill="#A79FBF" font-size="22">· · ·</text>
           <rect x="770" y="32" width="70" height="36" rx="4" fill="#E3B04B"/><text x="805" y="55" text-anchor="middle" fill="#100D1C" font-weight="700">⟨Z⟩</text>
-          <text x="805" y="92" text-anchor="middle" fill="#A79FBF" font-size="12.5">&gt; 0 : classe 1</text>
+          <text x="805" y="92" text-anchor="middle" fill="#A79FBF" font-size="12.5">&gt; 0: class 1</text>
         </g>
       </svg>
-      <figcaption><b>Figure 3.</b> Le circuit « VQC » à 4 qubits utilisé dans l'arène. En bleu, les données ; en or, ce qui est appris. Le modèle « re-uploading » réinjecte les données à chaque couche, ce qui le rend plus expressif.</figcaption>
+      <figcaption><b>Figure 3.</b> The 4-qubit “VQC” circuit used in the arena. Blue: the data; gold: what is learned. The “re-uploading” model feeds the data back in at every layer, which makes it more expressive.</figcaption>
     </figure>
   </div>
 </section>
@@ -367,43 +373,43 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 <!-- ============================================================ ARENE -->
 <section class="part" id="arene">
   <div class="wrap">
-    <p class="part-label" data-n="II">L'arène</p>
-    <h2>Six modèles, cinq jeux de données, aucune complaisance</h2>
+    <p class="part-label" data-n="II">The arena</p>
+    <h2>Six models, five datasets, no favors</h2>
     <div class="col">
-      <p>Beaucoup de publications annoncent qu'un modèle quantique « fonctionne », sans le comparer sérieusement à un modèle classique. Ici, chaque modèle passe par la même validation croisée à 5 plis, et le petit réseau de neurones a <b>exactement le même nombre de paramètres</b> que le modèle quantique, soit 25 pour 2 qubits et 49 pour 4.</p>
-      <p>Un détail a failli fausser le résultat : avec ses réglages par défaut, ce petit réseau restait bloqué à 41 % sur <i>circles</i>, ce qui aurait offert une victoire facile au quantique. Il choisit désormais son optimiseur par validation croisée interne, sans changer de taille.</p>
+      <p>Many papers claim a quantum model “works” without seriously comparing it to a classical one. Here, every model goes through the same 5-fold cross-validation, and the small neural network has <b>exactly the same number of parameters</b> as the quantum model: 25 for 2 qubits and 49 for 4.</p>
+      <p>One detail nearly skewed the result: with default settings, this small network got stuck at 41% on <i>circles</i>, which would have handed quantum an easy win. It now picks its optimizer through inner cross-validation, without changing size.</p>
     </div>
 
     <div class="table-wrap" style="margin:26px 0">
       <table>
-        <thead><tr><th>Modèle</th><th>Famille</th><th>Principe</th></tr></thead>
+        <thead><tr><th>Model</th><th>Family</th><th>Principle</th></tr></thead>
         <tbody>
-          <tr><td>Régression logistique</td><td><span class="pill c">Classique</span></td><td>Frontière linéaire, la référence la plus simple</td></tr>
-          <tr><td>SVM à noyau RBF</td><td><span class="pill c">Classique</span></td><td>Référence non linéaire, très solide sur petits jeux</td></tr>
-          <tr><td>Réseau de neurones (MLP)</td><td><span class="pill c">Classique</span></td><td>Même budget de paramètres que le modèle quantique</td></tr>
-          <tr><td>VQC</td><td><span class="pill q">Quantique</span></td><td>Encodage une fois, puis couches intriquées (Figure 3)</td></tr>
-          <tr><td>Re-uploading</td><td><span class="pill q">Quantique</span></td><td>Données réinjectées à chaque couche, plus expressif</td></tr>
-          <tr><td>Noyau quantique</td><td><span class="pill q">Quantique</span></td><td>Similarité entre points calculée par le circuit, puis SVM</td></tr>
+          <tr><td>Logistic regression</td><td><span class="pill c">Classical</span></td><td>Linear boundary, the simplest baseline</td></tr>
+          <tr><td>RBF-kernel SVM</td><td><span class="pill c">Classical</span></td><td>Non-linear baseline, very strong on small datasets</td></tr>
+          <tr><td>Neural network (MLP)</td><td><span class="pill c">Classical</span></td><td>Same parameter budget as the quantum model</td></tr>
+          <tr><td>VQC</td><td><span class="pill q">Quantum</span></td><td>Encode once, then entangling layers (Figure 3)</td></tr>
+          <tr><td>Re-uploading</td><td><span class="pill q">Quantum</span></td><td>Data fed back in at every layer, more expressive</td></tr>
+          <tr><td>Quantum kernel</td><td><span class="pill q">Quantum</span></td><td>Similarity between points computed by the circuit, then an SVM</td></tr>
         </tbody>
       </table>
     </div>
 
     <figure class="panel">
-      <div class="controls" role="group" aria-label="Jeu de données" id="dsCtl"></div>
-      <svg id="figAcc" viewBox="0 0 720 330" role="img" aria-label="Précision des six modèles pour le jeu de données choisi."></svg>
-      <div class="legend"><span><i style="background:var(--classic)"></i>Classique</span><span><i style="background:var(--quantum)"></i>Quantique (simulé)</span><span><i class="line" style="background:#ECE6D8"></i>± un écart-type</span></div>
+      <div class="controls" role="group" aria-label="Dataset" id="dsCtl"></div>
+      <svg id="figAcc" viewBox="0 0 720 330" role="img" aria-label="Accuracy of the six models on the chosen dataset."></svg>
+      <div class="legend"><span><i style="background:var(--classic)"></i>Classical</span><span><i style="background:var(--quantum)"></i>Quantum (simulated)</span><span><i class="line" style="background:#ECE6D8"></i>± one standard deviation</span></div>
       <figcaption id="accCap"><b>Figure 4.</b></figcaption>
     </figure>
 
-    <h3>Pourquoi le quantique ne gagne qu'une fois</h3>
+    <h3>Why quantum only wins once</h3>
     <div class="col">
-      <p>Le jeu <i>quantum_teacher</i> est volontairement fabriqué par un circuit quantique aléatoire. C'est le seul où un modèle quantique écrase la concurrence. Encore faut-il que ce soit le bon : le noyau quantique atteint 0,77, alors que le VQC et le re-uploading plafonnent à 0,56, comme les modèles classiques.</p>
-      <p>Ce n'est donc pas le fait d'être quantique qui donne l'avantage, mais d'avoir le bon <b>biais inductif</b> : une forme de modèle adaptée à la structure des données. Les travaux récents arrivent à la même conclusion, par exemple Bowles et al. (2024) et Schuld &amp; Killoran (2022).</p>
+      <p>The <i>quantum_teacher</i> dataset is deliberately generated by a random quantum circuit. It is the only one where a quantum model crushes the competition. And it has to be the right one: the quantum kernel reaches 0.77, while VQC and re-uploading plateau at 0.56, like the classical models.</p>
+      <p>So the advantage doesn't come from being quantum, but from having the right <b>inductive bias</b>: a model shape that matches the structure of the data. Recent work reaches the same conclusion, e.g. Bowles et al. (2024) and Schuld &amp; Killoran (2022).</p>
     </div>
 
     <figure>
-      <div class="plate"><img src="img/5_frontieres.png" alt="Frontières de décision de cinq modèles sur le jeu moons : le SVM et le MLP suivent les deux croissants, les modèles quantiques produisent des frontières plus lisses." ></div>
-      <figcaption><b>Figure 5.</b> Frontières de décision sur <i>moons</i>. Avec seulement 2 qubits, les modèles variationnels produisent des frontières très lisses, faute d'expressivité. Le noyau quantique suit mieux la forme des données.</figcaption>
+      <div class="plate"><img src="img/5_boundaries.png" alt="Decision boundaries of five models on the moons dataset: the SVM and MLP follow the two crescents, the quantum models produce smoother boundaries." ></div>
+      <figcaption><b>Figure 5.</b> Decision boundaries on <i>moons</i>. With only 2 qubits, the variational models produce very smooth boundaries for lack of expressivity. The quantum kernel follows the shape of the data better.</figcaption>
     </figure>
   </div>
 </section>
@@ -411,24 +417,24 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 <!-- ============================================================ BRUIT -->
 <section class="part" id="bruit">
   <div class="wrap">
-    <p class="part-label" data-n="III">Le bruit</p>
-    <h2>Le bruit ne fausse pas le calcul : il l'écrase</h2>
+    <p class="part-label" data-n="III">Noise</p>
+    <h2>Noise doesn't skew the computation: it flattens it</h2>
     <div class="col">
-      <p>Un vrai processeur commet des erreurs à chaque porte. Le modèle le plus simple de ce bruit, dit « dépolarisant », tire la sortie ⟨Z⟩ vers 0 sans en changer le signe. Sur un simulateur qui calcule ⟨Z⟩ exactement, la précision semble donc presque insensible au bruit.</p>
-      <p>Mais un vrai processeur <b>estime</b> ⟨Z⟩ à partir de N mesures, avec une erreur d'environ 1/√N (Figure 2). Tant que le signal reste au-dessus de cette erreur, tout va bien. Dès qu'il passe en dessous, les prédictions deviennent du hasard. Le nombre de mesures nécessaire croît comme 1/signal², donc exponentiellement avec le bruit.</p>
+      <p>A real processor makes errors at every gate. The simplest model of this noise, called “depolarizing”, pulls the output ⟨Z⟩ towards 0 without changing its sign. On a simulator that computes ⟨Z⟩ exactly, accuracy therefore looks almost immune to noise.</p>
+      <p>But a real processor <b>estimates</b> ⟨Z⟩ from N shots, with an error of about 1/√N (Figure 2). As long as the signal stays above that error, all is well. As soon as it drops below, predictions become random. The number of shots needed grows as 1/signal², so exponentially with noise.</p>
     </div>
 
     <figure class="panel">
       <div class="two">
         <div>
-          <svg id="figSig" viewBox="0 0 440 320" role="img" aria-label="Amplitude du signal en fonction du bruit, en échelle logarithmique, pour VQC et re-uploading, avec le seuil de 1 sur racine de 1000."></svg>
+          <svg id="figSig" viewBox="0 0 440 320" role="img" aria-label="Signal amplitude versus noise, log scale, for VQC and re-uploading, with the 1 over square root of 1000 threshold."></svg>
         </div>
         <div>
-          <svg id="figNAcc" viewBox="0 0 440 320" role="img" aria-label="Précision avec 1000 mesures en fonction du bruit pour les trois modèles quantiques."></svg>
+          <svg id="figNAcc" viewBox="0 0 440 320" role="img" aria-label="Accuracy with 1000 shots versus noise for the three quantum models."></svg>
         </div>
       </div>
       <div class="legend" id="legNoise"></div>
-      <figcaption><b>Figure 6.</b> Jeu « cancer du sein », modèles entraînés sans bruit puis évalués sur un processeur bruité. À gauche, le signal décroît exponentiellement ; la ligne pointillée marque l'erreur de mesure avec 1 000 mesures. À droite, la précision s'effondre au moment précis où le signal croise ce seuil : vers p = 0,1 pour le VQC, et p = 0,2 pour le re-uploading, dont le signal de départ est plus fort.</figcaption>
+      <figcaption><b>Figure 6.</b> Breast cancer dataset, models trained without noise then evaluated on a noisy processor. Left: the signal decays exponentially; the dashed line marks the shot error with 1,000 shots. Right: accuracy collapses exactly when the signal crosses that threshold: around p = 0.1 for VQC, and p = 0.2 for re-uploading, whose starting signal is stronger.</figcaption>
     </figure>
   </div>
 </section>
@@ -436,18 +442,18 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 <!-- ============================================================ ZNE -->
 <section class="part" id="zne">
   <div class="wrap">
-    <p class="part-label" data-n="IV">Corriger</p>
-    <h2>Ajouter du bruit pour en retirer</h2>
+    <p class="part-label" data-n="IV">Mitigation</p>
+    <h2>Adding noise to remove it</h2>
     <div class="col">
-      <p>On ne sait pas réduire le bruit d'un processeur, mais on sait <b>l'augmenter volontairement</b>. L'astuce s'appelle l'extrapolation au bruit nul (ZNE) : on exécute le même calcul avec un bruit multiplié par 1, 3 et 5, en « pliant » le circuit (U devient U·U†·U, ce qui fait le même calcul avec trois fois plus de portes). On observe comment le résultat se dégrade, puis on prolonge la courbe jusqu'à un bruit nul.</p>
-      <p>La comparaison est honnête : la ZNE consomme trois fois plus de mesures. On la compare donc à un calcul brut qui dispose du même budget.</p>
+      <p>We can't reduce a processor's noise, but we can <b>increase it on purpose</b>. The trick is called zero-noise extrapolation (ZNE): run the same computation with noise multiplied by 1, 3 and 5 by “folding” the circuit (U becomes U·U†·U, the same computation with three times as many gates). Watch how the result degrades, then extend the curve down to zero noise.</p>
+      <p>The comparison is fair: ZNE uses three times as many shots. So it is compared with a raw computation given the same budget.</p>
     </div>
 
     <figure class="panel">
-      <div class="controls" role="group" aria-label="Modèle" id="zneCtl"></div>
-      <svg id="figZne" viewBox="0 0 720 320" role="img" aria-label="Écart au résultat idéal en fonction du bruit, pour le calcul brut et trois méthodes d'extrapolation."></svg>
+      <div class="controls" role="group" aria-label="Model" id="zneCtl"></div>
+      <svg id="figZne" viewBox="0 0 720 320" role="img" aria-label="Error versus the ideal result as a function of noise, for the raw computation and three extrapolation methods."></svg>
       <div class="legend" id="legZne"></div>
-      <figcaption><b>Figure 7.</b> Écart moyen entre la sortie mesurée et la sortie idéale (plus bas = mieux), à budget égal de 3 000 mesures. L'extrapolation de Richardson divise l'erreur par environ 2 à bruit modéré. Au-delà de p ≈ 0,3, plus rien n'est récupérable : on ne peut pas extrapoler un signal qu'on ne mesure plus. Sur la réplique du processeur IBM Torino, la ZNE divise aussi l'erreur par 2 (0,16 → 0,08).</figcaption>
+      <figcaption><b>Figure 7.</b> Mean gap between measured and ideal output (lower is better), at an equal budget of 3,000 shots. Richardson extrapolation roughly halves the error at moderate noise. Beyond p ≈ 0.3, nothing can be recovered: you can't extrapolate a signal you no longer measure. On the IBM Torino replica, ZNE also halves the error (0.16 → 0.08).</figcaption>
     </figure>
   </div>
 </section>
@@ -455,20 +461,20 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 <!-- ============================================================ PLATEAUS -->
 <section class="part" id="plateaus">
   <div class="wrap">
-    <p class="part-label" data-n="V">Le mur</p>
-    <h2>Barren plateaus : quand le gradient disparaît</h2>
+    <p class="part-label" data-n="V">The wall</p>
+    <h2>Barren plateaus: when the gradient vanishes</h2>
     <div class="col">
-      <p>Pour entraîner un modèle, il faut un gradient : la direction dans laquelle ajuster les paramètres. En 2018, McClean et ses collègues (Google) ont montré que pour un circuit profond et aléatoire, ce gradient devient <b>exponentiellement petit</b> à mesure qu'on ajoute des qubits. Le paysage d'optimisation devient un immense plateau plat : un « barren plateau ».</p>
-      <p>J'ai mesuré ce phénomène de 2 à 16 qubits, avec 200 initialisations aléatoires par point et un gradient exact calculé par la règle du décalage de paramètre.</p>
+      <p>Training a model needs a gradient: the direction in which to adjust the parameters. In 2018, McClean and colleagues (Google) showed that for a deep random circuit, this gradient becomes <b>exponentially small</b> as qubits are added. The optimization landscape turns into a huge flat plateau: a “barren plateau”.</p>
+      <p>I measured this effect from 2 to 16 qubits, with 200 random initializations per point and an exact gradient computed with the parameter-shift rule.</p>
     </div>
 
     <figure class="panel">
-      <svg id="figBP" viewBox="0 0 720 360" role="img" aria-label="Variance du gradient en fonction du nombre de qubits pour quatre configurations, en échelle logarithmique."></svg>
+      <svg id="figBP" viewBox="0 0 720 360" role="img" aria-label="Gradient variance versus number of qubits for four configurations, log scale."></svg>
       <div class="legend" id="legBP"></div>
-      <figcaption><b>Figure 8.</b> Variance du gradient, en échelle logarithmique. Avec un coût global, elle est divisée par <b>3,9 à chaque qubit ajouté</b>, alors que la théorie prédit 4. À 16 qubits, il faudrait environ 5 milliards de mesures pour estimer un seul gradient. Avec un coût local sur un circuit peu profond, ou une initialisation en petits angles, elle reste stable : le problème vient de l'architecture, et il a des parades.</figcaption>
+      <figcaption><b>Figure 8.</b> Gradient variance, log scale. With a global cost, it is divided by <b>3.9 with every added qubit</b>, while theory predicts 4. At 16 qubits, estimating a single gradient would take about 5 billion shots. With a local cost on a shallow circuit, or small-angle initialization, it stays stable: the problem comes from the architecture, and there are fixes.</figcaption>
     </figure>
     <div class="col">
-      <p>C'est le résultat le plus important du projet. Un ordinateur quantique plus gros et moins bruité ne suffira pas : un circuit mal conçu restera <b>impossible à entraîner</b>, quelle que soit la machine. La conception des circuits (coûts locaux, faible profondeur, initialisation soignée) est aujourd'hui l'un des sujets de recherche les plus actifs du domaine.</p>
+      <p>This is the project's most important result. A bigger, less noisy quantum computer won't be enough: a badly designed circuit will remain <b>impossible to train</b>, whatever the machine. Circuit design (local costs, shallow depth, careful initialization) is one of the most active research topics in the field today.</p>
     </div>
   </div>
 </section>
@@ -476,28 +482,28 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 <!-- ============================================================ IBM -->
 <section class="part" id="ibm">
   <div class="wrap">
-    <p class="part-label" data-n="VI">Sur un vrai processeur</p>
-    <h2>De la simulation au processeur IBM Kingston</h2>
+    <p class="part-label" data-n="VI">On a real processor</p>
+    <h2>From simulation to the IBM Kingston processor</h2>
     <div class="col">
-      <p>Le modèle re-uploading, entraîné en simulation, a été compilé pour le processeur, puis exécuté sur <b>ibm_kingston</b> via l'offre gratuite d'IBM Quantum. Résultat (Figure 1) : <b>les 20 décisions sont identiques</b> à celles du simulateur parfait, et le signal mesuré vaut 0,85 fois le signal idéal.</p>
+      <p>The re-uploading model, trained in simulation, was compiled for the processor, then run on <b>ibm_kingston</b> through IBM Quantum's free plan. Result (Figure 1): <b>all 20 decisions are identical</b> to the perfect simulator's, and the measured signal is 0.85 times the ideal signal.</p>
     </div>
     <div class="table-wrap" style="margin:24px 0">
       <table>
-        <thead><tr><th></th><th class="num">Simulateur parfait</th><th class="num">Réplique bruitée (FakeTorino)</th><th class="num">Vrai ibm_kingston</th></tr></thead>
+        <thead><tr><th></th><th class="num">Perfect simulator</th><th class="num">Noisy replica (FakeTorino)</th><th class="num">Real ibm_kingston</th></tr></thead>
         <tbody>
-          <tr><td>Précision sur 20 patients</td><td class="num">0,90</td><td class="num">0,90</td><td class="num hl">0,90</td></tr>
-          <tr><td>Signal moyen |⟨Z⟩|</td><td class="num">0,764</td><td class="num">0,603</td><td class="num hl">0,649</td></tr>
-          <tr><td>Facteur d'atténuation</td><td class="num">1</td><td class="num">0,79</td><td class="num hl">0,85</td></tr>
-          <tr><td>Écart moyen à l'idéal</td><td class="num">0</td><td class="num">0,161</td><td class="num hl">0,115</td></tr>
+          <tr><td>Accuracy on 20 patients</td><td class="num">0.90</td><td class="num">0.90</td><td class="num hl">0.90</td></tr>
+          <tr><td>Mean signal |⟨Z⟩|</td><td class="num">0.764</td><td class="num">0.603</td><td class="num hl">0.649</td></tr>
+          <tr><td>Attenuation factor</td><td class="num">1</td><td class="num">0.79</td><td class="num hl">0.85</td></tr>
+          <tr><td>Mean gap to ideal</td><td class="num">0</td><td class="num">0.161</td><td class="num hl">0.115</td></tr>
         </tbody>
       </table>
     </div>
-    <h3>Trois leçons d'ingénierie</h3>
+    <h3>Three engineering lessons</h3>
     <div class="col">
       <ul>
-        <li><b>La réplique simulée était pessimiste.</b> Le vrai processeur, de génération plus récente, perd moins de signal (0,85 contre 0,79).</li>
-        <li><b>Le bruit agit presque comme un facteur d'échelle.</b> C'est exactement ce que prédisait l'étude en simulation, et c'est pourquoi la ZNE est efficace.</li>
-        <li><b>Chaque envoi au processeur coûte cher.</b> La première version envoyait un job par patient, et le crédit gratuit a fondu. La version actuelle compile tous les circuits (points × niveaux de ZNE) et les envoie dans <b>un seul job</b>. Les jobs déjà payés ont pu être récupérés après coup depuis les serveurs d'IBM.</li>
+        <li><b>The simulated replica was pessimistic.</b> The real processor, a newer generation, loses less signal (0.85 vs 0.79).</li>
+        <li><b>Noise acts almost like a scale factor.</b> That is exactly what the simulation study predicted, and why ZNE works.</li>
+        <li><b>Every submission to the processor is expensive.</b> The first version sent one job per patient, and the free credit melted away. The current version compiles all circuits (points × ZNE levels) and sends them in <b>a single job</b>. Jobs already paid for were recovered afterwards from IBM's servers.</li>
       </ul>
     </div>
   </div>
@@ -506,29 +512,29 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 <!-- ============================================================ REPRODUIRE -->
 <section class="part" id="reproduire">
   <div class="wrap">
-    <p class="part-label" data-n="VII">Reproduire</p>
-    <h2>Tout est reproductible</h2>
-    <div class="col"><p>Le code, les données brutes et les identifiants des jobs IBM sont publics. Toutes les expériences tournent sur un ordinateur portable, en environ 25 minutes.</p></div>
+    <p class="part-label" data-n="VII">Reproduce</p>
+    <h2>Everything is reproducible</h2>
+    <div class="col"><p>The code, raw data and IBM job IDs are public. All experiments run on a laptop in about 25 minutes.</p></div>
 <pre>git clone https://github.com/Gabriel-ESILV/qml-arena && cd qml-arena
 pip install -e ".[dev,ibm]"
 
-python -m qarena.benchmark      # arène + bruit + mesures
-python -m qarena.plateaus       # barren plateaus jusqu'à 14 qubits
-python -m qarena.mitigation     # extrapolation au bruit nul
+python -m qarena.benchmark      # arena + noise + shots
+python -m qarena.plateaus       # barren plateaus up to 14 qubits
+python -m qarena.mitigation     # zero-noise extrapolation
 python -m qarena.hardware train --out modele.npz
-python -m qarena.hardware run --model modele.npz --fake torino --zne   # réplique IBM
-python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # vrai processeur</pre>
+python -m qarena.hardware run --model modele.npz --fake torino --zne   # IBM replica
+python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # real processor</pre>
 
-    <h3>Limites</h3>
+    <h3>Limitations</h3>
     <div class="col">
       <ul>
-        <li>2 à 4 qubits et 100 à 250 exemples : tout se simule exactement sur un portable. Rien ne permet de conclure sur un avantage éventuel à grande échelle.</li>
-        <li>Les modèles quantiques ne sont pas finement réglés (3 couches, 100 pas d'Adam). Une recherche d'hyperparamètres pourrait les améliorer un peu.</li>
-        <li>Le passage sur matériel porte sur 20 patients : c'est une démonstration, pas une étude statistique.</li>
+        <li>2 to 4 qubits and 100 to 250 samples: everything simulates exactly on a laptop. Nothing here supports a conclusion about a possible large-scale advantage.</li>
+        <li>The quantum models are not finely tuned (3 layers, 100 Adam steps). A hyperparameter search could improve them a little.</li>
+        <li>The hardware run covers 20 patients: it is a demonstration, not a statistical study.</li>
       </ul>
     </div>
 
-    <h3>Références</h3>
+    <h3>References</h3>
     <ol class="refs">
       <li>M. Schuld, N. Killoran, <a href="https://doi.org/10.1103/PRXQuantum.3.030101">Is quantum advantage the right goal for quantum machine learning?</a>, PRX Quantum, 2022.</li>
       <li>J. Bowles, S. Ahmed, M. Schuld, <a href="https://arxiv.org/abs/2403.07059">Better than classical? The subtle art of benchmarking quantum machine learning models</a>, 2024.</li>
@@ -545,8 +551,8 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # vrai pr
 
 <footer>
   <div class="wrap">
-    <span>Gabriel Mendes, élève-ingénieur Data &amp; IA à l'ESILV. Licence MIT.</span>
-    <span><a href="https://github.com/Gabriel-ESILV/qml-arena">Code et données</a> · <a href="https://gabriel-esilv.github.io/pqc-readiness/">Projet pqc-readiness</a></span>
+    <span>Gabriel Mendes, Data &amp; AI engineering student at ESILV (Paris). MIT License.</span>
+    <span><a href="https://github.com/Gabriel-ESILV/qml-arena">Code and data</a> · <a href="https://gabriel-esilv.github.io/pqc-readiness/">pqc-readiness project</a></span>
   </div>
 </footer>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -558,7 +564,9 @@ const D = {"acc":[["moons",2,"Régression logistique","classique",0.86,0.0464,"3
 const C = { ink: "#ECE6D8", ink2: "#A79FBF", rule: "#2A2540", grid: "#241F37", classic: "#6FA3EF", quantum: "#E3B04B", ideal: "#8C84A6", good: "#5CC8A1", violet: "#A98BFF", cyan: "#F07A5A", bg: "#171328" };
 const NS = "http://www.w3.org/2000/svg";
 const el = (t, a, p, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; if (p) p.appendChild(e); return e; };
-const fr = (v, d = 2) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fr = (v, d = 2) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const MODEL_EN = { "Régression logistique": "Logistic regression", "Noyau quantique": "Quantum kernel", "classique": "classical", "quantique": "quantum" };
+const tr = (s) => MODEL_EN[s] || s;
 const tip = document.getElementById("tip");
 const showTip = (html, ev) => { tip.innerHTML = html; tip.style.display = "block"; const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14; if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14; tip.style.left = x + "px"; tip.style.top = y + "px"; };
 const hideTip = () => (tip.style.display = "none");
@@ -583,15 +591,15 @@ function frame(svg, o) {
   const svg = document.getElementById("figK"), K = D.k;
   let mode = "kingston";
   function draw() {
-    const { x, y } = frame(svg, { L: 66, R: 700, T: 16, B: 370, x0: -1.05, x1: 1.05, y0: -1.05, y1: 1.05, xt: [-1, -0.5, 0, 0.5, 1], yt: [-1, -0.5, 0, 0.5, 1], fx: (v) => fr(v, 1), fy: (v) => fr(v, 1), xl: "Sortie ⟨Z⟩ du simulateur parfait", yl: "Sortie ⟨Z⟩ mesurée" });
+    const { x, y } = frame(svg, { L: 66, R: 700, T: 16, B: 370, x0: -1.05, x1: 1.05, y0: -1.05, y1: 1.05, xt: [-1, -0.5, 0, 0.5, 1], yt: [-1, -0.5, 0, 0.5, 1], fx: (v) => fr(v, 1), fy: (v) => fr(v, 1), xl: "Perfect simulator output ⟨Z⟩", yl: "Measured output ⟨Z⟩" });
     el("line", { x1: x(-1), y1: y(-1), x2: x(1), y2: y(1), stroke: C.ideal, "stroke-dasharray": "5 5" }, svg);
-    el("text", { x: x(-0.55), y: y(-0.62), "font-size": 12.5, fill: C.ink2, transform: `rotate(-29 ${x(-0.55)} ${y(-0.62)})` }, svg, "aucun bruit");
+    el("text", { x: x(-0.55), y: y(-0.62), "font-size": 12.5, fill: C.ink2, transform: `rotate(-29 ${x(-0.55)} ${y(-0.62)})` }, svg, "no noise");
     el("line", { x1: x(0), x2: x(0), y1: y(-1.05), y2: y(1.05), stroke: "#3A3355" }, svg);
-    const series = mode === "both" ? [["zt", C.violet, "Réplique FakeTorino", "s"], ["zk", C.quantum, "ibm_kingston", "o"]] : [["zk", C.quantum, "ibm_kingston", "o"]];
+    const series = mode === "both" ? [["zt", C.violet, "FakeTorino replica", "s"], ["zk", C.quantum, "ibm_kingston", "o"]] : [["zk", C.quantum, "ibm_kingston", "o"]];
     series.forEach(([key, col]) => {
       const z = K[key], k = z.reduce((s, v, i) => s + v * K.zi[i], 0) / K.zi.reduce((s, v) => s + v * v, 0);
       el("line", { x1: x(-1), y1: y(-k), x2: x(1), y2: y(k), stroke: col, "stroke-width": 1.5, opacity: 0.55 }, svg);
-      el("text", { x: x(0.62), y: y(0.62 * k) + (key === "zk" ? 22 : 40), "text-anchor": "start", "font-size": 13, "font-weight": 600, fill: col }, svg, `pente ${fr(k)}`);
+      el("text", { x: x(0.62), y: y(0.62 * k) + (key === "zk" ? 22 : 40), "text-anchor": "start", "font-size": 13, "font-weight": 600, fill: col }, svg, `slope ${fr(k)}`);
     });
     series.forEach(([key, col, name, shape]) => {
       K[key].forEach((v, i) => {
@@ -599,12 +607,12 @@ function frame(svg, o) {
         const m = shape === "s" ? el("rect", { x: cx - 5.5, y: cy - 5.5, width: 11, height: 11, fill: col, stroke: C.bg, "stroke-width": 2 }, svg) : el("circle", { cx, cy, r: 6.5, fill: col, stroke: C.bg, "stroke-width": 2 }, svg);
         const hit = el("circle", { cx, cy, r: 14, fill: "transparent" }, svg);
         const pred = v + K.bias > 0 ? 1 : 0, ideal = K.zi[i] + K.bias > 0 ? 1 : 0;
-        const html = `<b>Patient ${i + 1}</b> · ${name}<br>Simulateur : ${fr(K.zi[i], 3)}<br>Mesuré : ${fr(v, 3)}<br>Décision : ${pred === ideal ? "identique au simulateur ✓" : "différente ✗"}<br><span style="color:#A79FBF">Classe réelle : ${K.cl[i] ? "bénigne" : "maligne"}</span>`;
+        const html = `<b>Patient ${i + 1}</b> · ${name}<br>Simulator: ${fr(K.zi[i], 3)}<br>Measured: ${fr(v, 3)}<br>Decision: ${pred === ideal ? "same as simulator ✓" : "different ✗"}<br><span style="color:#A79FBF">True class: ${K.cl[i] ? "benign" : "malignant"}</span>`;
         hit.addEventListener("mousemove", (e) => { showTip(html, e); m.setAttribute("stroke", C.ink); });
         hit.addEventListener("mouseleave", () => { hideTip(); m.setAttribute("stroke", C.bg); });
       });
     });
-    legend("legK", [[C.quantum, "ibm_kingston, vrai processeur (20 points)", "dot"], ...(mode === "both" ? [[C.violet, "Réplique bruitée FakeTorino", ""]] : []), [C.ideal, "Diagonale : aucun bruit", "line"]]);
+    legend("legK", [[C.quantum, "ibm_kingston, real processor (20 points)", "dot"], ...(mode === "both" ? [[C.violet, "FakeTorino noisy replica", ""]] : []), [C.ideal, "Diagonal: no noise", "line"]]);
   }
   document.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => {
     mode = b.dataset.k; document.querySelectorAll("[data-k]").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw();
@@ -634,14 +642,14 @@ function frame(svg, o) {
     const p0 = Math.cos(t / 2) ** 2;
     document.getElementById("thetaVal").textContent = `${th.value}°`;
     document.getElementById("p0").style.width = `${p0 * 100}%`; document.getElementById("p1").style.width = `${(1 - p0) * 100}%`;
-    document.getElementById("p0v").textContent = `${Math.round(p0 * 100)} %`; document.getElementById("p1v").textContent = `${Math.round((1 - p0) * 100)} %`;
+    document.getElementById("p0v").textContent = `${Math.round(p0 * 100)}%`; document.getElementById("p1v").textContent = `${Math.round((1 - p0) * 100)}%`;
     return p0;
   }
   th.addEventListener("input", () => { upd(); document.getElementById("shotsOut").textContent = ""; });
   document.getElementById("measure").addEventListener("click", () => {
     const p0 = upd(); let n0 = 0; for (let i = 0; i < 100; i++) if (Math.random() < p0) n0++;
     const z = (n0 - (100 - n0)) / 100;
-    document.getElementById("shotsOut").innerHTML = `Résultat : <b>${n0} fois 0</b> et <b>${100 - n0} fois 1</b>. Estimation de ⟨Z⟩ = ${fr(z)}, valeur exacte ${fr(2 * p0 - 1)}.`;
+    document.getElementById("shotsOut").innerHTML = `Result: <b>${n0} times 0</b> and <b>${100 - n0} times 1</b>. Estimated ⟨Z⟩ = ${fr(z)}, exact value ${fr(2 * p0 - 1)}.`;
   });
   upd();
 })();
@@ -650,16 +658,16 @@ function frame(svg, o) {
 (function figAcc() {
   const svg = document.getElementById("figAcc"), ctl = document.getElementById("dsCtl");
   const DS = [...new Set(D.acc.map((r) => r[0]))];
-  const NAMES = { moons: "Moons", circles: "Circles", iris_hard: "Iris (difficile)", breast_cancer: "Cancer du sein", quantum_teacher: "Données quantiques" };
+  const NAMES = { moons: "Moons", circles: "Circles", iris_hard: "Iris (hard)", breast_cancer: "Breast cancer", quantum_teacher: "Quantum data" };
   const CAPS = {
-    moons: "Deux croissants imbriqués, 2 qubits. Le réseau de neurones (0,96) et le SVM (0,95) dominent ; le meilleur modèle quantique, le noyau, atteint 0,90.",
-    circles: "Deux cercles concentriques, 2 qubits. La régression logistique, linéaire, échoue (0,38). Tous les autres modèles, quantiques compris, atteignent 0,96 à 1,00 : égalité.",
-    iris_hard: "Versicolor contre virginica, 4 qubits. Tout le monde est entre 0,93 et 0,95 : le problème est trop simple pour départager les modèles.",
-    breast_cancer: "30 mesures de tumeur compressées en 4 variables, 4 qubits. Les modèles classiques (0,94 à 0,95) devancent légèrement les quantiques (0,91 à 0,93).",
-    quantum_teacher: "Étiquettes produites par un circuit quantique aléatoire. Le noyau quantique l'emporte nettement (0,77) ; les autres modèles, quantiques compris, restent proches du hasard.",
+    moons: "Two interleaved crescents, 2 qubits. The neural network (0.96) and the SVM (0.95) lead; the best quantum model, the kernel, reaches 0.90.",
+    circles: "Two concentric circles, 2 qubits. Logistic regression, being linear, fails (0.38). All other models, quantum included, reach 0.96 to 1.00: a tie.",
+    iris_hard: "Versicolor vs virginica, 4 qubits. Everyone lands between 0.93 and 0.95: the problem is too easy to separate the models.",
+    breast_cancer: "30 tumor measurements compressed into 4 features, 4 qubits. Classical models (0.94 to 0.95) slightly outperform quantum ones (0.91 to 0.93).",
+    quantum_teacher: "Labels produced by a random quantum circuit. The quantum kernel clearly wins (0.77); the other models, quantum included, stay close to chance.",
   };
   let ds = "breast_cancer";
-  ctl.innerHTML = `<span class="lab">Jeu de données :</span>` + DS.map((d) => `<button type="button" data-ds="${d}" aria-pressed="${d === ds}">${NAMES[d] || d}</button>`).join("");
+  ctl.innerHTML = `<span class="lab">Dataset:</span>` + DS.map((d) => `<button type="button" data-ds="${d}" aria-pressed="${d === ds}">${NAMES[d] || d}</button>`).join("");
   function draw() {
     svg.innerHTML = "";
     const rows = D.acc.filter((r) => r[0] === ds);
@@ -669,15 +677,15 @@ function frame(svg, o) {
     const best = Math.max(...rows.map((r) => r[4]));
     rows.forEach((r, i) => {
       const cy = T + i * rowH + rowH / 2, col = r[3] === "classique" ? C.classic : C.quantum;
-      el("text", { x: L - 12, y: cy + 5, "text-anchor": "end", "font-size": 14.5, fill: C.ink, "font-weight": r[4] === best ? 700 : 400 }, svg, r[2].replace(/ \(\d+ param\.\)/, ""));
+      el("text", { x: L - 12, y: cy + 5, "text-anchor": "end", "font-size": 14.5, fill: C.ink, "font-weight": r[4] === best ? 700 : 400 }, svg, tr(r[2]).replace(/ \(\d+ param\.\)/, ""));
       el("rect", { x: x(0.3), y: cy - 11, width: Math.max(2, x(r[4]) - x(0.3)), height: 22, rx: 3, fill: col }, svg);
       el("line", { x1: x(Math.max(0.3, r[4] - r[5])), x2: x(Math.min(1, r[4] + r[5])), y1: cy, y2: cy, stroke: C.ink, "stroke-width": 1.5 }, svg);
       el("text", { x: x(Math.min(1, r[4] + r[5])) + 8, y: cy + 5, "font-size": 14, "font-weight": r[4] === best ? 700 : 600, fill: C.ink }, svg, fr(r[4]));
       const hit = el("rect", { x: 0, y: cy - rowH / 2, width: 720, height: rowH, fill: "transparent" }, svg);
-      hit.addEventListener("mousemove", (e) => showTip(`<b>${r[2]}</b> (${r[3]})<br>Précision : ${fr(r[4], 3)} ± ${fr(r[5], 3)}<br>Paramètres : ${r[6]}`, e));
+      hit.addEventListener("mousemove", (e) => showTip(`<b>${tr(r[2])}</b> (${tr(r[3])})<br>Accuracy: ${fr(r[4], 3)} ± ${fr(r[5], 3)}<br>Parameters: ${r[6]}`, e));
       hit.addEventListener("mouseleave", hideTip);
     });
-    el("text", { x: (L + R) / 2, y: T + rows.length * rowH + 40, "text-anchor": "middle", "font-size": 13, fill: C.ink2 }, svg, "Précision moyenne en validation croisée (5 plis)");
+    el("text", { x: (L + R) / 2, y: T + rows.length * rowH + 40, "text-anchor": "middle", "font-size": 13, fill: C.ink2 }, svg, "Mean 5-fold cross-validated accuracy");
     document.getElementById("accCap").innerHTML = `<b>Figure 4.</b> ${CAPS[ds] || ""}`;
   }
   ctl.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { ds = b.dataset.ds; ctl.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); }));
@@ -689,39 +697,39 @@ function frame(svg, o) {
   const rows = D.noise.filter((r) => r[0] === "breast_cancer");
   const models = [["VQC", C.violet], ["Re-uploading", C.quantum], ["Noyau quantique", C.good]];
   const s1 = document.getElementById("figSig");
-  let a = frame(s1, { L: 58, R: 425, T: 14, B: 262, x0: 0, x1: 0.3, y0: -2.5, y1: 0, logY: true, xt: [0, 0.1, 0.2, 0.3], yt: [-2, -1, 0], fx: (v) => fr(v, 1), fy: (v) => ({ "-2": "0,01", "-1": "0,1", "0": "1" })[v], xl: "Probabilité d'erreur par qubit et par couche", yl: "Signal |⟨Z⟩|" });
+  let a = frame(s1, { L: 58, R: 425, T: 14, B: 262, x0: 0, x1: 0.3, y0: -2.5, y1: 0, logY: true, xt: [0, 0.1, 0.2, 0.3], yt: [-2, -1, 0], fx: (v) => fr(v, 1), fy: (v) => ({ "-2": "0.01", "-1": "0.1", "0": "1" })[v], xl: "Error probability per qubit and per layer", yl: "Signal |⟨Z⟩|" });
   const thr = 1 / Math.sqrt(1000);
   el("line", { x1: 58, x2: 425, y1: a.y(thr), y2: a.y(thr), stroke: C.ink2, "stroke-dasharray": "5 4" }, s1);
-  el("text", { x: 64, y: a.y(thr) + 16, "text-anchor": "start", "font-size": 12, fill: C.ink2 }, s1, "erreur de mesure (1 000 mesures)");
+  el("text", { x: 64, y: a.y(thr) + 16, "text-anchor": "start", "font-size": 12, fill: C.ink2 }, s1, "shot error (1,000 shots)");
   models.slice(0, 2).forEach(([m, col]) => {
     const pts = rows.filter((r) => r[1] === m && r[5]);
     el("polyline", { points: pts.map((r) => `${a.x(r[2])},${a.y(r[5])}`).join(" "), fill: "none", stroke: col, "stroke-width": 2.4 }, s1);
-    pts.forEach((r) => { const c = el("circle", { cx: a.x(r[2]), cy: a.y(r[5]), r: 4.5, fill: col, stroke: C.bg, "stroke-width": 1.5 }, s1); const h = el("circle", { cx: a.x(r[2]), cy: a.y(r[5]), r: 12, fill: "transparent" }, s1); h.addEventListener("mousemove", (e) => showTip(`<b>${m}</b>, p = ${fr(r[2], 3)}<br>Signal moyen : ${fr(r[5], 3)}`, e)); h.addEventListener("mouseleave", hideTip); });
+    pts.forEach((r) => { const c = el("circle", { cx: a.x(r[2]), cy: a.y(r[5]), r: 4.5, fill: col, stroke: C.bg, "stroke-width": 1.5 }, s1); const h = el("circle", { cx: a.x(r[2]), cy: a.y(r[5]), r: 12, fill: "transparent" }, s1); h.addEventListener("mousemove", (e) => showTip(`<b>${tr(m)}</b>, p = ${fr(r[2], 3)}<br>Mean signal: ${fr(r[5], 3)}`, e)); h.addEventListener("mouseleave", hideTip); });
   });
   const s2 = document.getElementById("figNAcc");
-  a = frame(s2, { L: 58, R: 425, T: 14, B: 262, x0: 0, x1: 0.3, y0: 0.4, y1: 1, xt: [0, 0.1, 0.2, 0.3], yt: [0.4, 0.6, 0.8, 1], fx: (v) => fr(v, 1), fy: (v) => fr(v, 1), xl: "Probabilité d'erreur par qubit et par couche", yl: "Précision (1 000 mesures)" });
+  a = frame(s2, { L: 58, R: 425, T: 14, B: 262, x0: 0, x1: 0.3, y0: 0.4, y1: 1, xt: [0, 0.1, 0.2, 0.3], yt: [0.4, 0.6, 0.8, 1], fx: (v) => fr(v, 1), fy: (v) => fr(v, 1), xl: "Error probability per qubit and per layer", yl: "Accuracy (1,000 shots)" });
   el("line", { x1: 58, x2: 425, y1: a.y(0.5), y2: a.y(0.5), stroke: C.ink2, "stroke-dasharray": "3 4" }, s2);
-  el("text", { x: 422, y: a.y(0.5) - 7, "text-anchor": "end", "font-size": 12, fill: C.ink2 }, s2, "hasard");
+  el("text", { x: 422, y: a.y(0.5) - 7, "text-anchor": "end", "font-size": 12, fill: C.ink2 }, s2, "chance");
   models.forEach(([m, col]) => {
     const pts = rows.filter((r) => r[1] === m);
     el("polyline", { points: pts.map((r) => `${a.x(r[2])},${a.y(r[3])}`).join(" "), fill: "none", stroke: col, "stroke-width": 2.4 }, s2);
-    pts.forEach((r) => { el("circle", { cx: a.x(r[2]), cy: a.y(r[3]), r: 4.5, fill: col, stroke: C.bg, "stroke-width": 1.5 }, s2); const h = el("circle", { cx: a.x(r[2]), cy: a.y(r[3]), r: 12, fill: "transparent" }, s2); h.addEventListener("mousemove", (e) => showTip(`<b>${m}</b>, p = ${fr(r[2], 3)}<br>Précision : ${fr(r[3], 3)}`, e)); h.addEventListener("mouseleave", hideTip); });
+    pts.forEach((r) => { el("circle", { cx: a.x(r[2]), cy: a.y(r[3]), r: 4.5, fill: col, stroke: C.bg, "stroke-width": 1.5 }, s2); const h = el("circle", { cx: a.x(r[2]), cy: a.y(r[3]), r: 12, fill: "transparent" }, s2); h.addEventListener("mousemove", (e) => showTip(`<b>${tr(m)}</b>, p = ${fr(r[2], 3)}<br>Accuracy: ${fr(r[3], 3)}`, e)); h.addEventListener("mouseleave", hideTip); });
   });
-  legend("legNoise", models.map(([m, c]) => [c, m, "line"]));
+  legend("legNoise", models.map(([m, c]) => [c, tr(m), "line"]));
 })();
 
 /* ---------------- Figure 7 : ZNE */
 (function figZne() {
   const svg = document.getElementById("figZne"), ctl = document.getElementById("zneCtl");
-  const S = [["brut (3 000 mesures)", C.ink2, "Calcul brut, 3 000 mesures", "6 4"], ["ZNE linéaire", C.violet, "ZNE linéaire"], ["ZNE Richardson", C.quantum, "ZNE Richardson"], ["ZNE exponentielle", C.good, "ZNE exponentielle"]];
+  const S = [["brut (3 000 mesures)", C.ink2, "Raw, 3,000 shots", "6 4"], ["ZNE linéaire", C.violet, "Linear ZNE"], ["ZNE Richardson", C.quantum, "Richardson ZNE"], ["ZNE exponentielle", C.good, "Exponential ZNE"]];
   let m = "VQC";
-  ctl.innerHTML = `<span class="lab">Modèle :</span>` + ["VQC", "ReUploading"].map((v) => `<button type="button" data-m="${v}" aria-pressed="${v === m}">${v === "ReUploading" ? "Re-uploading" : v}</button>`).join("");
+  ctl.innerHTML = `<span class="lab">Model:</span>` + ["VQC", "ReUploading"].map((v) => `<button type="button" data-m="${v}" aria-pressed="${v === m}">${v === "ReUploading" ? "Re-uploading" : v}</button>`).join("");
   function draw() {
-    const a = frame(svg, { L: 66, R: 700, T: 14, B: 262, x0: 0, x1: 0.31, y0: 0, y1: 0.8, xt: [0.02, 0.05, 0.1, 0.2, 0.3], yt: [0, 0.2, 0.4, 0.6, 0.8], fx: (v) => fr(v, 2), fy: (v) => fr(v, 1), xl: "Probabilité d'erreur par qubit et par couche", yl: "Écart à l'idéal" });
+    const a = frame(svg, { L: 66, R: 700, T: 14, B: 262, x0: 0, x1: 0.31, y0: 0, y1: 0.8, xt: [0.02, 0.05, 0.1, 0.2, 0.3], yt: [0, 0.2, 0.4, 0.6, 0.8], fx: (v) => fr(v, 2), fy: (v) => fr(v, 1), xl: "Error probability per qubit and per layer", yl: "Gap to ideal" });
     S.forEach(([key, col, name, dash]) => {
       const pts = D.zne.filter((r) => r[0] === m && r[2] === key);
       el("polyline", { points: pts.map((r) => `${a.x(r[1])},${a.y(r[4])}`).join(" "), fill: "none", stroke: col, "stroke-width": 2.4, "stroke-dasharray": dash || "" }, svg);
-      pts.forEach((r) => { el("circle", { cx: a.x(r[1]), cy: a.y(r[4]), r: 4.5, fill: col, stroke: C.bg, "stroke-width": 1.5 }, svg); const h = el("circle", { cx: a.x(r[1]), cy: a.y(r[4]), r: 12, fill: "transparent" }, svg); h.addEventListener("mousemove", (e) => showTip(`<b>${name}</b>, p = ${fr(r[1], 2)}<br>Écart à l'idéal : ${fr(r[4], 3)}<br>Précision : ${fr(r[3], 3)}`, e)); h.addEventListener("mouseleave", hideTip); });
+      pts.forEach((r) => { el("circle", { cx: a.x(r[1]), cy: a.y(r[4]), r: 4.5, fill: col, stroke: C.bg, "stroke-width": 1.5 }, svg); const h = el("circle", { cx: a.x(r[1]), cy: a.y(r[4]), r: 12, fill: "transparent" }, svg); h.addEventListener("mousemove", (e) => showTip(`<b>${name}</b>, p = ${fr(r[1], 2)}<br>Gap to ideal: ${fr(r[4], 3)}<br>Accuracy: ${fr(r[3], 3)}`, e)); h.addEventListener("mouseleave", hideTip); });
     });
     legend("legZne", S.map(([, c, n]) => [c, n, "line"]));
   }
@@ -734,16 +742,16 @@ function frame(svg, o) {
   const svg = document.getElementById("figBP");
   const CF = [...new Set(D.bp.map((r) => r[0]))];
   const cols = [C.quantum, C.violet, C.good, C.cyan];
-  const NM = (c) => c.replace("Global", "Coût global").replace("Local", "Coût local").replace(/ · /g, ", ").replace("init aléatoire", "init. aléatoire").replace("init petits angles", "init. petits angles");
-  const a = frame(svg, { L: 70, R: 700, T: 14, B: 300, x0: 1, x1: 17, y0: -10, y1: 0, logY: true, xt: [2, 4, 6, 8, 10, 12, 14, 16], yt: [-10, -8, -6, -4, -2, 0], fy: (v) => (v === 0 ? "1" : `10${String(v).replace("-", "⁻").replace("10", "¹⁰").replace("8", "⁸").replace("6", "⁶").replace("4", "⁴").replace("2", "²")}`), xl: "Nombre de qubits", yl: "Variance du gradient" });
+  const NM = (c) => c.replace("Global", "Global cost").replace("Local", "Local cost").replace(/ · /g, ", ").replace("peu profond", "shallow").replace("profond", "deep").replace("init aléatoire", "random init.").replace("init petits angles", "small-angle init.");
+  const a = frame(svg, { L: 70, R: 700, T: 14, B: 300, x0: 1, x1: 17, y0: -10, y1: 0, logY: true, xt: [2, 4, 6, 8, 10, 12, 14, 16], yt: [-10, -8, -6, -4, -2, 0], fy: (v) => (v === 0 ? "1" : `10${String(v).replace("-", "⁻").replace("10", "¹⁰").replace("8", "⁸").replace("6", "⁶").replace("4", "⁴").replace("2", "²")}`), xl: "Number of qubits", yl: "Gradient variance" });
   CF.forEach((cf, i) => {
     const pts = D.bp.filter((r) => r[0] === cf);
     el("polyline", { points: pts.map((r) => `${a.x(r[1])},${a.y(r[2])}`).join(" "), fill: "none", stroke: cols[i], "stroke-width": 2.4 }, svg);
-    pts.forEach((r) => { el("circle", { cx: a.x(r[1]), cy: a.y(r[2]), r: 4.5, fill: cols[i], stroke: C.bg, "stroke-width": 1.5 }, svg); const h = el("circle", { cx: a.x(r[1]), cy: a.y(r[2]), r: 12, fill: "transparent" }, svg); h.addEventListener("mousemove", (e) => showTip(`<b>${NM(cf)}</b><br>${r[1]} qubits : variance ${r[2].toExponential(1).replace(".", ",")}`, e)); h.addEventListener("mouseleave", hideTip); });
+    pts.forEach((r) => { el("circle", { cx: a.x(r[1]), cy: a.y(r[2]), r: 4.5, fill: cols[i], stroke: C.bg, "stroke-width": 1.5 }, svg); const h = el("circle", { cx: a.x(r[1]), cy: a.y(r[2]), r: 12, fill: "transparent" }, svg); h.addEventListener("mousemove", (e) => showTip(`<b>${NM(cf)}</b><br>${r[1]} qubits: variance ${r[2].toExponential(1)}`, e)); h.addEventListener("mouseleave", hideTip); });
   });
   const g = D.bp.filter((r) => r[0] === CF[0]), last = g[g.length - 1];
   const p12 = g.find((r) => r[1] === 12) || last;
-  el("text", { x: a.x(p12[1]) + 14, y: a.y(p12[2]) + 4, "text-anchor": "start", "font-size": 13, "font-weight": 600, fill: cols[0] }, svg, "÷ 3,9 par qubit ajouté");
+  el("text", { x: a.x(p12[1]) + 14, y: a.y(p12[2]) + 4, "text-anchor": "start", "font-size": 13, "font-weight": 600, fill: cols[0] }, svg, "÷ 3.9 per added qubit");
   legend("legBP", CF.map((c, i) => [cols[i], NM(c), "line"]));
 })();
 
