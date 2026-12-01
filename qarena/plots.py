@@ -236,6 +236,29 @@ def hardware_figure(res="results", out="figures"):
     _save(fig, out, "8_ibm_kingston.png")
 
 
+def noisy_plateau_figure(path="results/noisy_plateaus.csv", out="figures", lang="fr"):
+    """Figure 9: noise-induced barren plateaus (qarena.noisy_plateaus)."""
+    en = lang == "en"
+    rows = _read(path)
+    ps = sorted({float(r["noise_p"]) for r in rows})
+    cols = ["#8C84A6", AQUA, "#7b61ff", "#e0a800", ORANGE]
+    fig, ax = plt.subplots(figsize=(7.2, 4.0))
+    for p, c in zip(ps, cols):
+        sub = [r for r in rows if float(r["noise_p"]) == p]
+        L = [int(r["depth"]) for r in sub]; v = [float(r["gradient_variance"]) for r in sub]
+        pct = f"{p * 100:g} %" if not en else f"{p * 100:g}%"
+        lab = ("no noise" if en else "sans bruit") if p == 0 else f"p = {pct}"
+        ax.plot(L, v, "-o", color=c, lw=2, ms=4, label=lab)
+    ax.set_yscale("log")
+    n = rows[0]["qubits"]
+    ax.set_xlabel("Circuit depth (layers)" if en else "Profondeur du circuit (couches)")
+    ax.set_ylabel("Var[∂C/∂θ₁]")
+    ax.set_title(f"Noise-induced barren plateaus — {n} qubits, local cost" if en else f"Barren plateaus induits par le bruit — {n} qubits, coût local")
+    ax.legend(fontsize=8, loc="lower left")
+    fig.tight_layout()
+    _save(fig, out, "9_noisy_plateaus_en.png" if en else "9_noisy_plateaus.png")
+
+
 def main():
     accuracy_figure()
     noise_figures()
@@ -246,6 +269,9 @@ def main():
     if os.path.exists("results/zne.csv"):
         zne_figure()
     hardware_figure()
+    if os.path.exists("results/noisy_plateaus.csv"):
+        noisy_plateau_figure()
+        noisy_plateau_figure(lang="en")
 
 
 if __name__ == "__main__":

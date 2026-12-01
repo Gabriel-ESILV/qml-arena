@@ -2,7 +2,10 @@
 
 **English** · [Français](README.fr.md)
 
-🔗 **[See the project website](https://gabriel-esilv.github.io/qml-arena/)**: train a quantum neural network live in your browser (an exact simulator written in JavaScript, validated against PennyLane to 10⁻¹⁶), with noise, finite shots and a 3D Bloch sphere.
+🔗 **[See the project website](https://gabriel-esilv.github.io/qml-arena/)**. Everything runs live in your browser, on exact simulators written in JavaScript and validated against PennyLane:
+- **Draw your data, start the fight**: paint two classes and watch the six models (3 classical, 3 quantum) train side by side, scored on held-out points. Over 500,000 quantum circuits simulated per fight.
+- **Fly over the landscape**: the exact loss landscape of a random circuit from 2 to 18 qubits (262,144 amplitudes), in 3D. Add qubits and watch the valleys flatten into a barren plateau; drop a ball and watch it get lost.
+- **Train a quantum neural network** with noise, finite shots and a 3D Bloch sphere.
 
 **Do quantum classifiers really beat classical machine learning?**
 Three quantum models are tested against three classical ones, at equal parameter budget, on 5 datasets. Then we measure what a real processor's noise does to the quantum models, correct it with error mitigation (ZNE), and run the best one **on a real IBM quantum computer (ibm_kingston, 156 qubits)**. Finally, we measure up to 16 qubits **the wall that blocks scaling up**: barren plateaus.
@@ -26,6 +29,7 @@ Three quantum models are tested against three classical ones, at equal parameter
 | **The noisy replica is pessimistic** | FakeTorino shrinks the signal to 0.79 × ideal, vs 0.85 on the real Kingston (a newer-generation processor) |
 | **ZNE error mitigation helps, at equal shot budget** | VQC at p = 0.1: accuracy 0.84 → **0.88**; gap to ideal divided by 1.8. On the Torino replica: gap divided by **1.9** (0.21 → 0.11) |
 | **Barren plateaus: the gradient vanishes exponentially** | With a global cost, gradient variance is divided by **3.9 per added qubit**, i.e. 160 million times smaller from 2 to 16 qubits. Theory: ÷4 (2⁻²ⁿ, McClean 2018) |
+| **🆕 Noise builds its own plateau** | With a local cost (no plateau without noise), each noisy layer divides the gradient variance by ≈ **(1 − 4p/3)⁻⁶**: measured 1.080 vs 1.084 at p = 1 %, 1.164 vs 1.176 at 2 %. Same factors on 6 qubits: driven by depth, not size. At p = 5 %, 40 layers make the gradient **400,000× smaller** |
 | **…but it is not inevitable** | With a local cost and a shallow circuit, or small-angle initialization, the variance stays **stable** up to 16 qubits (Cerezo 2021) |
 
 **Honest conclusion:** at this scale (2 to 4 qubits), nothing justifies using a quantum model on classical data. The advantage only appears when the structure of the data matches what the circuit can represent. That is exactly what the serious literature says (Schuld & Killoran, *PRX Quantum* 2022; Bowles et al., *Better than classical? The subtle art of benchmarking QML*, 2024).
@@ -109,6 +113,30 @@ On hardware: `python -m qarena.hardware run --fake torino --zne` (or `--ibm --zn
 
 **Takeaway:** a deep, random, globally measured quantum circuit is **impossible to train** beyond a few dozen qubits, however powerful the processor. The fixes are architectural: local costs, shallow circuits, smart initialization. It is one of the most active research topics in the field today.
 
+## 🆕 Noise-induced barren plateaus
+
+![Noise-induced barren plateaus](figures/9_noisy_plateaus_en.png)
+
+**Question (Wang et al., *Nature Comm.* 2021):** a local cost escapes McClean's plateau. Does it survive hardware noise?
+
+**Protocol:** same ansatz as above, local cost ⟨Z₀⟩, a depolarizing channel of strength p on every qubit after every layer, exact density-matrix simulation (batched NumPy, validated against PennyLane `default.mixed`), 400 random circuits per point, depth 1 to 40.
+
+| Noise p | Variance divided by, per layer (4 qubits) | Law (1 − 4p/3)⁻⁶ | 6 qubits |
+|---|---|---|---|
+| 0.5 % | 1.040 | 1.041 | |
+| 1 % | 1.080 | 1.084 | 1.086 |
+| 2 % | 1.164 | 1.176 | 1.163 |
+| 5 % | 1.416 | 1.513 | |
+
+*(Factors after removing the noiseless trend, fitted from depth 4.)*
+
+**Takeaways:**
+- Noise creates a plateau where there was none: at p = 5 % and 40 layers, the gradient variance is 400,000 times smaller than without noise.
+- The decay is set by **depth and noise**, not by the number of qubits: 4 and 6 qubits give the same per-layer factor. It behaves as if noise hit about three qubits per layer (an empirical observation, not a derivation).
+- Our Kingston run (15 % signal lost over 3 layers) corresponds to at most ≈ 1.3 % effective noise per qubit and layer. At that level, 40 layers already cost several dozen times more shots per gradient.
+
+`python -m qarena.noisy_plateaus --qubits 4 --max-depth 40 --samples 400` (≈ 1.5 min)
+
 ## Usage
 
 ```bash
@@ -120,6 +148,7 @@ python -m qarena.benchmark          # ≈ 15 min: cross-validation, noise, shots
 python -m qarena.benchmark --quick  # quick version
 python -m qarena.plateaus           # ≈ 5 min up to 14 qubits (--max-qubits 16: ≈ 20 min)
 python -m qarena.mitigation         # ≈ 2 min: ZNE
+python -m qarena.noisy_plateaus     # ≈ 1.5 min: noise-induced barren plateaus
 python -m qarena.plots              # -> figures/*.png
 ```
 
@@ -152,7 +181,8 @@ All circuits (points × ZNE levels) are compiled for the processor and sent in *
 - [x] **Run on real IBM hardware** and compare with the replica
 - [x] **Barren plateaus** from 2 to 16 qubits, with 4 configurations
 - [x] **ZNE error mitigation** in simulation and on hardware
-- [ ] Barren plateaus **with noise** (“noise-induced barren plateaus”, Wang et al. 2021)
+- [x] Barren plateaus **with noise** (“noise-induced barren plateaus”, Wang et al. 2021)
+- [x] In-browser arena on user-drawn data and 3D loss landscape up to 18 qubits
 - [ ] Train directly on hardware, with gradients measured on the processor
 - [ ] Larger datasets with learned dimensionality reduction (autoencoder + quantum layer)
 

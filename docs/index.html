@@ -103,6 +103,56 @@ main, header.hero, footer { margin-left: var(--rail); }
 @media (max-width: 760px) { .answer { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
 
 
+/* ---------- Draw your data */
+.draw { margin: 56px 0 20px; padding: 28px; border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(180deg, #151129 0%, var(--bg) 100%); }
+.draw-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 30px; align-items: start; margin-top: 18px; }
+@media (max-width: 1000px) { .draw-grid { grid-template-columns: minmax(0, 1fr); } .draw { padding: 18px; } }
+#drawPad { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 14px; border: 1px solid var(--line); cursor: crosshair; touch-action: none; }
+.draw-tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 12px; }
+.draw-tools .seg button[data-c="1"][aria-pressed="true"] { background: #F5C860; border-color: #F5C860; }
+.draw-tools .seg button[data-c="-1"][aria-pressed="true"] { background: #BBA6FF; border-color: #BBA6FF; }
+.draw-meta { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--ink-2); margin-top: 8px; }
+#drawModels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 560px) { #drawModels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dm { border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 10px; transition: border-color .3s, box-shadow .3s; }
+.dm canvas { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; }
+.dm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 8px; }
+.dm-head b { font-size: 14px; line-height: 1.25; }
+.dm.classical .dm-head b { color: var(--classic); }
+.dm.quantum .dm-head b { color: var(--quantum); }
+.dm-acc { font: 700 18px var(--display); font-variant-numeric: tabular-nums; }
+.dm-sub { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); }
+.dm-bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.dm-bar i { display: block; height: 100%; width: 0; background: var(--ink-2); }
+.dm.classical .dm-bar i { background: var(--classic); }
+.dm.quantum .dm-bar i { background: var(--quantum); }
+.dm.win { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink), 0 18px 40px -20px rgba(236,230,216,.35); }
+.draw-result { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+#drawFight { font: 700 16px var(--text); color: var(--bg); background: var(--quantum); border: 0; border-radius: 999px; padding: 12px 24px; cursor: pointer; }
+#drawFight:hover { filter: brightness(1.08); }
+.draw.running #drawFight { opacity: .6; }
+#drawWinner { font: 800 clamp(22px, 2.6vw, 32px)/1.1 var(--display); }
+#drawWinner.c { color: var(--classic); } #drawWinner.q { color: var(--quantum); }
+#drawVerdict, #drawCircuits { font-size: 14px; color: var(--ink-2); }
+#drawCircuits { font-variant-numeric: tabular-nums; margin-left: auto; }
+
+/* ---------- Landscape */
+.land { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 34px; margin: 34px 0 10px; align-items: start; }
+@media (max-width: 1000px) { .land { grid-template-columns: minmax(0, 1fr); } }
+.land-stage { position: relative; border-radius: 18px; border: 1px solid var(--line); background: radial-gradient(120% 90% at 50% 20%, #1C1733 0%, var(--bg) 70%); overflow: hidden; }
+#landCanvas { display: block; width: 100%; aspect-ratio: 1 / 1; cursor: grab; touch-action: pan-y; }
+#landCanvas:active { cursor: grabbing; }
+.land-n { position: absolute; left: 18px; top: 14px; pointer-events: none; }
+.land-n b { display: block; font: 800 clamp(44px, 6vw, 76px)/1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.land-n span { font-size: 13.5px; color: var(--ink-2); }
+.land-hint { position: absolute; right: 14px; bottom: 12px; font-size: 13px; color: var(--ink-2); pointer-events: none; }
+.land-side .big { font: 700 clamp(22px, 2.2vw, 30px)/1.15 var(--display); color: var(--quantum); font-variant-numeric: tabular-nums; }
+.land-read { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin: 16px 0; }
+.land-read span { display: block; font-size: 13px; color: var(--ink-2); }
+#landHist { display: block; width: 100%; height: 86px; margin-top: 6px; }
+.hist-axis { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--ink-2); }
+#landBallMsg { font-size: 14px; color: var(--ink-2); min-height: 1.4em; margin-top: 8px; }
+
 /* ---------- Labo live */
 .lab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 34px; margin-top: 40px; align-items: start; }
 @media (max-width: 1000px) { .lab { grid-template-columns: minmax(0, 1fr); } }
@@ -151,6 +201,7 @@ svg text { font-family: var(--text); }
 .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .legend i.dot { border-radius: 50%; }
 .legend i.line { height: 3px; width: 18px; border-radius: 2px; }
+.legend i.dash { width: 18px; height: 0; border-top: 2px dashed var(--ink-2); border-radius: 0; background: none !important; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; }
 @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
 .tip { position: fixed; z-index: 50; pointer-events: none; display: none; background: #1E1932; color: var(--ink); border: 1px solid #3A3355; border-radius: 8px; padding: 9px 11px; font-size: 14px; line-height: 1.5; box-shadow: 0 10px 30px rgba(0,0,0,0.45); max-width: 280px; }
@@ -401,6 +452,38 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <figcaption id="accCap"><b>Figure 4.</b></figcaption>
     </figure>
 
+
+    <div class="draw" id="draw">
+      <h3 style="margin-top:0">Your turn: draw the data, start the fight</h3>
+      <p style="font-size:16px;color:#D9D2C3;max-width:78ch;margin:0">Paint two classes, or start from a preset. The six models then train live in your browser, the quantum ones on an exact simulator with the parameter-shift rule, like on real hardware. A third of your points is held out: the score is accuracy on points the models never saw.</p>
+      <div class="draw-grid">
+        <div>
+          <div class="draw-tools">
+            <div class="seg" id="drawClass" role="group" aria-label="Class to paint">
+              <button type="button" data-c="1" aria-pressed="true">Class A</button>
+              <button type="button" data-c="-1" aria-pressed="false">Class B</button>
+            </div>
+            <div class="seg" id="drawPresets" role="group" aria-label="Presets">
+              <button type="button" data-p="moons">Moons</button>
+              <button type="button" data-p="circles">Circles</button>
+              <button type="button" data-p="xor">XOR</button>
+              <button type="button" data-p="spiral">Spiral</button>
+              <button type="button" data-p="clear">Clear</button>
+            </div>
+          </div>
+          <canvas id="drawPad" aria-label="Drawing area: click or drag to add points of the selected class. Shift-click adds the other class."></canvas>
+          <div class="draw-meta"><span>Click or drag · Shift: other class</span><span>A · B: <span id="drawCount">0 · 0</span></span></div>
+        </div>
+        <div id="drawModels"></div>
+      </div>
+      <div class="draw-result">
+        <button type="button" id="drawFight">Start the fight</button>
+        <span id="drawWinner" aria-live="polite"></span>
+        <span id="drawVerdict"></span>
+        <span id="drawCircuits"></span>
+      </div>
+    </div>
+
     <h3>Why quantum only wins once</h3>
     <div class="col">
       <p>The <i>quantum_teacher</i> dataset is deliberately generated by a random quantum circuit. It is the only one where a quantum model crushes the competition. And it has to be the right one: the quantum kernel reaches 0.77, while VQC and re-uploading plateau at 0.56, like the classical models.</p>
@@ -468,11 +551,59 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <p>I measured this effect from 2 to 16 qubits, with 200 random initializations per point and an exact gradient computed with the parameter-shift rule.</p>
     </div>
 
+
+    <div class="land" id="landscape">
+      <div class="land-stage">
+        <canvas id="landCanvas" role="img" aria-label="Loss landscape of a random quantum circuit."></canvas>
+        <div class="land-n"><b id="landNV">2</b><span>qubits · <span id="landAmp">4 amplitudes</span></span></div>
+        <p class="land-hint">Drag to rotate</p>
+      </div>
+      <div class="land-side">
+        <h3 style="margin-top:0">Fly over the landscape</h3>
+        <p class="small" style="font-size:15.5px;color:#D9D2C3">The surface is the exact cost of a random circuit as two of its angles vary, simulated in your browser. Bright valleys are where training wants to go. Add qubits and watch them disappear.</p>
+        <div class="ctl"><label for="landN">Qubits <output>2 → 18</output></label><input type="range" id="landN" min="2" max="18" step="1" value="2"></div>
+        <div class="ctl"><span class="lab2">Circuit</span>
+          <div class="seg" id="landCfg" role="group" aria-label="Circuit configuration">
+            <button type="button" data-cfg="global-deep" aria-pressed="true">Global cost, deep</button>
+            <button type="button" data-cfg="local-deep" aria-pressed="false">Local cost, deep</button>
+            <button type="button" data-cfg="local-shallow" aria-pressed="false">Local cost, shallow</button>
+            <button type="button" data-cfg="global-small" aria-pressed="false">Small-angle init</button>
+          </div>
+        </div>
+        <div class="land-read">
+          <div><span>Gradient variance</span><b class="big" id="landVar">…</b></div>
+          <div><span>Shots to see the slope</span><b class="big" id="landShots">…</b></div>
+        </div>
+        <span class="small" style="font-size:13px;color:var(--ink-2)">Gradient ∂C/∂θ₁ at random starts · <span id="landK"></span></span>
+        <canvas id="landHist" aria-hidden="true"></canvas>
+        <div class="hist-axis"><span>−0.6</span><span>0</span><span>+0.6</span></div>
+        <div class="actions" style="margin-top:14px"><button type="button" class="ghost" id="landBall">Drop a ball</button><button type="button" class="ghost" id="landNew">New random circuit</button></div>
+        <p id="landBallMsg" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="lab-note">The ball follows the measured gradient, with the noise of 1,000 shots per estimate, like on a real processor. With few qubits it rolls into a valley. On a plateau, the true slope is smaller than the measurement noise: it can only wander. The histogram fills with gradients from fresh random circuits; on a plateau it collapses into a single spike at zero.</p>
+
     <figure class="panel">
       <svg id="figBP" viewBox="0 0 720 360" role="img" aria-label="Gradient variance versus number of qubits for four configurations, log scale."></svg>
       <div class="legend" id="legBP"></div>
       <figcaption><b>Figure 8.</b> Gradient variance, log scale. With a global cost, it is divided by <b>3.9 with every added qubit</b>, while theory predicts 4. At 16 qubits, estimating a single gradient would take about 5 billion shots. With a local cost on a shallow circuit, or small-angle initialization, it stays stable: the problem comes from the architecture, and there are fixes.</figcaption>
     </figure>
+
+    <h3>New result: noise builds its own plateau</h3>
+    <div class="col">
+      <p>Figure 8 has an escape route: a local cost keeps the gradient alive. In 2021, Wang and colleagues proved that <b>noise closes it</b>. On a real processor every gate is slightly noisy, and each layer of noise shrinks the gradient a little more, whatever the cost function.</p>
+      <p>I tested it on the configuration that had no plateau: 4 qubits, local cost. After every layer, each qubit goes through a depolarizing channel of strength p. Exact density-matrix simulation, 400 random circuits per point, validated against PennyLane.</p>
+    </div>
+    <figure class="panel">
+      <svg id="figNBP" viewBox="0 0 720 360" role="img" aria-label="Gradient variance versus circuit depth for five noise levels, log scale. Without noise it levels off around 0.03; with 5% noise it falls to about 7 times 10 to the minus 8 at 40 layers."></svg>
+      <div class="legend" id="legNBP"></div>
+      <figcaption><b>Figure 9.</b> Gradient variance versus depth, 4 qubits, local cost. Without noise, it levels off around 0.03: no plateau. With noise, it falls exponentially with depth: at p = 5 % and 40 layers, it is <b>400,000 times smaller</b>. Dashed lines: the empirical law described below, started from the measurement at 4 layers.</figcaption>
+    </figure>
+    <div class="col">
+      <p><b>A simple law fits the measurements.</b> Each noisy layer divides the gradient variance by about <b>(1 − 4p/3)<sup>−6</sup></b>. On 4 qubits: 1.080 measured against 1.084 predicted at p = 1 %, 1.164 against 1.176 at p = 2 %. At 5 %, the decay is a bit slower than the law.</p>
+      <p><b>It does not depend on the number of qubits.</b> On 6 qubits (200 circuits per point, up to 30 layers), once the noiseless trend is removed, the factors are almost identical: 1.086 at p = 1 % and 1.163 at p = 2 %. The decay is driven by depth and noise, as Wang et al. predicted. Everything happens as if the noise hit about three qubits per layer, twice in a variance. That 3 is a measurement, not a derivation.</p>
+      <p><b>What it means for ibm_kingston.</b> Our hardware run lost 15 % of its signal over 3 layers on 4 qubits. With the same picture (about three noisy qubits per layer), that corresponds to an effective noise of at most about 1.3 % per qubit and per layer (readout errors are included in that loss). At that level, a 40-layer circuit already needs several dozen times more shots per gradient than without noise (about 40× by interpolating the measurements, 75× with the law). Depth is a budget: every layer must earn its place.</p>
+    </div>
     <div class="col">
       <p>This is the project's most important result. A bigger, less noisy quantum computer won't be enough: a badly designed circuit will remain <b>impossible to train</b>, whatever the machine. Circuit design (local costs, shallow depth, careful initialization) is one of the most active research topics in the field today.</p>
     </div>
@@ -755,6 +886,31 @@ function frame(svg, o) {
   legend("legBP", CF.map((c, i) => [cols[i], NM(c), "line"]));
 })();
 
+/* ---------------- Figure 9 : noise-induced barren plateaus */
+const NBT = { xl: "Circuit depth (layers)", yl: "Gradient variance", none: "No noise", theory: "Law: ÷ (1 − 4p/3)⁻⁶ per layer", big: "÷ 400,000", depth: "Depth", var: "Variance", pct: "%" };
+(function figNBP() {
+  const svg = document.getElementById("figNBP"); if (!svg) return;
+  const NB = [[0.0, 1, 0.4754], [0.0, 2, 0.3239], [0.0, 3, 0.2253], [0.0, 4, 0.1676], [0.0, 6, 0.11], [0.0, 8, 0.08155], [0.0, 10, 0.0597], [0.0, 13, 0.04683], [0.0, 16, 0.04062], [0.0, 20, 0.034], [0.0, 25, 0.03232], [0.0, 30, 0.02885], [0.0, 35, 0.03551], [0.0, 40, 0.0278], [0.005, 1, 0.4691], [0.005, 2, 0.3154], [0.005, 3, 0.2155], [0.005, 4, 0.1573], [0.005, 6, 0.09881], [0.005, 8, 0.06956], [0.005, 10, 0.04822], [0.005, 13, 0.03363], [0.005, 16, 0.02631], [0.005, 20, 0.0185], [0.005, 25, 0.01441], [0.005, 30, 0.01039], [0.005, 35, 0.01044], [0.005, 40, 0.00661], [0.01, 1, 0.4628], [0.01, 2, 0.307], [0.01, 3, 0.2061], [0.01, 4, 0.1475], [0.01, 6, 0.08876], [0.01, 8, 0.05936], [0.01, 10, 0.03903], [0.01, 13, 0.02428], [0.01, 16, 0.01719], [0.01, 20, 0.01022], [0.01, 25, 0.006524], [0.01, 30, 0.0038], [0.01, 35, 0.003122], [0.01, 40, 0.001604], [0.02, 1, 0.4504], [0.02, 2, 0.2907], [0.02, 3, 0.1883], [0.02, 4, 0.1296], [0.02, 6, 0.07157], [0.02, 8, 0.04327], [0.02, 10, 0.0257], [0.02, 13, 0.01286], [0.02, 16, 0.007522], [0.02, 20, 0.003278], [0.02, 25, 0.001413], [0.02, 30, 0.0005398], [0.02, 35, 0.000297], [0.02, 40, 0.0001024], [0.05, 1, 0.4141], [0.05, 2, 0.2458], [0.05, 3, 0.1428], [0.05, 4, 0.08721], [0.05, 6, 0.03725], [0.05, 8, 0.01684], [0.05, 10, 0.00759], [0.05, 13, 0.002144], [0.05, 16, 0.00075], [0.05, 20, 0.0001589], [0.05, 25, 2.365e-05], [0.05, 30, 2.9e-06], [0.05, 35, 5.142e-07], [0.05, 40, 6.774e-08]];
+  const PS = [...new Set(NB.map((r) => r[0]))], cols = [C.ideal, C.good, C.violet, C.quantum, C.cyan];
+  const a = frame(svg, { L: 70, R: 700, T: 14, B: 300, x0: 0, x1: 41, y0: -8, y1: 0, logY: true, xt: [1, 5, 10, 15, 20, 25, 30, 35, 40], yt: [-8, -6, -4, -2, 0], fy: (v) => (v === 0 ? "1" : `10${String(v).replace("-", "⁻").replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d])}`), xl: NBT.xl, yl: NBT.yl });
+  const v0 = Object.fromEntries(NB.filter((r) => r[0] === 0).map((r) => [r[1], r[2]]));
+  PS.forEach((p, i) => {
+    const pts = NB.filter((r) => r[0] === p);
+    const p4 = pts.find((r) => r[1] === 4)[2];
+    if (p > 0) el("polyline", { points: pts.filter((r) => r[1] >= 4).map((r) => `${a.x(r[1])},${a.y(Math.max(1e-8, p4 * (v0[r[1]] / v0[4]) * (1 - 4 * p / 3) ** (6 * (r[1] - 4))))}`).join(" "), fill: "none", stroke: cols[i], "stroke-width": 1.4, "stroke-dasharray": "5 5", opacity: 0.8 }, svg);
+    el("polyline", { points: pts.map((r) => `${a.x(r[1])},${a.y(r[2])}`).join(" "), fill: "none", stroke: cols[i], "stroke-width": 2.4 }, svg);
+    pts.forEach((r) => {
+      el("circle", { cx: a.x(r[1]), cy: a.y(r[2]), r: 4, fill: cols[i], stroke: C.bg, "stroke-width": 1.5 }, svg);
+      const h = el("circle", { cx: a.x(r[1]), cy: a.y(r[2]), r: 11, fill: "transparent" }, svg);
+      h.addEventListener("mousemove", (e) => showTip(`<b>p = ${fr(p * 100, p >= 0.01 || p === 0 ? 0 : 1)}${NBT.pct}</b><br>${NBT.depth} ${r[1]}<br>${NBT.var} ${r[2].toExponential(1)}`, e));
+      h.addEventListener("mouseleave", hideTip);
+    });
+  });
+  const last = NB.filter((r) => r[0] === 0.05).pop();
+  el("text", { x: a.x(last[1]) - 30, y: a.y(last[2]) + 4, "text-anchor": "end", "font-size": 13, "font-weight": 600, fill: cols[4] }, svg, NBT.big);
+  legend("legNBP", [...PS.map((p, i) => [cols[i], p === 0 ? NBT.none : `p = ${fr(p * 100, p >= 0.01 ? 0 : 1)}${NBT.pct}`, "line"]), [C.ink2, NBT.theory, "dash"]]);
+})();
+
 /* ---------------- Nav */
 const links = [...document.querySelectorAll("nav.top li a")];
 const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === `#${e.target.id}`)); }), { rootMargin: "-45% 0px -50% 0px" });
@@ -763,5 +919,8 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 </script>
 <script src="qsim.js"></script>
 <script src="live.js"></script>
+<script src="landscape.js"></script>
+<script src="arena-models.js"></script>
+<script src="arena-live.js"></script>
 </body>
 </html>
