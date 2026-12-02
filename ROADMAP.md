@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Arena (6 models × 5 datasets), noise and shot studies, ZNE, barren plateaus to 16 qubits, **20 patients classified on ibm_kingston** (156 qubits) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
 | 2026-12-01 | Live demos: “Draw your data” fight (6 models in JS, checked against PennyLane/scikit-learn), 3D loss landscape to 18 qubits. New result: **noise-induced barren plateaus** (variance ÷ (1 − 4p/3)⁻⁶ per layer, same on 4 and 6 qubits) |
+| 2026-12-02 | Research question, part 3: **control experiment confirms the locality rule** (local label: 2-RDM projected kernel 0.98→0.92 from 4 to 10 qubits, fidelity kernel → 0.57; Figure 12). **Preprint draft** “Locality decides” in `paper/` (5 pages, LaTeX, figures from results) |
 | 2026-12-02 | Research question, part 2: **projected quantum kernels** (1- and 2-qubit RDMs, Huang et al. 2021): more frugal at 4 qubits, behind from 6 qubits; local = trainable but blind to the global observable, global = matched but concentrated (Figure 11) |
 | 2026-12-02 | Research question, part 1: **the quantum kernel's advantage on quantum data costs exponentially many examples** (4→12 qubits, learning curves, kernel concentration); `qarena/kernel_study.py`, Figure 10 |
 | 2026-12-02 | **QML-Bench v1.0**: frozen protocol, submissions by pull request, CI evaluation, bot-published leaderboard, 6 baselines |
@@ -29,7 +30,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 - [ ] QML-Bench v1.1: larger datasets (MNIST-PCA, a physics dataset), a “hardware track” for results obtained on real processors.
 
 ### Q3 · Jun–Aug — Write and show
-- [ ] arXiv preprint (research question + noise-induced plateaus + hardware observatory).
+- [ ] arXiv preprint: draft “Locality decides” written (2026-12-02); to strengthen, get read, then submit (arXiv needs an endorser for a first quant-ph submission).
 - [ ] Submission to a student/poster track (e.g. IEEE Quantum Week) or a workshop.
 - [ ] A talk at a Paris meetup (PyData Paris, Paris Quantum Computing meetup) and a long-form blog post.
 
@@ -39,7 +40,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. **Research question, part 3:** find a kernel that is both trainable and matched: (a) teacher with a *local* observable to confirm the mechanism (projected kernels should then win at every size); (b) kernels built on the light cone of the observable; (c) classical shadows to estimate projected features with finite shots. Then write the preprint draft (`paper/`).
+1. **Strengthen the preprint:** (a) finite shots: projected features estimated with classical shadows vs fidelity kernel with shot noise; (b) a third locality (3-qubit label) and a light-cone kernel; (c) more seeds / teachers and error bars; (d) 12–14 qubits for the curves. Then: a second reader (a professor at ESILV), and arXiv submission (needs an endorser for quant-ph).
 2. **Hardware-free:** site readability (guided 3-minute entry, lazy-loaded demos), live demo of the kernel matrix building up (quantum vs RBF), `MANIP.md` in English.
 3. **After 25 Dec (IBM credit):** noise-induced plateau on ibm_kingston, then first observatory point.
 

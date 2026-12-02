@@ -132,7 +132,7 @@ class ProjectedKernel:
 
 
 # ---------------------------------------------------------------- teacher at any size
-def teacher(n_qubits, n=200, seed=7):
+def teacher(n_qubits, n=200, seed=7, local=False):
     """Same recipe as qarena.datasets.quantum_teacher (IQP embedding, 2 random StronglyEntanglingLayers,
     observable Z0 Z1, margin filter), for any number of qubits."""
     import pennylane as qml
@@ -144,7 +144,12 @@ def teacher(n_qubits, n=200, seed=7):
     @qml.qnode(dev)
     def f(x):
         qml.IQPEmbedding(x, wires=range(n_qubits), n_repeats=2)
-        qml.StronglyEntanglingLayers(w, wires=range(n_qubits))
+        if local:                     # control: same embedding, local rotations only -> the label
+            for layer in range(2):    # depends on the 2-qubit reduced state of qubits 0 and 1 only
+                for q in range(n_qubits):
+                    qml.Rot(*w[layer, q], wires=q)
+        else:
+            qml.StronglyEntanglingLayers(w, wires=range(n_qubits))
         return qml.expval(qml.PauliZ(0) @ qml.PauliZ(1))
 
     y = np.asarray(f(X))
@@ -250,18 +255,18 @@ def run(qubits=(4, 6, 8, 10, 12), out_dir="results", n=200):
     return rows
 
 
-def learning_curve(qubits=(4, 6, 8, 10), sizes=(100, 200, 400, 800, 1600), out_dir="results"):
+def learning_curve(qubits=(4, 6, 8, 10), sizes=(100, 200, 400, 800, 1600), out_dir="results", local=False):
     """(Quantum kernel, tuned RBF, and the projected quantum kernels of Huang et al. 2021.)"""
     """Accuracy vs number of samples: how many examples does the perfectly aligned quantum kernel need?
     Train on N points, test on 400 fresh points from the same teacher, 3 repetitions."""
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "kernel_curve.csv")
+    path = os.path.join(out_dir, "kernel_curve_local.csv" if local else "kernel_curve.csv")
     test_n = 400
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["qubits", "n_train", "model", "accuracy", "std"])
         w.writeheader()
         for nq in qubits:
-            X, y = teacher(nq, max(sizes) + test_n)
+            X, y = teacher(nq, max(sizes) + test_n, local=local)
             for N in sizes:
                 for name, make in (("Quantum kernel", lambda: QKernel()), ("RBF SVM (tuned)", models()["RBF SVM (tuned)"]),
                                    ("Projected kernel, 1-qubit", lambda: ProjectedKernel(1)), ("Projected kernel, 2-qubit", lambda: ProjectedKernel(2))):
@@ -284,9 +289,10 @@ def main(argv=None):
     ap.add_argument("--qubits", type=int, nargs="+", default=[4, 6, 8, 10, 12])
     ap.add_argument("--out", default="results")
     ap.add_argument("--curve", action="store_true", help="learning curves (accuracy vs number of samples)")
+    ap.add_argument("--local", action="store_true", help="control teacher whose label depends on a 2-qubit reduced state only")
     a = ap.parse_args(argv)
     if a.curve:
-        learning_curve(out_dir=a.out)
+        learning_curve(out_dir=a.out, sizes=(100, 400, 1600) if a.local else (100, 200, 400, 800, 1600), local=a.local)
     else:
         run(a.qubits, a.out)
 

@@ -1,0 +1,79 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,graphicx,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{caption,subcaption}
+\captionsetup{font=small,labelfont=bf}
+
+\title{Locality decides: when do quantum kernels keep their advantage\\ on quantum data as qubits grow?}
+\author{Gabriel Mendes\\ \small ESILV, Paris La D\'efense, France\\ \small \texttt{https://github.com/Gabriel-ESILV/qml-arena}}
+\date{\small Draft, December 2026 \quad (not peer reviewed)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Quantum kernels are often presented as the most promising route to a learning advantage on data with quantum structure. We study a setting where the fidelity quantum kernel wins by construction: labels produced by a quantum ``teacher'' acting on the same IQP embedding. With exact simulation from 4 to 12 qubits and learning curves up to 1{,}600 training examples, we find that (i) at 4 qubits the advantage is real, 0.94 test accuracy against 0.75 for a tuned RBF support vector machine, and a classical random-Fourier model given the embedding's frequency structure does not close the gap; (ii) the advantage costs exponentially many examples: at least 16 times more to reach 70\% at 6 qubits, and the kernel stays near chance at 8--10 qubits, in step with exponential kernel concentration; (iii) projected quantum kernels built on 1- and 2-qubit reduced density matrices avoid concentration but fall behind from 6 qubits, because the teacher's observable has been spread over all qubits; (iv) in a control where the label depends on a 2-qubit reduced state only, the 2-qubit projected kernel keeps 0.92--0.98 accuracy from 4 to 10 qubits while the fidelity kernel falls to 0.57. The picture that emerges is a locality rule: a quantum kernel keeps its advantage as qubits grow when it compares data at the locality of the structure to be learned; too global, it concentrates; too local, it is blind. All code, data and an interactive version are public.
+\end{abstract}
+
+\section{Introduction}
+Kernel methods are the natural meeting point of quantum computing and machine learning: a quantum circuit maps an input $x$ to a state $|\phi(x)\rangle$, and a classical support vector machine (SVM) learns from the Gram matrix of state overlaps~\cite{havlicek2019,schuld2019}. Two lines of work have since tempered the initial optimism. First, \emph{exponential concentration}: for expressive embeddings, overlaps between distinct inputs vanish exponentially with the number of qubits, so the Gram matrix tends to the identity and generalisation requires exponentially many samples or measurement shots~\cite{thanasilp2024}. Second, careful benchmarks show that on standard datasets, classical baselines usually match or beat quantum models~\cite{bowles2024}, and classical surrogates can approximate many quantum models~\cite{landman2023,schreiber2023}.
+
+Two remedies to concentration have been proposed: reducing the bandwidth of the embedding~\cite{shaydulin2022,canatar2023}, and \emph{projected} quantum kernels that compare reduced density matrices instead of whole states~\cite{huang2021}. Kübler et al.~\cite{kubler2021} argued more generally that quantum kernels need a carefully chosen inductive bias to be useful.
+
+This note asks a narrow question in a setting deliberately favourable to quantum kernels: when the labels themselves come from a quantum circuit acting on the embedding, does the advantage survive as qubits grow, and which kernel keeps it? Our contributions are empirical and fully reproducible:
+\begin{enumerate}
+\item an exact, validated simulation of IQP-embedding kernels and their reduced-density-matrix features from 4 to 12 qubits;
+\item learning curves showing that the fidelity kernel's advantage, genuine at 4 qubits, has a sample cost that explodes with size, tracking the measured kernel concentration;
+\item evidence that projected kernels trade concentration for blindness to non-local structure, and a control experiment in which the kernel matched to the label's locality keeps a large advantage at every size tested.
+\end{enumerate}
+
+\section{Setup}
+\paragraph{Embedding.} Inputs $x\in[0,\pi]^n$ are encoded with the IQP embedding with two repetitions, $|\phi(x)\rangle=(D(x)H^{\otimes n})^2|0\rangle$ with $D(x)=\exp\!\big(-\tfrac{i}{2}[\sum_j x_jZ_j+\sum_{j<k}x_jx_kZ_jZ_k]\big)$, as in PennyLane's \texttt{IQPEmbedding}~\cite{pennylane}.
+
+\paragraph{Teachers.} The \emph{global} teacher applies two random \texttt{StronglyEntanglingLayers} $U$ (ring of CNOTs) and labels $y=\mathrm{sign}\big(f(x)-\mathrm{median}\big)$ with $f(x)=\langle\phi(x)|U^\dagger Z_0Z_1U|\phi(x)\rangle$; points within $0.1$ standard deviation of the median are discarded. The \emph{local} control replaces $U$ by two layers of single-qubit rotations only, so that $f$ depends on the reduced state of qubits 0 and 1 alone. At $n=4$ the global teacher reproduces the \texttt{quantum\_teacher} dataset of the qml-arena benchmark exactly.
+
+\paragraph{Models.} (a) \emph{Fidelity kernel} $k(x,x')=|\langle\phi(x)|\phi(x')\rangle|^2$ with an SVM ($C=1$); a variant selects a bandwidth $c\in\{1,\tfrac12,\tfrac14,\tfrac18\}$ (inputs scaled by $c$) by inner cross-validation. (b) \emph{Projected kernels}~\cite{huang2021}: features are the expectation values of all 1-qubit Paulis (1-RDM, $3n$ features) or additionally all 2-qubit Pauli products (2-RDM, $3n+9\binom n2$ features), followed by an RBF SVM with $C$ and $\gamma$ tuned by inner 3-fold cross-validation. (c) A \emph{tuned RBF SVM} on the raw inputs ($C\in\{0.1,1,10,100\}$, $\gamma\in\{\text{scale},0.01,0.1,1\}$). (d) A classical \emph{IQP-Fourier surrogate}: 3{,}000 random cos/sin features of sparse half-integer combinations of $x_j$ and $x_jx_k$, the frequencies of the embedding, with a tuned logistic regression; it never simulates the circuit.
+
+\paragraph{Protocol and simulation.} States are computed exactly with a NumPy implementation (fast Walsh--Hadamard transform and diagonal phases), checked against PennyLane to $10^{-10}$ for kernels and reduced-state features. For learning curves, models are trained on $N\in\{100,200,400,800,1600\}$ examples and tested on 400 fresh examples, with three random splits. Small-scale comparisons use stratified 5-fold cross-validation on 200 points. There is no shot noise: all quantities are exact expectations, which is the most favourable case for quantum kernels.
+
+\section{Results}
+\subsection{At 4 qubits, the advantage is real}
+On 200 points with 5-fold cross-validation, the fidelity kernel reaches $0.765\pm0.064$, against $0.575\pm0.035$ for the tuned RBF SVM and $0.590\pm0.056$ for the IQP-Fourier surrogate. With more data the gap widens: $0.94$ against $0.75$ at 1{,}600 examples (Fig.~\ref{fig:curves}). Knowing the embedding's frequencies is not enough to reproduce the kernel classically at this budget of features.
+
+\subsection{The advantage costs exponentially many examples}
+Figure~\ref{fig:curves} shows the learning curves of the fidelity kernel for the global teacher. At 6 qubits the kernel still leads (0.70 against 0.55 at 1{,}600 examples), but reaching 70\% requires at least 16 times more examples than at 4 qubits. At 8 and 10 qubits, 1{,}600 examples are not enough to leave chance level. Figure~\ref{fig:conc} shows why: the mean off-diagonal kernel value drops from 0.089 at 4 qubits to 0.0027 at 12, and its variance is divided by roughly 10 every two qubits ($7.2\times10^{-3}$, $6.4\times10^{-4}$, $7.2\times10^{-5}$, $9.7\times10^{-6}$, $2.2\times10^{-6}$ for $n=4,\dots,12$), as predicted by concentration bounds~\cite{thanasilp2024}. Bandwidth selection did not rescue the kernel here: it reduces concentration but moves the feature map away from the one used by the teacher.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/curves_global.pdf}\caption{Learning curves, global teacher.}\label{fig:curves}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/concentration.pdf}\caption{Kernel concentration.}\label{fig:conc}\end{subfigure}
+\caption{(a) Test accuracy versus training examples; solid: fidelity quantum kernel, dashed: tuned RBF SVM. (b) Mean and variance of off-diagonal fidelity-kernel values on the teacher's inputs.}
+\end{figure}
+
+\subsection{Projected kernels trade concentration for blindness}
+Projected kernels compare local pictures that do not become orthogonal as qubits are added. At 4 qubits the 1-RDM kernel is markedly more sample-efficient (0.89 with only 100 examples, against 0.765 for the fidelity kernel). From 6 qubits on, however, both projected kernels fall behind the fidelity kernel on the global teacher (0.53 for the 1-RDM and 0.63 for the 2-RDM version, against 0.70, at 1{,}600 examples), and every model is near chance at 8--10 qubits (Fig.~\ref{fig:global}). The teacher's observable $U^\dagger Z_0Z_1U$ is spread by the entangling layers over all qubits: a local view cannot represent it.
+
+\subsection{Control: matching the locality restores the advantage}
+If this explanation is right, a kernel whose locality matches the label should keep the advantage at every size. In the local control (Fig.~\ref{fig:local}), the 2-RDM projected kernel reaches 0.98, 0.97, 0.93 and 0.92 at 4, 6, 8 and 10 qubits with 1{,}600 examples (0.65--0.83 with only 100), while the fidelity kernel falls from 0.93 to 0.57 and the tuned RBF SVM never exceeds 0.78. The 1-RDM kernel fails, as expected: the label is a two-qubit correlation that no single-qubit marginal carries.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/by_size_global.pdf}\caption{Global teacher.}\label{fig:global}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/by_size_local.pdf}\caption{Local control.}\label{fig:local}\end{subfigure}
+\caption{Test accuracy with 1{,}600 training examples versus number of qubits, for the fidelity kernel, the projected kernels on 1- and 2-qubit reduced states, and a tuned RBF SVM (dashed).}
+\end{figure}
+
+\section{Discussion}
+The four observations fit a single rule: \emph{a quantum kernel keeps its advantage as qubits grow when it compares data at the locality of the structure to be learned}. The fidelity kernel is matched to any function linear in $\rho(x)$, including global ones, but concentrates; reduced-state kernels escape concentration but only represent functions of the marginals they keep. This is consistent with the inductive-bias view of Kübler et al.~\cite{kubler2021} and with the motivation of projected kernels~\cite{huang2021}, and it makes the trade-off measurable. A practical consequence is that the choice of a quantum kernel should start from a hypothesis about the locality of the target, and can be tested with learning curves like ours before any hardware run.
+
+\paragraph{Limitations.} The data are synthetic and teacher--student, the most favourable setting for quantum kernels; the results say nothing about advantage on classical datasets, where our own benchmark finds classical models win or tie~\cite{bowles2024}. Sizes are limited to 12 qubits (10 for learning curves) and exact simulation; finite measurement shots would add the concentration-driven shot cost on top of the sample cost. Only one embedding family (IQP) and one observable were studied, and hyper-parameter grids are small. The surrogate is one simple construction among many~\cite{landman2023,schreiber2023}. All of these are natural extensions.
+
+\paragraph{Reproducibility.} Everything runs on a laptop in minutes: \texttt{python -m qarena.kernel\_study} (5-fold comparison and concentration), \texttt{--curve} and \texttt{--curve --local} (learning curves). Raw results are in \texttt{results/}, figures are regenerated by \texttt{paper/make\_figures.py}, and an interactive version is at \url{https://gabriel-esilv.github.io/qml-arena/}.
+
+\paragraph{Acknowledgements.} Code, experiments and this draft were developed with the assistance of Claude (Anthropic), an AI model, under the author's direction; the author is responsible for the content.
+
+\bibliographystyle{unsrt}
+\bibliography{refs}
+\end{document}

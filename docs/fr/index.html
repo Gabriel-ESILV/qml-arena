@@ -538,6 +538,18 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
     <div class="col">
       <p><b>Un compromis, pas un remède.</b> Les étiquettes viennent d'une mesure que le circuit étale sur tous les qubits. Une vue locale échappe à la concentration mais ne voit pas cette structure globale ; le noyau de fidélité la voit mais se concentre. Local veut dire entraînable mais aveugle, global veut dire adapté mais concentré. Sur ce type de données quantiques, aucun des deux ne garde l'avantage au-delà de quelques qubits. Trouver un noyau qui soit les deux à la fois est la question ouverte, et la prochaine étape de ce projet.</p>
     </div>
+    <h3>Nouveau résultat : l'expérience de contrôle confirme le mécanisme</h3>
+    <div class="col">
+      <p>Si l'explication est juste, un noyau dont la localité correspond à celle de l'étiquette doit garder l'avantage à toutes les tailles. J'ai construit un contrôle : le même encodage IQP, mais l'étiquette ne dépend plus que de l'état conjoint des qubits 0 et 1 (rotations locales, aucune couche intriquante avant la mesure).</p>
+    </div>
+    <figure class="panel">
+      <svg id="figPL" viewBox="0 0 720 350" role="img" aria-label="Contrôle avec une étiquette locale : le noyau projeté à 2 qubits reste entre 0,92 et 0,98 de 4 à 10 qubits, tandis que le noyau de fidélité tombe de 0,93 à 0,57."></svg>
+      <div class="legend" id="legPL"></div>
+      <figcaption><b>Figure 12.</b> Même protocole que la Figure 11, mais l'étiquette ne dépend que d'un état réduit à 2 qubits. Le noyau projeté à 2 qubits reste à 0,98, 0,97, 0,93 et 0,92 de 4 à 10 qubits, tandis que le noyau de fidélité tombe de 0,93 à 0,57 et que le SVM RBF réglé ne dépasse jamais 0,78. Le noyau projeté à 1 qubit échoue : l'étiquette est une corrélation entre deux qubits, qu'aucun qubit seul ne voit.</figcaption>
+    </figure>
+    <div class="col">
+      <p><b>La règle qui en sort.</b> Un noyau quantique garde son avantage quand le nombre de qubits augmente s'il compare les données à la même localité que la structure à apprendre : trop global, il se concentre ; trop local, il est aveugle. Avec la bonne localité, l'avantage sur le meilleur modèle classique survit à toutes les tailles testées, avec un nombre modeste d'exemples. C'est le cœur du preprint que j'écris à partir de ce projet : <a href="../paper/qml-arena-locality-draft.pdf">lire le brouillon (PDF en anglais, non relu par des pairs)</a>.</p>
+    </div>
   </div>
 </section>
 
@@ -1017,6 +1029,26 @@ const PKT = { xl: "Qubits", yl: "Précision en test (1 600 exemples)", ex: "exem
     });
   });
   legend("legPK", M.map(([k, c]) => [c, PKT.m[k], k === "rbf" ? "dash" : "line"]));
+})();
+
+/* ---------------- Figure 12 : control with a local label */
+(function figPL() {
+  const svg = document.getElementById("figPL"); if (!svg) return;
+  const R = [[4, 100, "qk", 0.745], [4, 100, "rbf", 0.5525], [4, 100, "p1", 0.5742], [4, 100, "p2", 0.8258], [4, 400, "qk", 0.85], [4, 400, "rbf", 0.6492], [4, 400, "p1", 0.6633], [4, 400, "p2", 0.9333], [4, 1600, "qk", 0.9342], [4, 1600, "rbf", 0.7758], [4, 1600, "p1", 0.715], [4, 1600, "p2", 0.9758], [6, 100, "qk", 0.5942], [6, 100, "rbf", 0.5283], [6, 100, "p1", 0.55], [6, 100, "p2", 0.7417], [6, 400, "qk", 0.6433], [6, 400, "rbf", 0.5792], [6, 400, "p1", 0.5317], [6, 400, "p2", 0.8692], [6, 1600, "qk", 0.7708], [6, 1600, "rbf", 0.6125], [6, 1600, "p1", 0.6075], [6, 1600, "p2", 0.9717], [8, 100, "qk", 0.4875], [8, 100, "rbf", 0.4975], [8, 100, "p1", 0.4975], [8, 100, "p2", 0.6183], [8, 400, "qk", 0.5583], [8, 400, "rbf", 0.5392], [8, 400, "p1", 0.51], [8, 400, "p2", 0.7842], [8, 1600, "qk", 0.5833], [8, 1600, "rbf", 0.5058], [8, 1600, "p1", 0.5367], [8, 1600, "p2", 0.9283], [10, 100, "qk", 0.5167], [10, 100, "rbf", 0.5192], [10, 100, "p1", 0.505], [10, 100, "p2", 0.6542], [10, 400, "qk", 0.5275], [10, 400, "rbf", 0.5692], [10, 400, "p1", 0.5283], [10, 400, "p2", 0.7925], [10, 1600, "qk", 0.5733], [10, 1600, "rbf", 0.6167], [10, 1600, "p1", 0.525], [10, 1600, "p2", 0.9183]], M = [["qk", C.quantum], ["p1", C.cyan], ["p2", C.good], ["rbf", C.classic]];
+  const a = frame(svg, { L: 62, R: 700, T: 14, B: 300, x0: 3.6, x1: 10.4, y0: 0.4, y1: 1.0, xt: [4, 6, 8, 10], yt: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0], fx: (v) => `${v}`, fy: (v) => fr(v, 1), xl: PKT.xl, yl: PKT.yl });
+  el("line", { x1: a.x(3.6), x2: a.x(10.4), y1: a.y(0.5), y2: a.y(0.5), stroke: C.ideal, "stroke-dasharray": "4 4" }, svg);
+  M.forEach(([k, c]) => {
+    const pts = R.filter((r) => r[2] === k && r[1] === 1600).sort((p, q) => p[0] - q[0]);
+    el("polyline", { points: pts.map((r) => `${a.x(r[0])},${a.y(r[3])}`).join(" "), fill: "none", stroke: c, "stroke-width": k === "rbf" ? 1.8 : 2.6, "stroke-dasharray": k === "rbf" ? "6 5" : "" }, svg);
+    pts.forEach((r) => {
+      el("circle", { cx: a.x(r[0]), cy: a.y(r[3]), r: 4.5, fill: c, stroke: C.bg, "stroke-width": 1.5 }, svg);
+      const small = R.find((x) => x[0] === r[0] && x[2] === k && x[1] === 100);
+      const h = el("circle", { cx: a.x(r[0]), cy: a.y(r[3]), r: 11, fill: "transparent" }, svg);
+      h.addEventListener("mousemove", (e) => showTip(`<b>${PKT.m[k]}</b> · ${r[0]} qubits<br>1,600 ${PKT.ex}: ${fr(r[3], 3)}<br>100 ${PKT.ex}: ${fr(small[3], 3)}`, e));
+      h.addEventListener("mouseleave", hideTip);
+    });
+  });
+  legend("legPL", M.map(([k, c]) => [c, PKT.m[k], k === "rbf" ? "dash" : "line"]));
 })();
 
 /* ---------------- Nav */
