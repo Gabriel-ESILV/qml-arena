@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Arena (6 models × 5 datasets), noise and shot studies, ZNE, barren plateaus to 16 qubits, **20 patients classified on ibm_kingston** (156 qubits) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
 | 2026-12-01 | Live demos: “Draw your data” fight (6 models in JS, checked against PennyLane/scikit-learn), 3D loss landscape to 18 qubits. New result: **noise-induced barren plateaus** (variance ÷ (1 − 4p/3)⁻⁶ per layer, same on 4 and 6 qubits) |
+| 2026-12-02 | Personal-project refocus (no preprint); “The story in 3 minutes” at the top of the site; landscape loaded on approach |
 | 2026-12-02 | Research question, part 3: **control experiment confirms the locality rule** (local label: 2-RDM projected kernel 0.98→0.92 from 4 to 10 qubits, fidelity kernel → 0.57; Figure 12). notes written up in `paper/` (LaTeX, not published) |
 | 2026-12-02 | Research question, part 2: **projected quantum kernels** (1- and 2-qubit RDMs, Huang et al. 2021): more frugal at 4 qubits, behind from 6 qubits; local = trainable but blind to the global observable, global = matched but concentrated (Figure 11) |
 | 2026-12-02 | Research question, part 1: **the quantum kernel's advantage on quantum data costs exponentially many examples** (4→12 qubits, learning curves, kernel concentration); `qarena/kernel_study.py`, Figure 10 |
@@ -21,7 +22,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 ### Dec–Feb — Real hardware and polish
 - [ ] **Noise-induced plateau on real hardware**: gradient variance vs depth on ibm_kingston, compared with Figure 9. *Needs IBM credit (back on 25 Dec).*
 - [ ] Monthly hardware run, same circuits every month → a living chart of IBM processors' effective noise over time.
-- [ ] Site readability: a guided “tour in 3 minutes”, demos loaded only when they come into view (speed on mobile).
+- [x] Site readability: “the story in 3 minutes” at the top (2026-12-02), landscape demo loaded on approach.
 - [ ] `MANIP.md` in English.
 
 ### Mar–May — Bigger and more visual
@@ -36,9 +37,8 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. **Site readability:** guided “tour in 3 minutes” at the top, lazy-loaded demos, lighter mobile experience.
-2. **Live locality demo** (choose the label's locality, kernels compete live), built on the kernel study.
-3. **After 25 Dec (IBM credit):** noise-induced plateau on ibm_kingston, then first observatory point.
+1. **Live locality demo** (choose the label's locality, kernels compete live), built on the kernel study.
+2. **After 25 Dec (IBM credit):** noise-induced plateau on ibm_kingston, then first observatory point.
 
 ## Waiting for resources
 

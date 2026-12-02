@@ -224,5 +224,9 @@
 
   new ResizeObserver(() => { size(); kick(); }).observe(cv);
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) kick(); }).observe(cv);
-  size(); request();
+  // start computing only when the demo comes near the viewport (lighter page load, especially on mobile)
+  let started = false;
+  const start = () => { if (!started) { started = true; size(); request(); } };
+  if ("IntersectionObserver" in window) new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { start(); ob.disconnect(); } }, { rootMargin: "400px" }).observe(cv);
+  else start();
 })();

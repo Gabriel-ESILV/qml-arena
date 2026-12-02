@@ -103,6 +103,22 @@ main, header.hero, footer { margin-left: var(--rail); }
 @media (max-width: 760px) { .answer { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
 
 
+/* ---------- Tour in 3 minutes */
+.tour { margin-top: 70px; }
+.tour h2 { margin-bottom: 6px; }
+.tour ol { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; counter-reset: st; }
+@media (max-width: 1100px) { .tour ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tour ol { grid-template-columns: minmax(0, 1fr); } }
+.tour li { counter-increment: st; border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+.tour li::before { content: counter(st); font: 800 15px var(--display); color: var(--ink-2); }
+.tour li b { font: 800 24px/1.1 var(--display); color: var(--quantum); }
+.tour li p { margin: 0; font-size: 14.5px; line-height: 1.5; color: #D9D2C3; flex: 1; }
+.tour li a { font-size: 14px; color: var(--ink); text-underline-offset: 3px; }
+.tour .demos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
+.tour .demos span { font-size: 14px; color: var(--ink-2); margin-right: 4px; }
+.tour .demos a { font-size: 14.5px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; }
+.tour .demos a:hover, .tour .demos a:focus-visible { border-color: var(--quantum); color: var(--quantum); }
+
 /* ---------- Leaderboard */
 table.lb { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 table.lb th, table.lb td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
@@ -367,6 +383,19 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <div><b>Le quantique gagne là où les données lui ressemblent.</b>Sur des données générées par un circuit quantique : 0,77 contre 0,60. Mais un seul des trois modèles quantiques en profite.</div>
       <div><b>Le vrai mur, c'est l'entraînement.</b>À 16 qubits, le gradient est 160 millions de fois plus petit qu'à 2 qubits. Le bruit n'est que le deuxième problème.</div>
     </div>
+
+    <div class="tour" id="tour">
+      <h2>L'histoire en 3 minutes</h2>
+      <p class="lede" style="margin-top:0">Cinq résultats, dans l'ordre où ils s'enchaînent. Chacun renvoie à l'explication complète plus bas.</p>
+      <ol>
+        <li><b>2 · 1 · 2</b><p>Six modèles, cinq jeux de données : 2 victoires classiques, 1 quantique, 2 égalités. Sur des données réelles, le classique gagne ou égalise. Le quantique ne gagne que sur des données fabriquées par un circuit quantique.</p><a href="#arene">L'arène</a></li>
+        <li><b>× 0,85</b><p>Sur Kingston, le processeur IBM de 156 qubits, 20 patients reçoivent les mêmes décisions que sur un simulateur parfait. Le bruit rétrécit le signal, il ne le brouille pas.</p><a href="#ibm">Le vrai processeur</a></li>
+        <li><b>÷ 160 M</b><p>De 2 à 16 qubits, le gradient devient 160 millions de fois plus petit : un circuit profond et aléatoire est impossible à entraîner, quelle que soit la machine.</p><a href="#plateaus">Le mur</a></li>
+        <li><b>÷ 400 000</b><p>Le bruit fabrique son propre plateau : à 5 % de bruit et 40 couches, même le circuit qui échappait au mur devient plat.</p><a href="#nbp">Le plateau du bruit</a></li>
+        <li><b>0,92</b><p>L'avantage du noyau quantique meurt avec la taille, sauf s'il regarde les données à la bonne échelle. Il tient alors jusqu'à 10 qubits.</p><a href="#locality">La localité décide</a></li>
+      </ol>
+      <div class="demos"><span>Ou jouez d'abord :</span><a href="#draw">Dessinez vos données</a><a href="#landscape">Survolez le paysage</a><a href="#top">Entraînez un réseau quantique</a><a href="#bench">Classement</a></div>
+    </div>
   </div>
 </header>
 
@@ -538,7 +567,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
     <div class="col">
       <p><b>Un compromis, pas un remède.</b> Les étiquettes viennent d'une mesure que le circuit étale sur tous les qubits. Une vue locale échappe à la concentration mais ne voit pas cette structure globale ; le noyau de fidélité la voit mais se concentre. Local veut dire entraînable mais aveugle, global veut dire adapté mais concentré. Sur ce type de données quantiques, aucun des deux ne garde l'avantage au-delà de quelques qubits. Trouver un noyau qui soit les deux à la fois est la question ouverte, et la prochaine étape de ce projet.</p>
     </div>
-    <h3>Nouveau résultat : l'expérience de contrôle confirme le mécanisme</h3>
+    <h3 id="locality">Nouveau résultat : l'expérience de contrôle confirme le mécanisme</h3>
     <div class="col">
       <p>Si l'explication est juste, un noyau dont la localité correspond à celle de l'étiquette doit garder l'avantage à toutes les tailles. J'ai construit un contrôle : le même encodage IQP, mais l'étiquette ne dépend plus que de l'état conjoint des qubits 0 et 1 (rotations locales, aucune couche intriquante avant la mesure).</p>
     </div>
@@ -645,7 +674,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <figcaption><b>Figure 8.</b> Variance du gradient, en échelle logarithmique. Avec un coût global, elle est divisée par <b>3,9 à chaque qubit ajouté</b>, alors que la théorie prédit 4. À 16 qubits, il faudrait environ 5 milliards de mesures pour estimer un seul gradient. Avec un coût local sur un circuit peu profond, ou une initialisation en petits angles, elle reste stable : le problème vient de l'architecture, et il a des parades.</figcaption>
     </figure>
 
-    <h3>Nouveau résultat : le bruit fabrique son propre plateau</h3>
+    <h3 id="nbp">Nouveau résultat : le bruit fabrique son propre plateau</h3>
     <div class="col">
       <p>La Figure 8 a une porte de sortie : un coût local garde le gradient en vie. En 2021, Wang et ses collègues ont démontré que <b>le bruit la referme</b>. Sur un vrai processeur, chaque porte est légèrement bruitée, et chaque couche de bruit rétrécit le gradient un peu plus, quelle que soit la fonction de coût.</p>
       <p>Je l'ai testé sur la configuration qui n'avait pas de plateau : 4 qubits, coût local. Après chaque couche, chaque qubit traverse un canal dépolarisant d'intensité p. Simulation exacte en matrices densité, 400 circuits aléatoires par point, validée contre PennyLane.</p>
