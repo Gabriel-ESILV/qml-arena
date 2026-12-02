@@ -1,0 +1,53 @@
+{
+  "slug": "quantum-kernel",
+  "meta": {
+    "name": "Quantum kernel (IQP)",
+    "author": "qml-arena baselines",
+    "family": "quantum",
+    "description": "Fidelity kernel of an IQP feature map (Havlíček et al. 2019), then an SVM.",
+    "url": "https://github.com/Gabriel-ESILV/qml-arena"
+  },
+  "protocol": "1.0",
+  "sha256": "1953f8063192f67c8c3b654130e743526522a6e7a9f8dcc2d9213e17f441efef",
+  "quick": false,
+  "python": "3.13.18",
+  "evaluated_at": "2026-12-02T16:53:49Z",
+  "datasets": {
+    "moons": {
+      "accuracy": 0.895,
+      "std": 0.0748,
+      "fit_seconds": 0.436,
+      "params": 73,
+      "qubits": 2
+    },
+    "circles": {
+      "accuracy": 0.96,
+      "std": 0.0255,
+      "fit_seconds": 0.407,
+      "params": 78,
+      "qubits": 2
+    },
+    "iris_hard": {
+      "accuracy": 0.93,
+      "std": 0.051,
+      "fit_seconds": 0.652,
+      "params": 53,
+      "qubits": 4
+    },
+    "breast_cancer": {
+      "accuracy": 0.912,
+      "std": 0.0325,
+      "fit_seconds": 1.949,
+      "params": 91,
+      "qubits": 4
+    },
+    "quantum_teacher": {
+      "accuracy": 0.765,
+      "std": 0.0644,
+      "fit_seconds": 1.287,
+      "params": 139,
+      "qubits": 4
+    }
+  },
+  "overall": 0.8924
+}

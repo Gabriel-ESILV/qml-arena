@@ -1,0 +1,33 @@
+# Submit a model to QML-Bench
+
+QML-Bench is an open leaderboard: quantum, classical or hybrid models, evaluated with the **same protocol and the same folds**. Can your quantum model beat the classical baselines? Prove it.
+
+## In four steps
+
+1. Fork the repository and copy `submissions/_template/` to `submissions/<your-model>/` (lowercase, dashes).
+2. Edit `submission.py`: fill in `META` and make `make_model(n_features)` return a fresh, unfitted model with `fit(X, y)` and `predict(X)`. Anything goes: PennyLane, Qiskit, scikit-learn, PyTorch… If you need an extra package, add it to `requirements.txt` in your folder and say so in the pull request.
+3. Check it locally:
+   ```bash
+   pip install -e ".[dev]"
+   python -m qarena.bench check
+   python -m qarena.bench evaluate submissions/<your-model> --quick   # fast smoke test
+   python -m qarena.bench evaluate submissions/<your-model>           # the real protocol
+   ```
+4. Open a pull request with only your folder (do not commit `results.json`). The CI evaluates it and prints your scores in the job summary. Once merged, the bot publishes it on the leaderboard.
+
+## Protocol v1.0
+
+| | |
+|---|---|
+| Datasets | `moons`, `circles` (2 features), `iris_hard`, `breast_cancer`, `quantum_teacher` (4 features); features scaled to [0, π], one feature per qubit |
+| Evaluation | stratified 5-fold cross-validation, `shuffle=True`, `random_state=0`: identical folds for everybody |
+| Model | a fresh model from `make_model()` for every fold; the test fold is never seen during `fit` |
+| Score | mean test accuracy per dataset; overall = mean over the five datasets |
+| Limits | at most 10 minutes of training per fold on a GitHub runner (2 CPUs); simulators only (real hardware runs are welcome as a separate note in the PR) |
+| Integrity | `results.json` stores the SHA-256 of `submission.py`; changing the code invalidates the score until the CI re-evaluates it |
+
+## Fair play
+
+- Report the number of trainable parameters with `n_params(model)` when it makes sense.
+- No tuning on the test folds. Inner cross-validation on the training fold is fine (see `matched-mlp`).
+- If your model wins, great: explain why in `description` and link your write-up in `url`.

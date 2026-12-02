@@ -1,0 +1,53 @@
+{
+  "slug": "vqc",
+  "meta": {
+    "name": "VQC",
+    "author": "qml-arena baselines",
+    "family": "quantum",
+    "description": "Angle encoding then 3 StronglyEntanglingLayers, trained with Adam (PennyLane, exact simulation).",
+    "url": "https://github.com/Gabriel-ESILV/qml-arena"
+  },
+  "protocol": "1.0",
+  "sha256": "09207bd2a18a91be973a85a0d2ed19baa39e1af14b511fb8eb0a305d50b4ee64",
+  "quick": false,
+  "python": "3.13.18",
+  "evaluated_at": "2026-12-02T16:54:30Z",
+  "datasets": {
+    "moons": {
+      "accuracy": 0.86,
+      "std": 0.0464,
+      "fit_seconds": 1.06,
+      "params": 19,
+      "qubits": 2
+    },
+    "circles": {
+      "accuracy": 0.995,
+      "std": 0.01,
+      "fit_seconds": 1.063,
+      "params": 19,
+      "qubits": 2
+    },
+    "iris_hard": {
+      "accuracy": 0.95,
+      "std": 0.0447,
+      "fit_seconds": 2.813,
+      "params": 37,
+      "qubits": 4
+    },
+    "breast_cancer": {
+      "accuracy": 0.92,
+      "std": 0.0335,
+      "fit_seconds": 2.71,
+      "params": 37,
+      "qubits": 4
+    },
+    "quantum_teacher": {
+      "accuracy": 0.56,
+      "std": 0.0374,
+      "fit_seconds": 2.472,
+      "params": 37,
+      "qubits": 4
+    }
+  },
+  "overall": 0.857
+}

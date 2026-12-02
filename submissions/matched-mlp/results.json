@@ -1,0 +1,53 @@
+{
+  "slug": "matched-mlp",
+  "meta": {
+    "name": "MLP (matched budget)",
+    "author": "qml-arena baselines",
+    "family": "classical",
+    "description": "One hidden layer, sized to the parameter budget of the re-uploading circuit; solver and activation chosen by inner 3-fold CV.",
+    "url": "https://github.com/Gabriel-ESILV/qml-arena"
+  },
+  "protocol": "1.0",
+  "sha256": "a473d84e02e01073c3f15c462ecc5c7ab8549274bb80e4f349f90409eb36995c",
+  "quick": false,
+  "python": "3.13.18",
+  "evaluated_at": "2026-12-02T16:53:19Z",
+  "datasets": {
+    "moons": {
+      "accuracy": 0.96,
+      "std": 0.03,
+      "fit_seconds": 0.889,
+      "params": 25,
+      "qubits": 2
+    },
+    "circles": {
+      "accuracy": 0.97,
+      "std": 0.0485,
+      "fit_seconds": 1.73,
+      "params": 25,
+      "qubits": 2
+    },
+    "iris_hard": {
+      "accuracy": 0.95,
+      "std": 0.0548,
+      "fit_seconds": 1.254,
+      "params": 49,
+      "qubits": 4
+    },
+    "breast_cancer": {
+      "accuracy": 0.936,
+      "std": 0.0344,
+      "fit_seconds": 1.346,
+      "params": 49,
+      "qubits": 4
+    },
+    "quantum_teacher": {
+      "accuracy": 0.545,
+      "std": 0.0765,
+      "fit_seconds": 0.937,
+      "params": 49,
+      "qubits": 4
+    }
+  },
+  "overall": 0.8722
+}

@@ -1,0 +1,65 @@
+"""QML-Bench: submission loading, evaluation, staleness and leaderboard."""
+import json
+import os
+
+import pytest
+
+from qarena import bench
+
+GOOD = '''
+from sklearn.linear_model import LogisticRegression
+META = {"name": "Toy", "author": "test", "family": "classical"}
+def make_model(n_features):
+    return LogisticRegression(max_iter=500)
+'''
+
+
+def _make(tmp_path, slug, body):
+    d = tmp_path / slug
+    d.mkdir()
+    (d / "submission.py").write_text(body)
+    return str(d)
+
+
+def test_evaluate_writes_results_and_hash(tmp_path):
+    d = _make(tmp_path, "toy", GOOD)
+    r = bench.evaluate(d, quick=True, datasets=["moons", "circles"])
+    saved = json.load(open(os.path.join(d, "results.json")))
+    assert saved["sha256"] == r["sha256"] and saved["protocol"] == bench.PROTOCOL
+    assert 0 <= saved["datasets"]["moons"]["accuracy"] <= 1 and "overall" in saved
+
+
+def test_bad_meta_is_rejected(tmp_path):
+    d = _make(tmp_path, "bad", GOOD.replace('"classical"', '"magic"'))
+    with pytest.raises(ValueError):
+        bench.load(d)
+
+
+def test_changed_code_makes_results_stale(tmp_path, monkeypatch):
+    monkeypatch.setattr(bench, "SUBMISSIONS", str(tmp_path))
+    d = _make(tmp_path, "toy", GOOD)
+    bench.evaluate(d, quick=True, datasets=["moons"])
+    assert bench.is_stale(d)                          # quick runs never count
+    r = json.load(open(os.path.join(d, "results.json"))); r["quick"] = False
+    json.dump(r, open(os.path.join(d, "results.json"), "w"))
+    assert not bench.is_stale(d)
+    open(os.path.join(d, "submission.py"), "a").write("\n# edit\n")
+    assert bench.is_stale(d)
+
+
+def test_leaderboard_ranks_valid_entries_only(tmp_path, monkeypatch):
+    monkeypatch.setattr(bench, "SUBMISSIONS", str(tmp_path))
+    for slug, acc in (("a", 0.7), ("b", 0.9)):
+        d = _make(tmp_path, slug, GOOD)
+        json.dump({"slug": slug, "meta": {"name": slug, "author": "t", "family": "classical"}, "protocol": bench.PROTOCOL,
+                   "sha256": bench._sha(os.path.join(d, "submission.py")), "quick": False, "overall": acc,
+                   "datasets": {"moons": {"accuracy": acc}}, "evaluated_at": "x"}, open(os.path.join(d, "results.json"), "w"))
+    _make(tmp_path, "c", GOOD)                        # no results yet
+    data = bench.leaderboard(str(tmp_path / "lb.json"), str(tmp_path / "LB.md"))
+    assert [e["slug"] for e in data["entries"]] == ["b", "a"] and data["stale"] == ["c"]
+
+
+def test_repository_submissions_are_valid():
+    assert len(bench.submissions()) >= 6
+    for f in bench.submissions():
+        bench.load(f)

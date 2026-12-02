@@ -1,0 +1,53 @@
+{
+  "slug": "rbf-svm",
+  "meta": {
+    "name": "RBF SVM",
+    "author": "qml-arena baselines",
+    "family": "classical",
+    "description": "Kernel SVM with an RBF kernel, C = 1, gamma = \"scale\".",
+    "url": "https://github.com/Gabriel-ESILV/qml-arena"
+  },
+  "protocol": "1.0",
+  "sha256": "4723fa7f77df5b2a54a1b404852eaff1e60b5fe3760de96f7a18bd88d1a273fe",
+  "quick": false,
+  "python": "3.13.18",
+  "evaluated_at": "2026-12-02T16:53:19Z",
+  "datasets": {
+    "moons": {
+      "accuracy": 0.955,
+      "std": 0.0292,
+      "fit_seconds": 0.001,
+      "params": 45,
+      "qubits": 2
+    },
+    "circles": {
+      "accuracy": 1.0,
+      "std": 0.0,
+      "fit_seconds": 0.001,
+      "params": 38,
+      "qubits": 2
+    },
+    "iris_hard": {
+      "accuracy": 0.94,
+      "std": 0.0374,
+      "fit_seconds": 0.001,
+      "params": 25,
+      "qubits": 4
+    },
+    "breast_cancer": {
+      "accuracy": 0.948,
+      "std": 0.0204,
+      "fit_seconds": 0.001,
+      "params": 59,
+      "qubits": 4
+    },
+    "quantum_teacher": {
+      "accuracy": 0.6,
+      "std": 0.0707,
+      "fit_seconds": 0.001,
+      "params": 142,
+      "qubits": 4
+    }
+  },
+  "overall": 0.8886
+}

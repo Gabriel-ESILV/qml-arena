@@ -14,6 +14,10 @@ On teste trois modèles quantiques contre trois modèles classiques, à budget d
 
 ![Précision](figures/1_precision.png)
 
+## 🏆 QML-Bench : le classement ouvert
+
+Votre modèle quantique bat les références classiques ? Soumettez-le par une pull request : la CI l'évalue avec le même protocole et les mêmes plis que tout le monde, et un robot le publie dans le [classement](https://gabriel-esilv.github.io/qml-arena/fr/#bench) ([LEADERBOARD.md](LEADERBOARD.md)). Règles (en anglais) : [submissions/README.md](submissions/README.md). Feuille de route du projet : [ROADMAP.md](ROADMAP.md).
+
 ## Résultats en 30 secondes
 
 | Constat | Chiffres |

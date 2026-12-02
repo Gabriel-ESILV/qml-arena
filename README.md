@@ -16,6 +16,10 @@ Three quantum models are tested against three classical ones, at equal parameter
 
 *Repository figures are labelled in French; the [website](https://gabriel-esilv.github.io/qml-arena/) has English, interactive versions.*
 
+## 🏆 QML-Bench: the open leaderboard
+
+Think your quantum model beats the classical baselines? Submit it with a pull request: the CI evaluates it with the same protocol and the same folds as everyone, and a bot publishes it on the [leaderboard](https://gabriel-esilv.github.io/qml-arena/#bench) ([LEADERBOARD.md](LEADERBOARD.md)). Rules: [submissions/README.md](submissions/README.md). Roadmap of the project: [ROADMAP.md](ROADMAP.md).
+
 ## Results in 30 seconds
 
 | Finding | Numbers |

@@ -1,0 +1,173 @@
+"""QML-Bench: an open, reproducible leaderboard for quantum vs classical machine learning.
+
+Anyone can submit a model with a pull request. A submission is a folder
+``submissions/<slug>/submission.py`` that defines:
+
+    META = {"name": "...", "author": "...", "family": "quantum" | "classical" | "hybrid",
+            "description": "...", "url": "optional link"}
+    def make_model(n_features: int):   # a fresh, unfitted estimator with fit(X, y) and predict(X)
+        ...
+    def n_params(model) -> int | None:  # optional: trainable parameters after fit
+
+Protocol v1.0 (frozen; changing it bumps the version and re-evaluates everything):
+  - the five datasets of qarena.datasets, features scaled to [0, π], one feature per qubit;
+  - stratified 5-fold cross-validation, shuffle=True, random_state=0 (same folds for everybody);
+  - a fresh model from make_model() for every fold; the test fold is never seen during fit;
+  - score = mean test accuracy per dataset; overall = mean over the five datasets;
+  - at most FOLD_TIMEOUT seconds of training per fold (enforced in CI by the job timeout);
+  - results.json stores the SHA-256 of submission.py: results are only valid for that exact code.
+
+Usage:
+  python -m qarena.bench evaluate submissions/<slug> [--quick]
+  python -m qarena.bench leaderboard          # -> docs/data/leaderboard.json + LEADERBOARD.md
+  python -m qarena.bench stale                # submissions whose results are missing or out of date
+"""
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+import platform
+import sys
+import time
+
+import numpy as np
+from sklearn.model_selection import StratifiedKFold
+
+from .datasets import DATASETS
+
+PROTOCOL = "1.0"
+FOLDS = 5
+SEED = 0
+FOLD_TIMEOUT = 600
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+SUBMISSIONS = os.path.join(ROOT, "submissions")
+FAMILIES = ("quantum", "classical", "hybrid")
+
+
+def _sha(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def load(folder):
+    path = os.path.join(folder, "submission.py")
+    spec = importlib.util.spec_from_file_location(f"submission_{os.path.basename(folder)}", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    meta = getattr(mod, "META", None)
+    if not isinstance(meta, dict) or not {"name", "author", "family"} <= set(meta):
+        raise ValueError(f"{path}: META must be a dict with at least name, author, family")
+    if meta["family"] not in FAMILIES:
+        raise ValueError(f"{path}: family must be one of {FAMILIES}")
+    if not callable(getattr(mod, "make_model", None)):
+        raise ValueError(f"{path}: make_model(n_features) is missing")
+    return mod, meta, path
+
+
+def evaluate(folder, quick=False, datasets=None):
+    """Run protocol v1.0 on one submission and write results.json next to it."""
+    mod, meta, path = load(folder)
+    out = {"slug": os.path.basename(os.path.normpath(folder)), "meta": meta, "protocol": PROTOCOL,
+           "sha256": _sha(path), "quick": bool(quick), "python": platform.python_version(),
+           "evaluated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "datasets": {}}
+    for name in datasets or DATASETS:
+        X, y = DATASETS[name]()
+        if quick:
+            X, y = X[:60], y[:60]
+        skf = StratifiedKFold(3 if quick else FOLDS, shuffle=True, random_state=SEED)
+        accs, times, params = [], [], None
+        for tr, te in skf.split(X, y):
+            model = mod.make_model(X.shape[1])
+            t0 = time.perf_counter()
+            model.fit(X[tr], y[tr])
+            dt = time.perf_counter() - t0
+            if dt > FOLD_TIMEOUT:
+                raise TimeoutError(f"{name}: one fold took {dt:.0f}s (limit {FOLD_TIMEOUT}s)")
+            times.append(dt)
+            accs.append(float((np.asarray(model.predict(X[te])) == y[te]).mean()))
+            if hasattr(mod, "n_params"):
+                params = mod.n_params(model)
+        out["datasets"][name] = {"accuracy": round(float(np.mean(accs)), 4), "std": round(float(np.std(accs)), 4),
+                                 "fit_seconds": round(float(np.mean(times)), 3), "params": params,
+                                 "qubits": int(X.shape[1])}
+        print(f"{out['slug']:<22} {name:<16} {np.mean(accs):.3f} ± {np.std(accs):.3f}  ({np.mean(times):.2f}s/fold)", flush=True)
+    scores = [d["accuracy"] for d in out["datasets"].values()]
+    out["overall"] = round(float(np.mean(scores)), 4)
+    with open(os.path.join(folder, "results.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=2, ensure_ascii=False)
+    return out
+
+
+def submissions():
+    if not os.path.isdir(SUBMISSIONS):
+        return []
+    return sorted(os.path.join(SUBMISSIONS, d) for d in os.listdir(SUBMISSIONS)
+                  if not d.startswith(("_", ".")) and os.path.isfile(os.path.join(SUBMISSIONS, d, "submission.py")))
+
+
+def is_stale(folder):
+    res = os.path.join(folder, "results.json")
+    if not os.path.isfile(res):
+        return True
+    r = json.load(open(res, encoding="utf-8"))
+    return r.get("protocol") != PROTOCOL or r.get("quick") or r.get("sha256") != _sha(os.path.join(folder, "submission.py"))
+
+
+def leaderboard(out_json=os.path.join(ROOT, "docs", "data", "leaderboard.json"), out_md=os.path.join(ROOT, "LEADERBOARD.md")):
+    """Aggregate every valid results.json. Stale results are listed separately, never ranked."""
+    entries, stale = [], []
+    for folder in submissions():
+        if is_stale(folder):
+            stale.append(os.path.basename(folder)); continue
+        r = json.load(open(os.path.join(folder, "results.json"), encoding="utf-8"))
+        entries.append({k: r[k] for k in ("slug", "meta", "overall", "datasets", "evaluated_at", "sha256")})
+    entries.sort(key=lambda e: -e["overall"])
+    names = list(DATASETS)
+    best = {}
+    for ds in names:
+        for fam in FAMILIES:
+            sc = [e["datasets"][ds]["accuracy"] for e in entries if e["meta"]["family"] == fam and ds in e["datasets"]]
+            if sc:
+                best.setdefault(ds, {})[fam] = max(sc)
+    data = {"protocol": PROTOCOL, "folds": FOLDS, "datasets": names, "generated_at": time.strftime("%Y-%m-%d"),
+            "entries": entries, "best": best, "stale": stale}
+    os.makedirs(os.path.dirname(out_json), exist_ok=True)
+    json.dump(data, open(out_json, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    lines = [f"# QML-Bench leaderboard (protocol v{PROTOCOL})", "",
+             "Stratified 5-fold cross-validation, same folds for every model. Mean test accuracy. "
+             "Submit your own model: see [submissions/README.md](submissions/README.md).", "",
+             "| # | Model | Family | Author | " + " | ".join(names) + " | Overall |",
+             "|---|---|---|---|" + "---|" * len(names) + "---|"]
+    for i, e in enumerate(entries, 1):
+        cells = [f"{e['datasets'][d]['accuracy']:.3f}" if d in e["datasets"] else "—" for d in names]
+        lines.append(f"| {i} | {e['meta']['name']} | {e['meta']['family']} | {e['meta']['author']} | " + " | ".join(cells) + f" | **{e['overall']:.3f}** |")
+    if stale:
+        lines += ["", f"Waiting for evaluation: {', '.join(stale)}"]
+    open(out_md, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    print(f"-> {out_json}\n-> {out_md}  ({len(entries)} ranked, {len(stale)} waiting)")
+    return data
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="qarena.bench", description="QML-Bench: open quantum vs classical leaderboard")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    e = sub.add_parser("evaluate"); e.add_argument("folders", nargs="+"); e.add_argument("--quick", action="store_true")
+    sub.add_parser("leaderboard")
+    sub.add_parser("stale")
+    sub.add_parser("check", help="import every submission and validate META (fast, no training)")
+    a = ap.parse_args(argv)
+    if a.cmd == "evaluate":
+        for f in a.folders:
+            evaluate(f, quick=a.quick)
+    elif a.cmd == "leaderboard":
+        leaderboard()
+    elif a.cmd == "stale":
+        print("\n".join(os.path.relpath(f, ROOT) for f in submissions() if is_stale(f)))
+    else:
+        for f in submissions():
+            _, meta, _ = load(f); print(f"ok  {os.path.basename(f):<22} {meta['family']:<9} {meta['name']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

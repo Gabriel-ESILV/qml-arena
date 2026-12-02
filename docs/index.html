@@ -103,6 +103,24 @@ main, header.hero, footer { margin-left: var(--rail); }
 @media (max-width: 760px) { .answer { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
 
 
+/* ---------- Leaderboard */
+table.lb { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+table.lb th, table.lb td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+table.lb th { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+table.lb td.num, table.lb th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.lb td.best { color: var(--ink); font-weight: 700; }
+table.lb td.hl { color: var(--quantum); font-weight: 700; }
+table.lb .lb-by { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+table.lb a { color: inherit; }
+.pill.h { background: rgba(140,200,180,.15); color: #8CC8B4; }
+.lb-scroll { overflow-x: auto; }
+#lbDuel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 18px 0 8px; }
+@media (max-width: 800px) { #lbDuel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lbd { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--ink-2); }
+.lbd b { display: block; font: 700 17px var(--display); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.lbd i { font-style: normal; } .lbd i.c { color: var(--classic); } .lbd i.q { color: var(--quantum); }
+.lbd.q { border-color: var(--quantum); } .lbd.c { border-color: var(--classic); }
+
 /* ---------- Draw your data */
 .draw { margin: 56px 0 20px; padding: 28px; border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(180deg, #151129 0%, var(--bg) 100%); }
 .draw-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 30px; align-items: start; margin-top: 18px; }
@@ -260,6 +278,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <li><a href="#plateaus">The wall</a></li>
       <li><a href="#ibm">On IBM</a></li>
       <li><a href="#reproduire">Reproduce</a></li>
+      <li><a href="#bench">Leaderboard</a></li>
     </ul>
     <a class="gh" href="https://github.com/Gabriel-ESILV/qml-arena">Code on GitHub</a>
     <a class="lang" href="fr/" hreflang="fr" lang="fr" title="Lire en français">FR</a>
@@ -678,6 +697,28 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # real pr
     </ol>
   </div>
 </section>
+
+<section class="part" id="bench">
+  <div class="wrap">
+    <p class="part-label" data-n="VIII">Open leaderboard</p>
+    <h2>QML-Bench: think your quantum model wins? Prove it.</h2>
+    <div class="col">
+      <p>Everything above compares six models chosen by me. QML-Bench opens the arena: anyone can submit a model, quantum, classical or hybrid, with a pull request. A bot evaluates it with exactly the same protocol and the same folds as the baselines, and publishes the score here. No self-reported numbers.</p>
+      <p>Read the overall score carefully: it includes <i>quantum_teacher</i>, a dataset built by a quantum circuit. That is why the quantum kernel leads overall (0.892) while classical models win or tie on every one of the four ordinary datasets.</p>
+    </div>
+    <p class="small" style="color:var(--ink-2);margin:6px 0 0">Best classical · best quantum, per dataset</p>
+    <div id="lbDuel"></div>
+    <div class="lb-scroll" id="lbTable" data-src="data/leaderboard.json"><p class="note">Loading…</p></div>
+    <p class="note" id="lbMeta"></p>
+    <h3>Submit in four steps</h3>
+    <pre><code>git clone https://github.com/&lt;you&gt;/qml-arena &amp;&amp; cd qml-arena
+cp -r submissions/_template submissions/my-model      # edit META and make_model()
+python -m qarena.bench evaluate submissions/my-model  # 5-fold protocol, same folds as everyone
+# open a pull request: the CI evaluates it and the bot adds it to this table</code></pre>
+    <p><a href="https://github.com/Gabriel-ESILV/qml-arena/blob/main/submissions/README.md">Rules and protocol</a> · <a href="https://github.com/Gabriel-ESILV/qml-arena/blob/main/LEADERBOARD.md">LEADERBOARD.md</a></p>
+  </div>
+</section>
+
 </main>
 
 <footer>
@@ -922,5 +963,6 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 <script src="landscape.js"></script>
 <script src="arena-models.js"></script>
 <script src="arena-live.js"></script>
+<script src="bench.js"></script>
 </body>
 </html>
