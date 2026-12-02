@@ -1,0 +1,21 @@
+qubits,model,accuracy,std,kernel_mean,kernel_var,detail,time_s
+4,Quantum kernel,0.765,0.0644,0.089009,7.166e-03,,0.0
+4,Quantum kernel + bandwidth,0.765,0.0644,0.089009,7.166e-03,bandwidth 1,0.1
+4,RBF SVM (tuned),0.575,0.0354,0.089009,7.166e-03,,0.4
+4,IQP-Fourier surrogate (classical),0.59,0.0561,0.089009,7.166e-03,,3.1
+6,Quantum kernel,0.61,0.0583,0.026267,6.355e-04,,0.0
+6,Quantum kernel + bandwidth,0.5,0.0866,0.026267,6.355e-04,bandwidth 1,0.1
+6,RBF SVM (tuned),0.52,0.0678,0.026267,6.355e-04,,0.4
+6,IQP-Fourier surrogate (classical),0.575,0.0274,0.026267,6.355e-04,,1.8
+8,Quantum kernel,0.51,0.049,0.009217,7.193e-05,,0.1
+8,Quantum kernel + bandwidth,0.5,0.0387,0.009217,7.193e-05,bandwidth 0.25,0.4
+8,RBF SVM (tuned),0.55,0.0354,0.009217,7.193e-05,,0.5
+8,IQP-Fourier surrogate (classical),0.545,0.0557,0.009217,7.193e-05,,2.0
+10,Quantum kernel,0.425,0.0652,0.004375,9.732e-06,,1.1
+10,Quantum kernel + bandwidth,0.44,0.0718,0.004375,9.732e-06,bandwidth 0.5,3.4
+10,RBF SVM (tuned),0.565,0.0682,0.004375,9.732e-06,,0.5
+10,IQP-Fourier surrogate (classical),0.5,0.057,0.004375,9.732e-06,,1.8
+12,Quantum kernel,0.44,0.07,0.002656,2.236e-06,,3.2
+12,Quantum kernel + bandwidth,0.51,0.1251,0.002656,2.236e-06,bandwidth 0.25,13.8
+12,RBF SVM (tuned),0.485,0.0644,0.002656,2.236e-06,,0.5
+12,IQP-Fourier surrogate (classical),0.495,0.1089,0.002656,2.236e-06,,2.5

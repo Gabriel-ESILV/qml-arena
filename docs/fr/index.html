@@ -513,6 +513,19 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <div class="plate"><img src="../img/5_frontieres.png" alt="Frontières de décision de cinq modèles sur le jeu moons : le SVM et le MLP suivent les deux croissants, les modèles quantiques produisent des frontières plus lisses." ></div>
       <figcaption><b>Figure 5.</b> Frontières de décision sur <i>moons</i>. Avec seulement 2 qubits, les modèles variationnels produisent des frontières très lisses, faute d'expressivité. Le noyau quantique suit mieux la forme des données.</figcaption>
     </figure>
+    <h3>Nouveau résultat : l'avantage est réel, et il devient exponentiellement cher</h3>
+    <div class="col">
+      <p>Sur <i>quantum_teacher</i>, les étiquettes sont construites à partir de l'encodage IQP lui-même : le noyau quantique est le modèle parfaitement adapté, il gagne donc par construction. La vraie question est ce qui se passe avec plus de qubits. J'ai régénéré le même type de données quantiques de 4 à 12 qubits, avec un simulateur NumPy du noyau IQP validé contre PennyLane, et donné aux modèles de plus en plus d'exemples.</p>
+    </div>
+    <figure class="panel">
+      <svg id="figKC" viewBox="0 0 720 350" role="img" aria-label="Précision en test selon le nombre d'exemples d'entraînement pour 4, 6, 8 et 10 qubits. Le noyau quantique atteint 0,94 à 4 qubits, 0,70 à 6 qubits avec 1 600 exemples, et reste proche du hasard à 8 et 10 qubits."></svg>
+      <div class="legend" id="legKC"></div>
+      <figcaption><b>Figure 10.</b> Précision en test selon le nombre d'exemples d'entraînement, données quantiques régénérées à chaque taille, 400 points de test neufs, 3 répétitions. À 4 qubits, le noyau quantique monte à 0,94 (SVM RBF réglé : 0,75). À 6 qubits, il reste devant, mais il lui faut au moins 16 fois plus d'exemples pour atteindre 70 %. À 8 et 10 qubits, 1 600 exemples ne suffisent pas : il sort à peine du hasard. Survolez un point pour le détail.</figcaption>
+    </figure>
+    <div class="col">
+      <p><b>Pourquoi : la concentration du noyau.</b> Quand le nombre de qubits augmente, deux entrées différentes deviennent des états quantiques presque orthogonaux. La similarité moyenne entre deux points tombe de 0,089 à 4 qubits à 0,0027 à 12, et sa variance est divisée par environ 10 tous les deux qubits. La matrice du noyau ressemble de plus en plus à l'identité, et le nombre d'exemples nécessaire pour y voir une structure grimpe au même rythme, comme l'avaient prédit Thanasilp et al. en 2022. Réduire l'échelle des entrées (le remède dit de « bande passante ») diminue la concentration mais éloigne aussi le noyau de la structure des données : ici, cela n'a pas aidé.</p>
+      <p><b>Ce que ça veut dire.</b> Être adapté aux données ne suffit pas : un avantage qui demande un nombre exponentiel d'exemples n'est pas utilisable. Et l'avantage à 4 qubits est bien réel : un modèle classique doté de la même structure de Fourier que l'encodage, sans simuler le circuit, n'atteint que 0,59 contre 0,765. Prochaine étape : les noyaux quantiques projetés (Huang et al. 2021), conçus justement pour éviter cette concentration.</p>
+    </div>
   </div>
 </section>
 
@@ -948,6 +961,29 @@ const NBT = { xl: "Profondeur du circuit (couches)", yl: "Variance du gradient",
   const last = NB.filter((r) => r[0] === 0.05).pop();
   el("text", { x: a.x(last[1]) - 30, y: a.y(last[2]) + 4, "text-anchor": "end", "font-size": 13, "font-weight": 600, fill: cols[4] }, svg, NBT.big);
   legend("legNBP", [...PS.map((p, i) => [cols[i], p === 0 ? NBT.none : `p = ${fr(p * 100, p >= 0.01 ? 0 : 1)}${NBT.pct}`, "line"]), [C.ink2, NBT.theory, "dash"]]);
+})();
+
+const KCT = { loc: "fr-FR", xl: "Exemples d\u2019entraînement (échelle log)", yl: "Précision en test", chance: "hasard", qk: "noyau quantique (plein)", rbf: "SVM RBF réglé (pointillés)", n: "Exemples", acc: "Précision" };
+/* ---------------- Figure 10 : sample cost of the quantum kernel's advantage */
+(function figKC() {
+  const svg = document.getElementById("figKC"); if (!svg) return;
+  const KC = {"curve": [[4, 100, true, 0.765], [4, 100, false, 0.535], [4, 200, true, 0.815], [4, 200, false, 0.5583], [4, 400, true, 0.8692], [4, 400, false, 0.6583], [4, 800, true, 0.8942], [4, 800, false, 0.7008], [4, 1600, true, 0.9367], [4, 1600, false, 0.7483], [6, 100, true, 0.57], [6, 100, false, 0.5175], [6, 200, true, 0.5675], [6, 200, false, 0.5], [6, 400, true, 0.6225], [6, 400, false, 0.5533], [6, 800, true, 0.6558], [6, 800, false, 0.5425], [6, 1600, true, 0.7042], [6, 1600, false, 0.5467], [8, 100, true, 0.5025], [8, 100, false, 0.5117], [8, 200, true, 0.5058], [8, 200, false, 0.5058], [8, 400, true, 0.5358], [8, 400, false, 0.5017], [8, 800, true, 0.5517], [8, 800, false, 0.5233], [8, 1600, true, 0.5617], [8, 1600, false, 0.4875], [10, 100, true, 0.4675], [10, 100, false, 0.5042], [10, 200, true, 0.5017], [10, 200, false, 0.5358], [10, 400, true, 0.5067], [10, 400, false, 0.525], [10, 800, true, 0.5275], [10, 800, false, 0.5058], [10, 1600, true, 0.5075], [10, 1600, false, 0.4942]], "conc": [[4, 0.007166], [6, 0.0006355], [8, 7.193e-05], [10, 9.732e-06], [12, 2.236e-06]]}, Q = [4, 6, 8, 10], cols = { 4: C.quantum, 6: C.good, 8: C.violet, 10: C.cyan };
+  const lx = (n) => Math.log2(n);
+  const a = frame(svg, { L: 62, R: 700, T: 14, B: 300, x0: lx(90), x1: lx(1800), y0: 0.4, y1: 1.0, xt: [100, 200, 400, 800, 1600].map(lx), yt: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0], fx: (v) => Math.round(2 ** v).toLocaleString(KCT.loc), fy: (v) => fr(v, 1), xl: KCT.xl, yl: KCT.yl });
+  el("line", { x1: a.x(lx(90)), x2: a.x(lx(1800)), y1: a.y(0.5), y2: a.y(0.5), stroke: C.ideal, "stroke-dasharray": "4 4" }, svg);
+  el("text", { x: a.x(lx(95)), y: a.y(0.5) + 16, "text-anchor": "start", "font-size": 12, fill: C.ink2 }, svg, KCT.chance);
+  Q.forEach((q) => [true, false].forEach((quant) => {
+    const pts = KC.curve.filter((r) => r[0] === q && r[2] === quant);
+    el("polyline", { points: pts.map((r) => `${a.x(lx(r[1]))},${a.y(r[3])}`).join(" "), fill: "none", stroke: cols[q], "stroke-width": quant ? 2.6 : 1.6, "stroke-dasharray": quant ? "" : "6 5", opacity: quant ? 1 : 0.75 }, svg);
+    pts.forEach((r) => {
+      if (quant) el("circle", { cx: a.x(lx(r[1])), cy: a.y(r[3]), r: 4, fill: cols[q], stroke: C.bg, "stroke-width": 1.5 }, svg);
+      const h = el("circle", { cx: a.x(lx(r[1])), cy: a.y(r[3]), r: 10, fill: "transparent" }, svg);
+      h.addEventListener("mousemove", (e) => showTip(`<b>${q} qubits · ${quant ? KCT.qk : KCT.rbf}</b><br>${KCT.n} ${r[1].toLocaleString(KCT.loc)}<br>${KCT.acc} ${fr(r[3], 3)}`, e));
+      h.addEventListener("mouseleave", hideTip);
+    });
+    if (quant) { const l = pts[pts.length - 1]; el("text", { x: a.x(lx(l[1])) + 8, y: a.y(l[3]) + 4, "font-size": 12.5, "font-weight": 600, fill: cols[q] }, svg, `${q} q`); }
+  }));
+  legend("legKC", [...Q.map((q) => [cols[q], `${q} qubits`, "line"]), [C.ink2, KCT.qk, "line"], [C.ink2, KCT.rbf, "dash"]]);
 })();
 
 /* ---------------- Nav */

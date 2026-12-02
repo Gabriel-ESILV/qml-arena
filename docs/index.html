@@ -513,6 +513,19 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <div class="plate"><img src="img/5_boundaries.png" alt="Decision boundaries of five models on the moons dataset: the SVM and MLP follow the two crescents, the quantum models produce smoother boundaries." ></div>
       <figcaption><b>Figure 5.</b> Decision boundaries on <i>moons</i>. With only 2 qubits, the variational models produce very smooth boundaries for lack of expressivity. The quantum kernel follows the shape of the data better.</figcaption>
     </figure>
+    <h3>New result: the advantage is real, and it gets exponentially expensive</h3>
+    <div class="col">
+      <p>On <i>quantum_teacher</i>, the labels are built from the IQP embedding itself: the quantum kernel is the perfectly matched model, so it wins by construction. The real question is what happens with more qubits. I regenerated the same kind of quantum data from 4 to 12 qubits, with a NumPy simulator of the IQP kernel validated against PennyLane, and gave the models more and more examples.</p>
+    </div>
+    <figure class="panel">
+      <svg id="figKC" viewBox="0 0 720 350" role="img" aria-label="Test accuracy versus number of training examples for 4, 6, 8 and 10 qubits. The quantum kernel reaches 0.94 at 4 qubits, 0.70 at 6 qubits with 1,600 examples, and stays near chance at 8 and 10 qubits."></svg>
+      <div class="legend" id="legKC"></div>
+      <figcaption><b>Figure 10.</b> Test accuracy versus number of training examples, quantum data regenerated at each size, 400 fresh test points, 3 repetitions. At 4 qubits the quantum kernel climbs to 0.94 (tuned RBF SVM: 0.75). At 6 qubits it still leads, but needs at least 16 times more examples to reach 70 %. At 8 and 10 qubits, 1,600 examples are not enough: it barely leaves chance. Hover a point for details.</figcaption>
+    </figure>
+    <div class="col">
+      <p><b>Why: kernel concentration.</b> As qubits grow, two different inputs become almost orthogonal quantum states. The average similarity between two points falls from 0.089 at 4 qubits to 0.0027 at 12, and its variance is divided by about 10 every two qubits. The kernel matrix looks more and more like the identity, and the number of examples needed to see any structure grows at the same pace, as Thanasilp et al. predicted in 2022. Shrinking the inputs (the “bandwidth” remedy) reduces the concentration but also moves the kernel away from the data's own structure: here it did not help.</p>
+      <p><b>What it means.</b> Being matched to the data is not enough: an advantage that needs exponentially many examples is not usable. And the advantage at 4 qubits is genuine: a classical model given the same Fourier structure as the embedding, without simulating the circuit, reached only 0.59 against 0.765. Next step: projected quantum kernels (Huang et al. 2021), designed precisely to avoid this concentration.</p>
+    </div>
   </div>
 </section>
 
@@ -950,6 +963,29 @@ const NBT = { xl: "Circuit depth (layers)", yl: "Gradient variance", none: "No n
   const last = NB.filter((r) => r[0] === 0.05).pop();
   el("text", { x: a.x(last[1]) - 30, y: a.y(last[2]) + 4, "text-anchor": "end", "font-size": 13, "font-weight": 600, fill: cols[4] }, svg, NBT.big);
   legend("legNBP", [...PS.map((p, i) => [cols[i], p === 0 ? NBT.none : `p = ${fr(p * 100, p >= 0.01 ? 0 : 1)}${NBT.pct}`, "line"]), [C.ink2, NBT.theory, "dash"]]);
+})();
+
+const KCT = { loc: "en-US", xl: "Training examples (log scale)", yl: "Test accuracy", chance: "chance", qk: "quantum kernel (solid)", rbf: "tuned RBF SVM (dashed)", n: "Examples", acc: "Accuracy" };
+/* ---------------- Figure 10 : sample cost of the quantum kernel's advantage */
+(function figKC() {
+  const svg = document.getElementById("figKC"); if (!svg) return;
+  const KC = {"curve": [[4, 100, true, 0.765], [4, 100, false, 0.535], [4, 200, true, 0.815], [4, 200, false, 0.5583], [4, 400, true, 0.8692], [4, 400, false, 0.6583], [4, 800, true, 0.8942], [4, 800, false, 0.7008], [4, 1600, true, 0.9367], [4, 1600, false, 0.7483], [6, 100, true, 0.57], [6, 100, false, 0.5175], [6, 200, true, 0.5675], [6, 200, false, 0.5], [6, 400, true, 0.6225], [6, 400, false, 0.5533], [6, 800, true, 0.6558], [6, 800, false, 0.5425], [6, 1600, true, 0.7042], [6, 1600, false, 0.5467], [8, 100, true, 0.5025], [8, 100, false, 0.5117], [8, 200, true, 0.5058], [8, 200, false, 0.5058], [8, 400, true, 0.5358], [8, 400, false, 0.5017], [8, 800, true, 0.5517], [8, 800, false, 0.5233], [8, 1600, true, 0.5617], [8, 1600, false, 0.4875], [10, 100, true, 0.4675], [10, 100, false, 0.5042], [10, 200, true, 0.5017], [10, 200, false, 0.5358], [10, 400, true, 0.5067], [10, 400, false, 0.525], [10, 800, true, 0.5275], [10, 800, false, 0.5058], [10, 1600, true, 0.5075], [10, 1600, false, 0.4942]], "conc": [[4, 0.007166], [6, 0.0006355], [8, 7.193e-05], [10, 9.732e-06], [12, 2.236e-06]]}, Q = [4, 6, 8, 10], cols = { 4: C.quantum, 6: C.good, 8: C.violet, 10: C.cyan };
+  const lx = (n) => Math.log2(n);
+  const a = frame(svg, { L: 62, R: 700, T: 14, B: 300, x0: lx(90), x1: lx(1800), y0: 0.4, y1: 1.0, xt: [100, 200, 400, 800, 1600].map(lx), yt: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0], fx: (v) => Math.round(2 ** v).toLocaleString(KCT.loc), fy: (v) => fr(v, 1), xl: KCT.xl, yl: KCT.yl });
+  el("line", { x1: a.x(lx(90)), x2: a.x(lx(1800)), y1: a.y(0.5), y2: a.y(0.5), stroke: C.ideal, "stroke-dasharray": "4 4" }, svg);
+  el("text", { x: a.x(lx(95)), y: a.y(0.5) + 16, "text-anchor": "start", "font-size": 12, fill: C.ink2 }, svg, KCT.chance);
+  Q.forEach((q) => [true, false].forEach((quant) => {
+    const pts = KC.curve.filter((r) => r[0] === q && r[2] === quant);
+    el("polyline", { points: pts.map((r) => `${a.x(lx(r[1]))},${a.y(r[3])}`).join(" "), fill: "none", stroke: cols[q], "stroke-width": quant ? 2.6 : 1.6, "stroke-dasharray": quant ? "" : "6 5", opacity: quant ? 1 : 0.75 }, svg);
+    pts.forEach((r) => {
+      if (quant) el("circle", { cx: a.x(lx(r[1])), cy: a.y(r[3]), r: 4, fill: cols[q], stroke: C.bg, "stroke-width": 1.5 }, svg);
+      const h = el("circle", { cx: a.x(lx(r[1])), cy: a.y(r[3]), r: 10, fill: "transparent" }, svg);
+      h.addEventListener("mousemove", (e) => showTip(`<b>${q} qubits · ${quant ? KCT.qk : KCT.rbf}</b><br>${KCT.n} ${r[1].toLocaleString(KCT.loc)}<br>${KCT.acc} ${fr(r[3], 3)}`, e));
+      h.addEventListener("mouseleave", hideTip);
+    });
+    if (quant) { const l = pts[pts.length - 1]; el("text", { x: a.x(lx(l[1])) + 8, y: a.y(l[3]) + 4, "font-size": 12.5, "font-weight": 600, fill: cols[q] }, svg, `${q} q`); }
+  }));
+  legend("legKC", [...Q.map((q) => [cols[q], `${q} qubits`, "line"]), [C.ink2, KCT.qk, "line"], [C.ink2, KCT.rbf, "dash"]]);
 })();
 
 /* ---------------- Nav */

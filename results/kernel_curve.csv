@@ -1,0 +1,41 @@
+qubits,n_train,model,accuracy,std
+4,100,Quantum kernel,0.765,0.0
+4,100,RBF SVM (tuned),0.535,0.0568
+4,200,Quantum kernel,0.815,0.0089
+4,200,RBF SVM (tuned),0.5583,0.0752
+4,400,Quantum kernel,0.8692,0.0085
+4,400,RBF SVM (tuned),0.6583,0.0059
+4,800,Quantum kernel,0.8942,0.027
+4,800,RBF SVM (tuned),0.7008,0.0266
+4,1600,Quantum kernel,0.9367,0.017
+4,1600,RBF SVM (tuned),0.7483,0.0116
+6,100,Quantum kernel,0.57,0.0094
+6,100,RBF SVM (tuned),0.5175,0.0221
+6,200,Quantum kernel,0.5675,0.0187
+6,200,RBF SVM (tuned),0.5,0.0061
+6,400,Quantum kernel,0.6225,0.0216
+6,400,RBF SVM (tuned),0.5533,0.0148
+6,800,Quantum kernel,0.6558,0.0139
+6,800,RBF SVM (tuned),0.5425,0.0276
+6,1600,Quantum kernel,0.7042,0.0255
+6,1600,RBF SVM (tuned),0.5467,0.0306
+8,100,Quantum kernel,0.5025,0.0094
+8,100,RBF SVM (tuned),0.5117,0.0066
+8,200,Quantum kernel,0.5058,0.0228
+8,200,RBF SVM (tuned),0.5058,0.0155
+8,400,Quantum kernel,0.5358,0.0105
+8,400,RBF SVM (tuned),0.5017,0.019
+8,800,Quantum kernel,0.5517,0.0051
+8,800,RBF SVM (tuned),0.5233,0.0103
+8,1600,Quantum kernel,0.5617,0.0103
+8,1600,RBF SVM (tuned),0.4875,0.0061
+10,100,Quantum kernel,0.4675,0.0108
+10,100,RBF SVM (tuned),0.5042,0.0226
+10,200,Quantum kernel,0.5017,0.036
+10,200,RBF SVM (tuned),0.5358,0.0165
+10,400,Quantum kernel,0.5067,0.0176
+10,400,RBF SVM (tuned),0.525,0.0251
+10,800,Quantum kernel,0.5275,0.0221
+10,800,RBF SVM (tuned),0.5058,0.0183
+10,1600,Quantum kernel,0.5075,0.0197
+10,1600,RBF SVM (tuned),0.4942,0.0272
