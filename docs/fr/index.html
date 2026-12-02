@@ -526,6 +526,18 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <p><b>Pourquoi : la concentration du noyau.</b> Quand le nombre de qubits augmente, deux entrées différentes deviennent des états quantiques presque orthogonaux. La similarité moyenne entre deux points tombe de 0,089 à 4 qubits à 0,0027 à 12, et sa variance est divisée par environ 10 tous les deux qubits. La matrice du noyau ressemble de plus en plus à l'identité, et le nombre d'exemples nécessaire pour y voir une structure grimpe au même rythme, comme l'avaient prédit Thanasilp et al. en 2022. Réduire l'échelle des entrées (le remède dit de « bande passante ») diminue la concentration mais éloigne aussi le noyau de la structure des données : ici, cela n'a pas aidé.</p>
       <p><b>Ce que ça veut dire.</b> Être adapté aux données ne suffit pas : un avantage qui demande un nombre exponentiel d'exemples n'est pas utilisable. Et l'avantage à 4 qubits est bien réel : un modèle classique doté de la même structure de Fourier que l'encodage, sans simuler le circuit, n'atteint que 0,59 contre 0,765. Prochaine étape : les noyaux quantiques projetés (Huang et al. 2021), conçus justement pour éviter cette concentration.</p>
     </div>
+    <h3>Nouveau résultat : les noyaux projetés échangent un problème contre un autre</h3>
+    <div class="col">
+      <p>Huang et ses collègues ont proposé en 2021 un remède à la concentration : au lieu de comparer des états quantiques entiers, comparer ce que voit chaque qubit (ou chaque paire de qubits) pris isolément, sa matrice densité réduite. Ces vues locales ne deviennent pas orthogonales quand on ajoute des qubits. J'ai testé les deux versions sur les mêmes données.</p>
+    </div>
+    <figure class="panel">
+      <svg id="figPK" viewBox="0 0 720 350" role="img" aria-label="Précision en test avec 1 600 exemples selon le nombre de qubits pour quatre modèles. Les noyaux projetés sont proches du noyau de fidélité à 4 qubits, décrochent à 6 qubits, et tous les modèles sont proches du hasard à 8 et 10 qubits."></svg>
+      <div class="legend" id="legPK"></div>
+      <figcaption><b>Figure 11.</b> Précision en test avec 1 600 exemples d'entraînement. À 4 qubits, le noyau projeté à 1 qubit est bien plus économe : 0,89 avec seulement 100 exemples, contre 0,765 pour le noyau de fidélité (survolez les points). Dès 6 qubits, il perd : 0,53 pour la version à 1 qubit et 0,63 pour la version à 2 qubits, contre 0,70. À 8 et 10 qubits, tous les modèles sont proches du hasard.</figcaption>
+    </figure>
+    <div class="col">
+      <p><b>Un compromis, pas un remède.</b> Les étiquettes viennent d'une mesure que le circuit étale sur tous les qubits. Une vue locale échappe à la concentration mais ne voit pas cette structure globale ; le noyau de fidélité la voit mais se concentre. Local veut dire entraînable mais aveugle, global veut dire adapté mais concentré. Sur ce type de données quantiques, aucun des deux ne garde l'avantage au-delà de quelques qubits. Trouver un noyau qui soit les deux à la fois est la question ouverte, et la prochaine étape de ce projet.</p>
+    </div>
   </div>
 </section>
 
@@ -984,6 +996,27 @@ const KCT = { loc: "fr-FR", xl: "Exemples d\u2019entraînement (échelle log)", 
     if (quant) { const l = pts[pts.length - 1]; el("text", { x: a.x(lx(l[1])) + 8, y: a.y(l[3]) + 4, "font-size": 12.5, "font-weight": 600, fill: cols[q] }, svg, `${q} q`); }
   }));
   legend("legKC", [...Q.map((q) => [cols[q], `${q} qubits`, "line"]), [C.ink2, KCT.qk, "line"], [C.ink2, KCT.rbf, "dash"]]);
+})();
+
+const PKT = { xl: "Qubits", yl: "Précision en test (1 600 exemples)", ex: "exemples", m: { qk: "Noyau quantique de fidélité", p1: "Noyau projeté, 1 qubit", p2: "Noyau projeté, 2 qubits", rbf: "SVM RBF réglé" } };
+/* ---------------- Figure 11 : projected kernels */
+(function figPK() {
+  const svg = document.getElementById("figPK"); if (!svg) return;
+  const R = [[4, 100, "qk", 0.765], [4, 100, "rbf", 0.535], [4, 100, "p1", 0.8908], [4, 100, "p2", 0.8258], [4, 200, "qk", 0.815], [4, 200, "rbf", 0.5583], [4, 200, "p1", 0.9017], [4, 200, "p2", 0.86], [4, 400, "qk", 0.8692], [4, 400, "rbf", 0.6583], [4, 400, "p1", 0.9233], [4, 400, "p2", 0.9042], [4, 800, "qk", 0.8942], [4, 800, "rbf", 0.7008], [4, 800, "p1", 0.92], [4, 800, "p2", 0.92], [4, 1600, "qk", 0.9367], [4, 1600, "rbf", 0.7483], [4, 1600, "p1", 0.9092], [4, 1600, "p2", 0.9225], [6, 100, "qk", 0.57], [6, 100, "rbf", 0.5175], [6, 100, "p1", 0.4883], [6, 100, "p2", 0.5633], [6, 200, "qk", 0.5675], [6, 200, "rbf", 0.5], [6, 200, "p1", 0.5217], [6, 200, "p2", 0.5775], [6, 400, "qk", 0.6225], [6, 400, "rbf", 0.5533], [6, 400, "p1", 0.515], [6, 400, "p2", 0.5992], [6, 800, "qk", 0.6558], [6, 800, "rbf", 0.5425], [6, 800, "p1", 0.53], [6, 800, "p2", 0.6183], [6, 1600, "qk", 0.7042], [6, 1600, "rbf", 0.5467], [6, 1600, "p1", 0.53], [6, 1600, "p2", 0.6308], [8, 100, "qk", 0.5025], [8, 100, "rbf", 0.5117], [8, 100, "p1", 0.5167], [8, 100, "p2", 0.4983], [8, 200, "qk", 0.5058], [8, 200, "rbf", 0.5058], [8, 200, "p1", 0.5158], [8, 200, "p2", 0.5208], [8, 400, "qk", 0.5358], [8, 400, "rbf", 0.5017], [8, 400, "p1", 0.5233], [8, 400, "p2", 0.5167], [8, 800, "qk", 0.5517], [8, 800, "rbf", 0.5233], [8, 800, "p1", 0.5325], [8, 800, "p2", 0.4817], [8, 1600, "qk", 0.5617], [8, 1600, "rbf", 0.4875], [8, 1600, "p1", 0.5467], [8, 1600, "p2", 0.4892], [10, 100, "qk", 0.4675], [10, 100, "rbf", 0.5042], [10, 100, "p1", 0.4892], [10, 100, "p2", 0.4833], [10, 200, "qk", 0.5017], [10, 200, "rbf", 0.5358], [10, 200, "p1", 0.4983], [10, 200, "p2", 0.4992], [10, 400, "qk", 0.5067], [10, 400, "rbf", 0.525], [10, 400, "p1", 0.5017], [10, 400, "p2", 0.5042], [10, 800, "qk", 0.5275], [10, 800, "rbf", 0.5058], [10, 800, "p1", 0.4842], [10, 800, "p2", 0.5008], [10, 1600, "qk", 0.5075], [10, 1600, "rbf", 0.4942], [10, 1600, "p1", 0.4967], [10, 1600, "p2", 0.5258]], M = [["qk", C.quantum], ["p1", C.cyan], ["p2", C.good], ["rbf", C.classic]];
+  const a = frame(svg, { L: 62, R: 700, T: 14, B: 300, x0: 3.6, x1: 10.4, y0: 0.4, y1: 1.0, xt: [4, 6, 8, 10], yt: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0], fx: (v) => `${v}`, fy: (v) => fr(v, 1), xl: PKT.xl, yl: PKT.yl });
+  el("line", { x1: a.x(3.6), x2: a.x(10.4), y1: a.y(0.5), y2: a.y(0.5), stroke: C.ideal, "stroke-dasharray": "4 4" }, svg);
+  M.forEach(([k, c]) => {
+    const pts = R.filter((r) => r[2] === k && r[1] === 1600).sort((p, q) => p[0] - q[0]);
+    el("polyline", { points: pts.map((r) => `${a.x(r[0])},${a.y(r[3])}`).join(" "), fill: "none", stroke: c, "stroke-width": k === "rbf" ? 1.8 : 2.6, "stroke-dasharray": k === "rbf" ? "6 5" : "" }, svg);
+    pts.forEach((r) => {
+      el("circle", { cx: a.x(r[0]), cy: a.y(r[3]), r: 4.5, fill: c, stroke: C.bg, "stroke-width": 1.5 }, svg);
+      const small = R.find((x) => x[0] === r[0] && x[2] === k && x[1] === 100);
+      const h = el("circle", { cx: a.x(r[0]), cy: a.y(r[3]), r: 11, fill: "transparent" }, svg);
+      h.addEventListener("mousemove", (e) => showTip(`<b>${PKT.m[k]}</b> · ${r[0]} qubits<br>1,600 ${PKT.ex}: ${fr(r[3], 3)}<br>100 ${PKT.ex}: ${fr(small[3], 3)}`, e));
+      h.addEventListener("mouseleave", hideTip);
+    });
+  });
+  legend("legPK", M.map(([k, c]) => [c, PKT.m[k], k === "rbf" ? "dash" : "line"]));
 })();
 
 /* ---------------- Nav */

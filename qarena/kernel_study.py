@@ -78,6 +78,59 @@ def fidelity_kernel(A, B, scale=1.0):
     return np.abs(SA.conj() @ SB.T) ** 2
 
 
+# ---------------------------------------------------------------- projected quantum kernels (Huang et al. 2021)
+def _pauli(psi, q, P):
+    """Apply Pauli P ∈ {X, Y, Z} on qubit q (bit q) to a batch of states (m, 2^n)."""
+    N = psi.shape[1]
+    idx = np.arange(N)
+    bit = (idx >> q) & 1
+    if P == "Z":
+        return psi * (1 - 2 * bit)
+    flipped = psi[:, idx ^ (1 << q)]
+    if P == "X":
+        return flipped
+    return flipped * np.where(bit == 1, 1j, -1j)   # Y|0> = i|1>, Y|1> = -i|0>  ->  (Y psi)[b] = ±i psi[b^1]
+
+
+def rdm_features(states, n, order=1):
+    """Expectation values of 1-qubit Paulis (order 1: the Bloch vectors of every qubit, i.e. all 1-qubit
+    reduced density matrices) and, for order 2, of all 2-qubit Pauli products (the 2-qubit reduced matrices)."""
+    feats, single = [], {}
+    for q in range(n):
+        for P in "XYZ":
+            v = _pauli(states, q, P)
+            single[(q, P)] = v
+            feats.append(np.real(np.sum(states.conj() * v, axis=1)))
+    if order >= 2:
+        for i in range(n):
+            for j in range(i + 1, n):
+                for P in "XYZ":
+                    for Q in "XYZ":
+                        v = _pauli(single[(i, P)], j, Q)
+                        feats.append(np.real(np.sum(states.conj() * v, axis=1)))
+    return np.stack(feats, axis=1)
+
+
+class ProjectedKernel:
+    """k(x, x') = exp(−γ ‖f(x) − f(x')‖²) on reduced-density-matrix features f (1- or 2-qubit),
+    with C and γ chosen by inner 3-fold CV. Bloch-vector distance = 2 × Frobenius distance of the 1-RDMs."""
+
+    def __init__(self, order=1):
+        self.order = order
+
+    def _f(self, X):
+        return rdm_features(iqp_states(X), X.shape[1], self.order)
+
+    def fit(self, X, y):
+        F = self._f(X)
+        g0 = 1.0 / F.shape[1]
+        self.clf_ = GridSearchCV(SVC(kernel="rbf"), {"C": [1, 10], "gamma": [g0 * k for k in (0.5, 2, 8, 32)]}, cv=3).fit(F, y)
+        return self
+
+    def predict(self, X):
+        return self.clf_.predict(self._f(X))
+
+
 # ---------------------------------------------------------------- teacher at any size
 def teacher(n_qubits, n=200, seed=7):
     """Same recipe as qarena.datasets.quantum_teacher (IQP embedding, 2 random StronglyEntanglingLayers,
@@ -198,6 +251,7 @@ def run(qubits=(4, 6, 8, 10, 12), out_dir="results", n=200):
 
 
 def learning_curve(qubits=(4, 6, 8, 10), sizes=(100, 200, 400, 800, 1600), out_dir="results"):
+    """(Quantum kernel, tuned RBF, and the projected quantum kernels of Huang et al. 2021.)"""
     """Accuracy vs number of samples: how many examples does the perfectly aligned quantum kernel need?
     Train on N points, test on 400 fresh points from the same teacher, 3 repetitions."""
     os.makedirs(out_dir, exist_ok=True)
@@ -209,7 +263,8 @@ def learning_curve(qubits=(4, 6, 8, 10), sizes=(100, 200, 400, 800, 1600), out_d
         for nq in qubits:
             X, y = teacher(nq, max(sizes) + test_n)
             for N in sizes:
-                for name, make in (("Quantum kernel", lambda: QKernel()), ("RBF SVM (tuned)", models()["RBF SVM (tuned)"])):
+                for name, make in (("Quantum kernel", lambda: QKernel()), ("RBF SVM (tuned)", models()["RBF SVM (tuned)"]),
+                                   ("Projected kernel, 1-qubit", lambda: ProjectedKernel(1)), ("Projected kernel, 2-qubit", lambda: ProjectedKernel(2))):
                     accs = []
                     for rep in range(3):
                         idx = np.random.default_rng(100 * rep + N).permutation(len(X))
@@ -220,7 +275,7 @@ def learning_curve(qubits=(4, 6, 8, 10), sizes=(100, 200, 400, 800, 1600), out_d
                         accs.append(float((m.predict(X[te]) == y[te]).mean()))
                     row = {"qubits": nq, "n_train": N, "model": name, "accuracy": round(np.mean(accs), 4), "std": round(np.std(accs), 4)}
                     w.writerow(row); f.flush()
-                    print(f"n={nq:<3} N={N:<5} {name:<18} {row['accuracy']:.3f} ± {row['std']:.3f}", flush=True)
+                    print(f"n={nq:<3} N={N:<5} {name:<26} {row['accuracy']:.3f} ± {row['std']:.3f}", flush=True)
     print(f"-> {path}")
 
 

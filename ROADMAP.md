@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Arena (6 models × 5 datasets), noise and shot studies, ZNE, barren plateaus to 16 qubits, **20 patients classified on ibm_kingston** (156 qubits) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
 | 2026-12-01 | Live demos: “Draw your data” fight (6 models in JS, checked against PennyLane/scikit-learn), 3D loss landscape to 18 qubits. New result: **noise-induced barren plateaus** (variance ÷ (1 − 4p/3)⁻⁶ per layer, same on 4 and 6 qubits) |
+| 2026-12-02 | Research question, part 2: **projected quantum kernels** (1- and 2-qubit RDMs, Huang et al. 2021): more frugal at 4 qubits, behind from 6 qubits; local = trainable but blind to the global observable, global = matched but concentrated (Figure 11) |
 | 2026-12-02 | Research question, part 1: **the quantum kernel's advantage on quantum data costs exponentially many examples** (4→12 qubits, learning curves, kernel concentration); `qarena/kernel_study.py`, Figure 10 |
 | 2026-12-02 | **QML-Bench v1.0**: frozen protocol, submissions by pull request, CI evaluation, bot-published leaderboard, 6 baselines |
 
@@ -38,7 +39,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. **Research question, part 2:** projected quantum kernels (Huang et al. 2021) on the same 4→12-qubit data: do they escape concentration and keep the advantage with few examples? Then classical-shadow surrogates of the projected kernel. This is the core of the preprint.
+1. **Research question, part 3:** find a kernel that is both trainable and matched: (a) teacher with a *local* observable to confirm the mechanism (projected kernels should then win at every size); (b) kernels built on the light cone of the observable; (c) classical shadows to estimate projected features with finite shots. Then write the preprint draft (`paper/`).
 2. **Hardware-free:** site readability (guided 3-minute entry, lazy-loaded demos), live demo of the kernel matrix building up (quantum vs RBF), `MANIP.md` in English.
 3. **After 25 Dec (IBM credit):** noise-induced plateau on ibm_kingston, then first observatory point.
 

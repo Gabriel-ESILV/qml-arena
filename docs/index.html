@@ -526,6 +526,18 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <p><b>Why: kernel concentration.</b> As qubits grow, two different inputs become almost orthogonal quantum states. The average similarity between two points falls from 0.089 at 4 qubits to 0.0027 at 12, and its variance is divided by about 10 every two qubits. The kernel matrix looks more and more like the identity, and the number of examples needed to see any structure grows at the same pace, as Thanasilp et al. predicted in 2022. Shrinking the inputs (the “bandwidth” remedy) reduces the concentration but also moves the kernel away from the data's own structure: here it did not help.</p>
       <p><b>What it means.</b> Being matched to the data is not enough: an advantage that needs exponentially many examples is not usable. And the advantage at 4 qubits is genuine: a classical model given the same Fourier structure as the embedding, without simulating the circuit, reached only 0.59 against 0.765. Next step: projected quantum kernels (Huang et al. 2021), designed precisely to avoid this concentration.</p>
     </div>
+    <h3>New result: projected kernels trade one problem for another</h3>
+    <div class="col">
+      <p>Huang and colleagues proposed in 2021 a fix for concentration: instead of comparing whole quantum states, compare what each qubit (or each pair of qubits) looks like on its own, its reduced density matrix. Those local pictures do not become orthogonal when qubits are added. I tested both versions on the same data.</p>
+    </div>
+    <figure class="panel">
+      <svg id="figPK" viewBox="0 0 720 350" role="img" aria-label="Test accuracy with 1,600 examples versus number of qubits for four models. Projected kernels are close to the fidelity kernel at 4 qubits, fall behind at 6 qubits, and all models are near chance at 8 and 10 qubits."></svg>
+      <div class="legend" id="legPK"></div>
+      <figcaption><b>Figure 11.</b> Test accuracy with 1,600 training examples. At 4 qubits, the 1-qubit projected kernel is far more frugal: 0.89 with only 100 examples, against 0.765 for the fidelity kernel (hover the points). From 6 qubits on, it loses: 0.53 for the 1-qubit version and 0.63 for the 2-qubit version, against 0.70. At 8 and 10 qubits, every model is near chance.</figcaption>
+    </figure>
+    <div class="col">
+      <p><b>A trade-off, not a fix.</b> The labels come from an observable that the circuit spreads over all the qubits. A local view escapes concentration but cannot see that global structure; the fidelity kernel sees it but concentrates. Local means trainable but blind, global means matched but concentrated. On this kind of quantum data, neither keeps the advantage beyond a handful of qubits. Finding a kernel that is both is the open question, and the next step of this project.</p>
+    </div>
   </div>
 </section>
 
@@ -986,6 +998,27 @@ const KCT = { loc: "en-US", xl: "Training examples (log scale)", yl: "Test accur
     if (quant) { const l = pts[pts.length - 1]; el("text", { x: a.x(lx(l[1])) + 8, y: a.y(l[3]) + 4, "font-size": 12.5, "font-weight": 600, fill: cols[q] }, svg, `${q} q`); }
   }));
   legend("legKC", [...Q.map((q) => [cols[q], `${q} qubits`, "line"]), [C.ink2, KCT.qk, "line"], [C.ink2, KCT.rbf, "dash"]]);
+})();
+
+const PKT = { xl: "Qubits", yl: "Test accuracy (1,600 examples)", ex: "examples", m: { qk: "Fidelity quantum kernel", p1: "Projected kernel, 1-qubit", p2: "Projected kernel, 2-qubit", rbf: "Tuned RBF SVM" } };
+/* ---------------- Figure 11 : projected kernels */
+(function figPK() {
+  const svg = document.getElementById("figPK"); if (!svg) return;
+  const R = [[4, 100, "qk", 0.765], [4, 100, "rbf", 0.535], [4, 100, "p1", 0.8908], [4, 100, "p2", 0.8258], [4, 200, "qk", 0.815], [4, 200, "rbf", 0.5583], [4, 200, "p1", 0.9017], [4, 200, "p2", 0.86], [4, 400, "qk", 0.8692], [4, 400, "rbf", 0.6583], [4, 400, "p1", 0.9233], [4, 400, "p2", 0.9042], [4, 800, "qk", 0.8942], [4, 800, "rbf", 0.7008], [4, 800, "p1", 0.92], [4, 800, "p2", 0.92], [4, 1600, "qk", 0.9367], [4, 1600, "rbf", 0.7483], [4, 1600, "p1", 0.9092], [4, 1600, "p2", 0.9225], [6, 100, "qk", 0.57], [6, 100, "rbf", 0.5175], [6, 100, "p1", 0.4883], [6, 100, "p2", 0.5633], [6, 200, "qk", 0.5675], [6, 200, "rbf", 0.5], [6, 200, "p1", 0.5217], [6, 200, "p2", 0.5775], [6, 400, "qk", 0.6225], [6, 400, "rbf", 0.5533], [6, 400, "p1", 0.515], [6, 400, "p2", 0.5992], [6, 800, "qk", 0.6558], [6, 800, "rbf", 0.5425], [6, 800, "p1", 0.53], [6, 800, "p2", 0.6183], [6, 1600, "qk", 0.7042], [6, 1600, "rbf", 0.5467], [6, 1600, "p1", 0.53], [6, 1600, "p2", 0.6308], [8, 100, "qk", 0.5025], [8, 100, "rbf", 0.5117], [8, 100, "p1", 0.5167], [8, 100, "p2", 0.4983], [8, 200, "qk", 0.5058], [8, 200, "rbf", 0.5058], [8, 200, "p1", 0.5158], [8, 200, "p2", 0.5208], [8, 400, "qk", 0.5358], [8, 400, "rbf", 0.5017], [8, 400, "p1", 0.5233], [8, 400, "p2", 0.5167], [8, 800, "qk", 0.5517], [8, 800, "rbf", 0.5233], [8, 800, "p1", 0.5325], [8, 800, "p2", 0.4817], [8, 1600, "qk", 0.5617], [8, 1600, "rbf", 0.4875], [8, 1600, "p1", 0.5467], [8, 1600, "p2", 0.4892], [10, 100, "qk", 0.4675], [10, 100, "rbf", 0.5042], [10, 100, "p1", 0.4892], [10, 100, "p2", 0.4833], [10, 200, "qk", 0.5017], [10, 200, "rbf", 0.5358], [10, 200, "p1", 0.4983], [10, 200, "p2", 0.4992], [10, 400, "qk", 0.5067], [10, 400, "rbf", 0.525], [10, 400, "p1", 0.5017], [10, 400, "p2", 0.5042], [10, 800, "qk", 0.5275], [10, 800, "rbf", 0.5058], [10, 800, "p1", 0.4842], [10, 800, "p2", 0.5008], [10, 1600, "qk", 0.5075], [10, 1600, "rbf", 0.4942], [10, 1600, "p1", 0.4967], [10, 1600, "p2", 0.5258]], M = [["qk", C.quantum], ["p1", C.cyan], ["p2", C.good], ["rbf", C.classic]];
+  const a = frame(svg, { L: 62, R: 700, T: 14, B: 300, x0: 3.6, x1: 10.4, y0: 0.4, y1: 1.0, xt: [4, 6, 8, 10], yt: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0], fx: (v) => `${v}`, fy: (v) => fr(v, 1), xl: PKT.xl, yl: PKT.yl });
+  el("line", { x1: a.x(3.6), x2: a.x(10.4), y1: a.y(0.5), y2: a.y(0.5), stroke: C.ideal, "stroke-dasharray": "4 4" }, svg);
+  M.forEach(([k, c]) => {
+    const pts = R.filter((r) => r[2] === k && r[1] === 1600).sort((p, q) => p[0] - q[0]);
+    el("polyline", { points: pts.map((r) => `${a.x(r[0])},${a.y(r[3])}`).join(" "), fill: "none", stroke: c, "stroke-width": k === "rbf" ? 1.8 : 2.6, "stroke-dasharray": k === "rbf" ? "6 5" : "" }, svg);
+    pts.forEach((r) => {
+      el("circle", { cx: a.x(r[0]), cy: a.y(r[3]), r: 4.5, fill: c, stroke: C.bg, "stroke-width": 1.5 }, svg);
+      const small = R.find((x) => x[0] === r[0] && x[2] === k && x[1] === 100);
+      const h = el("circle", { cx: a.x(r[0]), cy: a.y(r[3]), r: 11, fill: "transparent" }, svg);
+      h.addEventListener("mousemove", (e) => showTip(`<b>${PKT.m[k]}</b> · ${r[0]} qubits<br>1,600 ${PKT.ex}: ${fr(r[3], 3)}<br>100 ${PKT.ex}: ${fr(small[3], 3)}`, e));
+      h.addEventListener("mouseleave", hideTip);
+    });
+  });
+  legend("legPK", M.map(([k, c]) => [c, PKT.m[k], k === "rbf" ? "dash" : "line"]));
 })();
 
 /* ---------------- Nav */
