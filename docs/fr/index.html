@@ -216,6 +216,13 @@ table.lb a { color: inherit; }
 #blochInfo { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
 #blochInfo b { color: var(--ink); }
 .bloch-title { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+.loc-stage { padding: 10px 8px 4px; }
+.loc-stage svg { display: block; width: 100%; height: auto; }
+.loc-status { margin: 0 0 6px 12px; min-height: 1.3em; font-size: 13px; color: var(--ink-2); pointer-events: none; }
+.loc-reg { margin: -4px 0 12px; max-width: 280px; }
+.loc-msg { font: 700 17px/1.35 var(--text); min-height: 2.7em; margin: 6px 0 4px; }
+.legend.loc-leg { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px 14px; font-size: 13.5px; }
+.legend.loc-leg span { line-height: 1.3; }
 .lab-note { font-size: 14.5px; color: var(--ink-2); margin-top: 14px; max-width: 90ch; }
 
 /* ---------- Figures */
@@ -394,7 +401,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
         <li><b>÷ 400 000</b><p>Le bruit fabrique son propre plateau : à 5 % de bruit et 40 couches, même le circuit qui échappait au mur devient plat.</p><a href="#nbp">Le plateau du bruit</a></li>
         <li><b>0,92</b><p>L'avantage du noyau quantique meurt avec la taille, sauf s'il regarde les données à la bonne échelle. Il tient alors jusqu'à 10 qubits.</p><a href="#locality">La localité décide</a></li>
       </ol>
-      <div class="demos"><span>Ou jouez d'abord :</span><a href="#draw">Dessinez vos données</a><a href="#landscape">Survolez le paysage</a><a href="#top">Entraînez un réseau quantique</a><a href="#bench">Classement</a></div>
+      <div class="demos"><span>Ou jouez d'abord :</span><a href="#draw">Dessinez vos données</a><a href="#landscape">Survolez le paysage</a><a href="#loclab">Faites courir les noyaux</a><a href="#top">Entraînez un réseau quantique</a><a href="#bench">Classement</a></div>
     </div>
   </div>
 </header>
@@ -579,6 +586,30 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
     <div class="col">
       <p><b>La règle qui en sort.</b> Un noyau quantique garde son avantage quand le nombre de qubits augmente s'il compare les données à la même localité que la structure à apprendre : trop global, il se concentre ; trop local, il est aveugle. Avec la bonne localité, l'avantage sur le meilleur modèle classique survit à toutes les tailles testées, avec un nombre modeste d'exemples. C'est la leçon la plus surprenante de tout le projet.</p>
     </div>
+
+    <h3 id="loclab">À vous : choisissez ce dont dépend l'étiquette</h3>
+    <div class="land loc" id="loclab-demo">
+      <div class="land-stage loc-stage">
+        <svg id="locSvg" role="img" aria-label="Courbes d'apprentissage de quatre noyaux."></svg>
+        <p class="loc-status" id="locStatus" aria-live="polite"></p>
+      </div>
+      <div class="land-side">
+        <p class="small" style="font-size:15.5px;color:#D9D2C3;margin-top:0">Un circuit quantique aléatoire étiquette les points. Vous choisissez quels qubits l'étiquette lit. Quatre noyaux apprennent ensuite de 25 à 400 exemples, en direct dans votre navigateur, avec le même code que les figures 10 à 12.</p>
+        <div class="ctl"><span class="lab2">L'étiquette dépend de</span>
+          <div class="seg" id="locMode" role="group" aria-label="Ce dont dépend l'étiquette">
+            <button type="button" data-mode="1" aria-pressed="false">1 qubit</button>
+            <button type="button" data-mode="2" aria-pressed="true">2 qubits</button>
+            <button type="button" data-mode="all" aria-pressed="false">Tout le registre</button>
+          </div>
+        </div>
+        <div id="locReg" class="loc-reg"></div>
+        <div class="ctl"><label for="locN">Qubits <output><b id="locNV">6</b> (4 → 10)</output></label><input type="range" id="locN" min="4" max="10" step="1" value="6"></div>
+        <p id="locMsg" class="loc-msg" aria-live="polite"></p>
+        <div class="legend loc-leg" id="locLeg"></div>
+        <div class="actions" style="margin-top:14px"><button type="button" class="ghost" id="locNew">Nouveau circuit aléatoire</button></div>
+      </div>
+    </div>
+    <p class="lab-note">Ce qu'il faut regarder. Avec 1 qubit, le noyau projeté à 1 qubit gagne à toutes les tailles. Avec 2 qubits, le noyau projeté à 2 qubits prend le relais et continue d'apprendre jusqu'à 10 qubits. Avec tout le registre, tous les modèles tombent au pile ou face au-delà de 4 ou 5 qubits : rien de local à saisir, et le noyau de fidélité se perd dans un espace exponentiellement grand. Les quatre sont des classifieurs « kernel ridge » dont les réglages sont choisis par validation leave-one-out sur l'entraînement ; la simulation est vérifiée contre PennyLane dans les tests.</p>
   </div>
 </section>
 
@@ -1092,5 +1123,6 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 <script src="../arena-models.js"></script>
 <script src="../arena-live.js"></script>
 <script src="../bench.js"></script>
+<script src="../locality.js"></script>
 </body>
 </html>

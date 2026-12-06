@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Arena (6 models × 5 datasets), noise and shot studies, ZNE, barren plateaus to 16 qubits, **20 patients classified on ibm_kingston** (156 qubits) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
 | 2026-12-01 | Live demos: “Draw your data” fight (6 models in JS, checked against PennyLane/scikit-learn), 3D loss landscape to 18 qubits. New result: **noise-induced barren plateaus** (variance ÷ (1 − 4p/3)⁻⁶ per layer, same on 4 and 6 qubits) |
+| 2026-12-06 | **Live locality demo** (`#loclab`): choose what the label depends on (1 qubit, 2 qubits, whole register) and 4–10 qubits; four kernels race from 25 to 400 examples in a Web Worker (`docs/locality-core.js`, checked against PennyLane in `tests/test_locality_js.py`) |
 | 2026-12-02 | Personal-project refocus (no preprint); “The story in 3 minutes” at the top of the site; landscape loaded on approach |
 | 2026-12-02 | Research question, part 3: **control experiment confirms the locality rule** (local label: 2-RDM projected kernel 0.98→0.92 from 4 to 10 qubits, fidelity kernel → 0.57; Figure 12). notes written up in `paper/` (LaTeX, not published) |
 | 2026-12-02 | Research question, part 2: **projected quantum kernels** (1- and 2-qubit RDMs, Huang et al. 2021): more frugal at 4 qubits, behind from 6 qubits; local = trainable but blind to the global observable, global = matched but concentrated (Figure 11) |
@@ -27,7 +28,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ### Mar–May — Bigger and more visual
 - [ ] 20–30 qubits with faster simulators (PennyLane lightning / qiskit-aer MPS) for the arena and the landscape.
-- [ ] Live demo of the locality rule: pick the label's locality, watch which kernel wins.
+- [x] Live demo of the locality rule: pick the label's locality, watch which kernel wins (2026-12-06).
 - [ ] Live demo of the kernel matrix building up (quantum vs RBF), concentration visible as qubits grow.
 - [ ] QML-Bench v1.1: larger datasets, a “hardware track”.
 
@@ -37,8 +38,8 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. **Live locality demo** (choose the label's locality, kernels compete live), built on the kernel study.
-2. **After 25 Dec (IBM credit):** noise-induced plateau on ibm_kingston, then first observatory point.
+1. **After 25 Dec (IBM credit):** noise-induced plateau on ibm_kingston, then first observatory point.
+2. Until then: live demo of the kernel matrix building up (quantum vs RBF, concentration visible as qubits grow); `MANIP.md` in English.
 
 ## Waiting for resources
 

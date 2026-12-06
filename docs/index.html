@@ -216,6 +216,13 @@ table.lb a { color: inherit; }
 #blochInfo { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
 #blochInfo b { color: var(--ink); }
 .bloch-title { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+.loc-stage { padding: 10px 8px 4px; }
+.loc-stage svg { display: block; width: 100%; height: auto; }
+.loc-status { margin: 0 0 6px 12px; min-height: 1.3em; font-size: 13px; color: var(--ink-2); pointer-events: none; }
+.loc-reg { margin: -4px 0 12px; max-width: 280px; }
+.loc-msg { font: 700 17px/1.35 var(--text); min-height: 2.7em; margin: 6px 0 4px; }
+.legend.loc-leg { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px 14px; font-size: 13.5px; }
+.legend.loc-leg span { line-height: 1.3; }
 .lab-note { font-size: 14.5px; color: var(--ink-2); margin-top: 14px; max-width: 90ch; }
 
 /* ---------- Figures */
@@ -394,7 +401,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
         <li><b>÷ 400,000</b><p>Noise builds its own plateau: at 5% noise and 40 layers, even the circuit that escaped the wall becomes flat.</p><a href="#nbp">Noise plateau</a></li>
         <li><b>0.92</b><p>The quantum kernel's edge dies with size, unless it looks at the data at the right scale. Then it holds up to 10 qubits.</p><a href="#locality">Locality decides</a></li>
       </ol>
-      <div class="demos"><span>Or play first:</span><a href="#draw">Draw your data</a><a href="#landscape">Fly over the landscape</a><a href="#top">Train a quantum network</a><a href="#bench">Leaderboard</a></div>
+      <div class="demos"><span>Or play first:</span><a href="#draw">Draw your data</a><a href="#landscape">Fly over the landscape</a><a href="#loclab">Make the kernels race</a><a href="#top">Train a quantum network</a><a href="#bench">Leaderboard</a></div>
     </div>
   </div>
 </header>
@@ -579,6 +586,30 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
     <div class="col">
       <p><b>The rule that comes out.</b> A quantum kernel keeps its advantage as qubits grow when it compares the data at the same locality as the structure to be learned: too global and it concentrates, too local and it is blind. With the right locality, the advantage over the best classical model survives at every size tested, with a modest number of examples. This is the most surprising lesson of the whole project.</p>
     </div>
+
+    <h3 id="loclab">Try it: you choose what the label depends on</h3>
+    <div class="land loc" id="loclab-demo">
+      <div class="land-stage loc-stage">
+        <svg id="locSvg" role="img" aria-label="Learning curves of four kernels."></svg>
+        <p class="loc-status" id="locStatus" aria-live="polite"></p>
+      </div>
+      <div class="land-side">
+        <p class="small" style="font-size:15.5px;color:#D9D2C3;margin-top:0">A random quantum circuit labels the points. You choose which qubits the label reads. Four kernels then learn from 25 to 400 examples, live in your browser, with the same code as Figures 10 to 12.</p>
+        <div class="ctl"><span class="lab2">The label depends on</span>
+          <div class="seg" id="locMode" role="group" aria-label="What the label depends on">
+            <button type="button" data-mode="1" aria-pressed="false">1 qubit</button>
+            <button type="button" data-mode="2" aria-pressed="true">2 qubits</button>
+            <button type="button" data-mode="all" aria-pressed="false">The whole register</button>
+          </div>
+        </div>
+        <div id="locReg" class="loc-reg"></div>
+        <div class="ctl"><label for="locN">Qubits <output><b id="locNV">6</b> (4 → 10)</output></label><input type="range" id="locN" min="4" max="10" step="1" value="6"></div>
+        <p id="locMsg" class="loc-msg" aria-live="polite"></p>
+        <div class="legend loc-leg" id="locLeg"></div>
+        <div class="actions" style="margin-top:14px"><button type="button" class="ghost" id="locNew">New random circuit</button></div>
+      </div>
+    </div>
+    <p class="lab-note">What to look for. With 1 qubit, the 1-qubit projected kernel wins at every size. With 2 qubits, the 2-qubit projected kernel takes over and keeps learning up to 10 qubits. With the whole register, every model falls to a coin toss beyond 4 or 5 qubits: nothing local to grab, and the fidelity kernel is lost in an exponentially large space. All four are kernel ridge classifiers whose settings are chosen by leave-one-out on the training set; the simulation is checked against PennyLane in the tests.</p>
   </div>
 </section>
 
@@ -1094,5 +1125,6 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 <script src="arena-models.js"></script>
 <script src="arena-live.js"></script>
 <script src="bench.js"></script>
+<script src="locality.js"></script>
 </body>
 </html>
