@@ -223,6 +223,17 @@ table.lb a { color: inherit; }
 .loc-msg { font: 700 17px/1.35 var(--text); min-height: 2.7em; margin: 6px 0 4px; }
 .legend.loc-leg { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px 14px; font-size: 13.5px; }
 .legend.loc-leg span { line-height: 1.3; }
+.kmx { background: var(--panel, #171328); border: 1px solid #2A2440; border-radius: 14px; padding: 18px; margin: 18px 0 8px; }
+.kmx-top { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: end; margin-bottom: 14px; }
+.kmx-top .ctl { flex: 1 1 220px; margin: 0; }
+.kmx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.kmx-grid h4 { margin: 0 0 8px; font-size: 15px; }
+.kmx-grid canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border-radius: 6px; display: block; touch-action: none; background: #1B1630; }
+.kmx-grid svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+.kmx-s { font-size: 13.5px; color: var(--ink-2); margin: 8px 0 0; }
+.kmx-msg { font: 700 16.5px/1.4 var(--text); margin: 14px 0 4px; min-height: 2.8em; }
+.kmx-tip { font-size: 13px; color: var(--ink-2); margin: 6px 0 0; }
+@media (max-width: 640px) { .kmx-grid { gap: 12px; } .kmx { padding: 14px; } }
 .lab-note { font-size: 14.5px; color: var(--ink-2); margin-top: 14px; max-width: 90ch; }
 
 /* ---------- Figures */
@@ -401,7 +412,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
         <li><b>÷ 400,000</b><p>Noise builds its own plateau: at 5% noise and 40 layers, even the circuit that escaped the wall becomes flat.</p><a href="#nbp">Noise plateau</a></li>
         <li><b>0.92</b><p>The quantum kernel's edge dies with size, unless it looks at the data at the right scale. Then it holds up to 10 qubits.</p><a href="#locality">Locality decides</a></li>
       </ol>
-      <div class="demos"><span>Or play first:</span><a href="#draw">Draw your data</a><a href="#landscape">Fly over the landscape</a><a href="#loclab">Make the kernels race</a><a href="#top">Train a quantum network</a><a href="#bench">Leaderboard</a></div>
+      <div class="demos"><span>Or play first:</span><a href="#draw">Draw your data</a><a href="#landscape">Fly over the landscape</a><a href="#loclab">Make the kernels race</a><a href="#kmatrix">Watch a kernel go blind</a><a href="#top">Train a quantum network</a><a href="#bench">Leaderboard</a></div>
     </div>
   </div>
 </header>
@@ -562,6 +573,21 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <p><b>Why: kernel concentration.</b> As qubits grow, two different inputs become almost orthogonal quantum states. The average similarity between two points falls from 0.089 at 4 qubits to 0.0027 at 12, and its variance is divided by about 10 every two qubits. The kernel matrix looks more and more like the identity, and the number of examples needed to see any structure grows at the same pace, as Thanasilp et al. predicted in 2022. Shrinking the inputs (the “bandwidth” remedy) reduces the concentration but also moves the kernel away from the data's own structure: here it did not help.</p>
       <p><b>What it means.</b> Being matched to the data is not enough: an advantage that needs exponentially many examples is not usable. And the advantage at 4 qubits is genuine: a classical model given the same Fourier structure as the embedding, without simulating the circuit, reached only 0.59 against 0.765. Next step: projected quantum kernels (Huang et al. 2021), designed precisely to avoid this concentration.</p>
     </div>
+    <h3 id="kmatrix">See it: the quantum kernel forgets distances</h3>
+    <div class="kmx" id="kmx" role="group" aria-label="Similarity matrices of 48 points">
+      <p class="small" style="margin-top:0;font-size:15.5px;color:#D9D2C3">The same 48 random points, compared two by two (one more coordinate per added qubit). Each pixel is the similarity of one pair: bright = alike, dark = unrelated. The diagonal is each point compared with itself. Add qubits and watch the left matrix go dark.</p>
+      <div class="kmx-top">
+        <div class="ctl"><label for="kmxN">Qubits <output><b id="kmxNV">4</b> (2 → 14)</output></label><input type="range" id="kmxN" min="2" max="14" step="1" value="4"></div>
+        <button type="button" class="ghost" id="kmxPlay"></button>
+      </div>
+      <div class="kmx-grid">
+        <div><h4 id="kmxQt" style="color:#E3B04B"></h4><canvas id="kmxQ" aria-hidden="true"></canvas><p class="kmx-s" id="kmxQs"></p><svg id="kmxQh" aria-hidden="true"></svg></div>
+        <div><h4 id="kmxPt" style="color:#5CC8A1"></h4><canvas id="kmxP" aria-hidden="true"></canvas><p class="kmx-s" id="kmxPs"></p><svg id="kmxPh" aria-hidden="true"></svg></div>
+      </div>
+      <p class="kmx-tip" id="kmxTip" hidden></p>
+      <p class="kmx-msg" id="kmxMsg" aria-live="polite"></p>
+    </div>
+    <p class="lab-note">The quantum kernel measures the overlap of two quantum states. With n qubits each state lives in a space of 2<sup>n</sup> dimensions, so two different inputs end up almost orthogonal: the matrix tends towards the identity and the model can no longer generalise. The projected kernel first reduces each state to its qubits seen one at a time, then compares those: its matrix keeps its structure. Its bandwidth is set by the median heuristic. Hover or touch a pixel to read the value.</p>
     <h3>New result: projected kernels trade one problem for another</h3>
     <div class="col">
       <p>Huang and colleagues proposed in 2021 a fix for concentration: instead of comparing whole quantum states, compare what each qubit (or each pair of qubits) looks like on its own, its reduced density matrix. Those local pictures do not become orthogonal when qubits are added. I tested both versions on the same data.</p>
@@ -1126,5 +1152,7 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 <script src="arena-live.js"></script>
 <script src="bench.js"></script>
 <script src="locality.js"></script>
+<script src="locality-core.js"></script>
+<script src="kmatrix.js"></script>
 </body>
 </html>

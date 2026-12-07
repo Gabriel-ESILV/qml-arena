@@ -223,6 +223,17 @@ table.lb a { color: inherit; }
 .loc-msg { font: 700 17px/1.35 var(--text); min-height: 2.7em; margin: 6px 0 4px; }
 .legend.loc-leg { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px 14px; font-size: 13.5px; }
 .legend.loc-leg span { line-height: 1.3; }
+.kmx { background: var(--panel, #171328); border: 1px solid #2A2440; border-radius: 14px; padding: 18px; margin: 18px 0 8px; }
+.kmx-top { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: end; margin-bottom: 14px; }
+.kmx-top .ctl { flex: 1 1 220px; margin: 0; }
+.kmx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.kmx-grid h4 { margin: 0 0 8px; font-size: 15px; }
+.kmx-grid canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border-radius: 6px; display: block; touch-action: none; background: #1B1630; }
+.kmx-grid svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+.kmx-s { font-size: 13.5px; color: var(--ink-2); margin: 8px 0 0; }
+.kmx-msg { font: 700 16.5px/1.4 var(--text); margin: 14px 0 4px; min-height: 2.8em; }
+.kmx-tip { font-size: 13px; color: var(--ink-2); margin: 6px 0 0; }
+@media (max-width: 640px) { .kmx-grid { gap: 12px; } .kmx { padding: 14px; } }
 .lab-note { font-size: 14.5px; color: var(--ink-2); margin-top: 14px; max-width: 90ch; }
 
 /* ---------- Figures */
@@ -401,7 +412,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
         <li><b>÷ 400 000</b><p>Le bruit fabrique son propre plateau : à 5 % de bruit et 40 couches, même le circuit qui échappait au mur devient plat.</p><a href="#nbp">Le plateau du bruit</a></li>
         <li><b>0,92</b><p>L'avantage du noyau quantique meurt avec la taille, sauf s'il regarde les données à la bonne échelle. Il tient alors jusqu'à 10 qubits.</p><a href="#locality">La localité décide</a></li>
       </ol>
-      <div class="demos"><span>Ou jouez d'abord :</span><a href="#draw">Dessinez vos données</a><a href="#landscape">Survolez le paysage</a><a href="#loclab">Faites courir les noyaux</a><a href="#top">Entraînez un réseau quantique</a><a href="#bench">Classement</a></div>
+      <div class="demos"><span>Ou jouez d'abord :</span><a href="#draw">Dessinez vos données</a><a href="#landscape">Survolez le paysage</a><a href="#loclab">Faites courir les noyaux</a><a href="#kmatrix">Regardez un noyau devenir aveugle</a><a href="#top">Entraînez un réseau quantique</a><a href="#bench">Classement</a></div>
     </div>
   </div>
 </header>
@@ -562,6 +573,21 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <p><b>Pourquoi : la concentration du noyau.</b> Quand le nombre de qubits augmente, deux entrées différentes deviennent des états quantiques presque orthogonaux. La similarité moyenne entre deux points tombe de 0,089 à 4 qubits à 0,0027 à 12, et sa variance est divisée par environ 10 tous les deux qubits. La matrice du noyau ressemble de plus en plus à l'identité, et le nombre d'exemples nécessaire pour y voir une structure grimpe au même rythme, comme l'avaient prédit Thanasilp et al. en 2022. Réduire l'échelle des entrées (le remède dit de « bande passante ») diminue la concentration mais éloigne aussi le noyau de la structure des données : ici, cela n'a pas aidé.</p>
       <p><b>Ce que ça veut dire.</b> Être adapté aux données ne suffit pas : un avantage qui demande un nombre exponentiel d'exemples n'est pas utilisable. Et l'avantage à 4 qubits est bien réel : un modèle classique doté de la même structure de Fourier que l'encodage, sans simuler le circuit, n'atteint que 0,59 contre 0,765. Prochaine étape : les noyaux quantiques projetés (Huang et al. 2021), conçus justement pour éviter cette concentration.</p>
     </div>
+    <h3 id="kmatrix">À voir : le noyau quantique oublie les distances</h3>
+    <div class="kmx" id="kmx" role="group" aria-label="Matrices de similarité de 48 points">
+      <p class="small" style="margin-top:0;font-size:15.5px;color:#D9D2C3">Les mêmes 48 points aléatoires, comparés deux à deux (une coordonnée de plus par qubit ajouté). Chaque pixel est la similarité d'une paire : clair = semblables, sombre = sans rapport. La diagonale compare chaque point à lui-même. Ajoutez des qubits et regardez la matrice de gauche s'éteindre.</p>
+      <div class="kmx-top">
+        <div class="ctl"><label for="kmxN">Qubits <output><b id="kmxNV">4</b> (2 → 14)</output></label><input type="range" id="kmxN" min="2" max="14" step="1" value="4"></div>
+        <button type="button" class="ghost" id="kmxPlay"></button>
+      </div>
+      <div class="kmx-grid">
+        <div><h4 id="kmxQt" style="color:#E3B04B"></h4><canvas id="kmxQ" aria-hidden="true"></canvas><p class="kmx-s" id="kmxQs"></p><svg id="kmxQh" aria-hidden="true"></svg></div>
+        <div><h4 id="kmxPt" style="color:#5CC8A1"></h4><canvas id="kmxP" aria-hidden="true"></canvas><p class="kmx-s" id="kmxPs"></p><svg id="kmxPh" aria-hidden="true"></svg></div>
+      </div>
+      <p class="kmx-tip" id="kmxTip" hidden></p>
+      <p class="kmx-msg" id="kmxMsg" aria-live="polite"></p>
+    </div>
+    <p class="lab-note">Le noyau quantique mesure le recouvrement de deux états quantiques. Avec n qubits, chaque état vit dans un espace de 2<sup>n</sup> dimensions : deux entrées différentes deviennent presque orthogonales, la matrice tend vers l'identité et le modèle ne peut plus généraliser. Le noyau projeté réduit d'abord chaque état à ses qubits vus un par un, puis compare ces réductions : sa matrice garde sa structure. Sa largeur de bande est fixée par l'heuristique de la médiane. Survolez ou touchez un pixel pour lire la valeur.</p>
     <h3>Nouveau résultat : les noyaux projetés échangent un problème contre un autre</h3>
     <div class="col">
       <p>Huang et ses collègues ont proposé en 2021 un remède à la concentration : au lieu de comparer des états quantiques entiers, comparer ce que voit chaque qubit (ou chaque paire de qubits) pris isolément, sa matrice densité réduite. Ces vues locales ne deviennent pas orthogonales quand on ajoute des qubits. J'ai testé les deux versions sur les mêmes données.</p>
@@ -1124,5 +1150,7 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 <script src="../arena-live.js"></script>
 <script src="../bench.js"></script>
 <script src="../locality.js"></script>
+<script src="../locality-core.js"></script>
+<script src="../kmatrix.js"></script>
 </body>
 </html>
