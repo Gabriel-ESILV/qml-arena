@@ -12,7 +12,7 @@ Three quantum models are tested against three classical ones, at equal parameter
 
 👉 **To run everything on your own machine: [MANIP.md](MANIP.md)** (step-by-step guide)
 
-![Accuracy](figures/1_precision.png)
+![Accuracy](figures/en/1_accuracy.png)
 
 *Repository figures are labelled in French; the [website](https://gabriel-esilv.github.io/qml-arena/) has English, interactive versions.*
 
@@ -62,17 +62,17 @@ All features are scaled to [0, π], one qubit per feature.
 
 ## Noise and shots
 
-![Signal](figures/3_bruit_signal.png)
+![Signal](figures/en/3_noise_signal.png)
 
 Depolarizing noise does not change the *sign* of ⟨Z⟩, it squashes it towards 0. With a perfect simulator (exact expectation), accuracy therefore looks immune to noise. On a real machine, however, ⟨Z⟩ is **estimated** from N shots, which adds an error of about 1/√N. As soon as the signal drops below that error, predictions become random. In practice, the number of shots needed grows as **1/signal²**, hence exponentially with circuit depth and error rate.
 
-![Robustness](figures/2_bruit_precision.png)
-![Shots](figures/4_shots.png)
+![Robustness](figures/en/2_noise_accuracy.png)
+![Shots](figures/en/4_shots.png)
 ![Decision boundaries](docs/img/5_boundaries.png)
 
 ## 🔥 Result on a real quantum computer
 
-![IBM Kingston](figures/8_ibm_kingston.png)
+![IBM Kingston](figures/en/8_ibm_kingston.png)
 
 On 27 Nov 2026, the re-uploading model (4 qubits, 3 layers, trained in simulation) classified 20 patients from the breast_cancer dataset on **ibm_kingston**, a 156-qubit IBM Heron r2 processor, with 1,000 shots per patient. Job IDs are in `results/hardware_ibm_kingston.json`.
 
@@ -90,7 +90,7 @@ On 27 Nov 2026, the re-uploading model (4 qubits, 3 layers, trained in simulatio
 
 ## Error mitigation (ZNE)
 
-![ZNE](figures/7_zne.png)
+![ZNE](figures/en/7_zne.png)
 
 **Principle (Temme et al., PRL 2017):** we can't reduce a processor's noise, but we can **increase** it on purpose. In simulation, p is multiplied by 1, 2 and 3; on hardware, the circuit is “folded” (U → U U† U), which triples the noise without changing the computation. We watch how the result degrades, then **extrapolate to zero noise**.
 
@@ -103,7 +103,7 @@ On hardware: `python -m qarena.hardware run --fake torino --zne` (or `--ibm --zn
 
 ## Barren plateaus: the wall of scaling up
 
-![Barren plateaus](figures/6_barren_plateaus.png)
+![Barren plateaus](figures/en/6_barren_plateaus.png)
 
 **Protocol (McClean et al., *Nature Comm.* 2018):**
 - “hardware-efficient” circuit: RY·RZ on each qubit, then a ladder of CZ;
@@ -122,7 +122,7 @@ On hardware: `python -m qarena.hardware run --fake torino --zne` (or `--ibm --zn
 
 ## 🆕 Noise-induced barren plateaus
 
-![Noise-induced barren plateaus](figures/9_noisy_plateaus_en.png)
+![Noise-induced barren plateaus](figures/en/9_noisy_plateaus.png)
 
 **Question (Wang et al., *Nature Comm.* 2021):** a local cost escapes McClean's plateau. Does it survive hardware noise?
 
@@ -156,7 +156,7 @@ python -m qarena.benchmark --quick  # quick version
 python -m qarena.plateaus           # ≈ 5 min up to 14 qubits (--max-qubits 16: ≈ 20 min)
 python -m qarena.mitigation         # ≈ 2 min: ZNE
 python -m qarena.noisy_plateaus     # ≈ 1.5 min: noise-induced barren plateaus
-python -m qarena.plots              # -> figures/*.png
+python -m qarena.plots              # -> figures/*.png (French) and figures/en/*.png (English)
 ```
 
 ### On an IBM processor

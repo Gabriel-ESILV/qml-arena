@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Arena (6 models × 5 datasets), noise and shot studies, ZNE, barren plateaus to 16 qubits, **20 patients classified on ibm_kingston** (156 qubits) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
 | 2026-12-01 | Live demos: “Draw your data” fight (6 models in JS, checked against PennyLane/scikit-learn), 3D loss landscape to 18 qubits. New result: **noise-induced barren plateaus** (variance ÷ (1 − 4p/3)⁻⁶ per layer, same on 4 and 6 qubits) |
+| 2026-12-07 | **English figures**: `python -m qarena.plots` draws every figure in French (`figures/`) and English (`figures/en/`); results files keep their labels, only the drawing is translated; French figures pixel-identical. The English README now shows only English figures. Draw arena: the projected kernel joins as a 7th model |
 | 2026-12-07 | **QML-Bench v1.1**: projected-kernel baselines (1-qubit 0.858, 2-qubit 0.886 overall) and a tuned RBF SVM with the same tuning budget (0.891), which also takes back *moons* (0.990 vs 0.985). `MANIP.md` rewritten in English for the current repository (French in `MANIP.fr.md`); `qarena` docstrings and CLI messages in English |
 | 2026-12-07 | **Kernel-matrix demo** (`#kmatrix`): 48 points, 2 → 14 qubits, the fidelity kernel matrix fades to the identity (average similarity 0.43 → 0.0018) while the projected kernel keeps its spread; play button adds qubits one by one |
 | 2026-12-06 | **Live locality demo** (`#loclab`): choose what the label depends on (1 qubit, 2 qubits, whole register) and 4–10 qubits; four kernels race from 25 to 400 examples in a Web Worker (`docs/locality-core.js`, checked against PennyLane in `tests/test_locality_js.py`) |
@@ -41,7 +42,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 ## Next session — queue (take the first item that is not blocked)
 
 1. **After 25 Dec (IBM credit):** noise-induced plateau on ibm_kingston, then first observatory point.
-2. Until then: English labels for the matplotlib figures (data keys in `results/*.csv` stay as they are).
+2. Until then: shareable demo links (the URL keeps each demo's settings).
 
 ## Waiting for resources
 

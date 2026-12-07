@@ -154,7 +154,7 @@ python -m qarena.benchmark --quick  # version rapide
 python -m qarena.plateaus           # ≈ 5 min jusqu'à 14 qubits (--max-qubits 16 : ≈ 20 min)
 python -m qarena.mitigation         # ≈ 2 min : ZNE
 python -m qarena.noisy_plateaus     # ≈ 1,5 min : barren plateaus induits par le bruit
-python -m qarena.plots              # -> figures/*.png
+python -m qarena.plots              # -> figures/*.png (français) et figures/en/*.png (anglais)
 ```
 
 ### Sur un processeur IBM
