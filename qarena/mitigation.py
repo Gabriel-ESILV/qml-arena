@@ -1,13 +1,13 @@
-"""Atténuation d'erreurs par extrapolation au bruit nul (Zero-Noise Extrapolation, ZNE).
+"""Error mitigation by Zero-Noise Extrapolation (ZNE).
 
-Idée (Temme, Bravyi & Gambetta, PRL 2017) : on ne peut pas réduire le bruit du processeur,
-mais on peut l'AUGMENTER volontairement (×1, ×2, ×3…), mesurer comment le résultat se dégrade,
-puis extrapoler la courbe jusqu'à « bruit = 0 ».
-  - en simulation : on multiplie la probabilité d'erreur p par λ ;
-  - sur le matériel : on « plie » le circuit (U → U U† U), ce qui triple le bruit sans changer le calcul.
+Idea (Temme, Bravyi & Gambetta, PRL 2017): the processor's noise cannot be reduced, but it can be
+INCREASED on purpose (×1, ×2, ×3…); measure how the result degrades, then extrapolate the curve to
+"noise = 0".
+  - in simulation: multiply the error probability p by λ;
+  - on hardware: "fold" the circuit (U → U U† U), which triples the noise without changing the computation.
 
-Le prix à payer : il faut mesurer à plusieurs niveaux de bruit (×3 mesures ici) et l'extrapolation
-AMPLIFIE l'erreur statistique. On compare donc honnêtement, à budget de mesures égal.
+The price: measuring at several noise levels (×3 shots here), and the extrapolation AMPLIFIES the
+statistical error. So the comparison is made honestly, at an equal shot budget.
 
 Usage : python -m qarena.mitigation   -> results/zne.csv
 """
@@ -25,15 +25,15 @@ SCALES = (1.0, 2.0, 3.0)
 
 
 def extrapolate(scales, values, method="richardson"):
-    """values : (n_scales, n_points). Renvoie l'estimation à λ = 0."""
+    """values: (n_scales, n_points). Returns the estimate at λ = 0."""
     s, v = np.asarray(scales, float), np.asarray(values, float)
     if method == "linear":
         coef = np.polyfit(s, v, 1)
         return coef[-1]
-    if method == "richardson":                 # polynôme passant exactement par les points
+    if method == "richardson":                 # polynomial through the points exactly
         coef = np.polyfit(s, v, len(s) - 1)
         return coef[-1]
-    if method == "exponential":                # E(λ) = A·exp(-kλ) : modèle naturel du bruit dépolarisant
+    if method == "exponential":                # E(λ) = A·exp(-kλ): the natural model of depolarizing noise
         a = np.abs(v) + 1e-9
         slope, intercept = np.polyfit(s, np.log(a), 1)
         sign = np.sign(v[0])
@@ -42,11 +42,11 @@ def extrapolate(scales, values, method="richardson"):
 
 
 def zne_signal(model, X, p, shots, method="richardson", scales=SCALES):
-    """Signal <Z> atténué par ZNE (sans le biais du modèle).
+    """<Z> signal mitigated by ZNE (without the model's bias).
 
-    Le résultat est borné à [-1, 1], la plage physique d'une valeur moyenne de Pauli :
-    sans cette borne, l'extrapolation (surtout exponentielle) explose quand le signal est
-    noyé dans le bruit de mesure (on a observé des valeurs > 100 sans borne).
+    The result is clipped to [-1, 1], the physical range of a Pauli expectation value:
+    without it, the extrapolation (exponential above all) blows up when the signal is drowned
+    in shot noise (values > 100 were observed without the clip).
     """
     vals = np.stack([model.decision_function(X, noise=min(1.0, p * s), shots=shots) - model.bias_ for s in scales])
     return np.clip(extrapolate(scales, vals, method), -1.0, 1.0)
@@ -70,7 +70,7 @@ def study(dataset="breast_cancer", levels=(0.02, 0.05, 0.1, 0.2, 0.3), shots=100
                     else:
                         method = {"ZNE linéaire": "linear", "ZNE Richardson": "richardson",
                                   "ZNE exponentielle": "exponential"}[strategy]
-                        z = zne_signal(m, Xte, p, shots, method)   # 3 niveaux × 1 000 = même budget que 3 000
+                        z = zne_signal(m, Xte, p, shots, method)   # 3 levels × 1,000 = same budget as 3,000
                     accs.append(float(((z + m.bias_ > 0).astype(int) == yte).mean()))
                     errs.append(float(np.mean(np.abs(z - ideal))))
                     sig.append(float(np.mean(np.abs(z)) / np.mean(np.abs(ideal))))

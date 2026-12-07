@@ -126,6 +126,7 @@ table.lb th { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
 table.lb td.num, table.lb th.num { text-align: right; font-variant-numeric: tabular-nums; }
 table.lb td.best { color: var(--ink); font-weight: 700; }
 table.lb td.hl { color: var(--quantum); font-weight: 700; }
+table.lb .lb-new { font-size: 11px; font-weight: 700; color: #5CC8A1; border: 1px solid #2F6B57; border-radius: 999px; padding: 1px 7px; margin-left: 4px; white-space: nowrap; }
 table.lb .lb-by { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
 table.lb a { color: inherit; }
 .pill.h { background: rgba(140,200,180,.15); color: #8CC8B4; }
@@ -828,6 +829,7 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # real pr
     <div class="col">
       <p>Everything above compares six models chosen by me. QML-Bench opens the arena: anyone can submit a model, quantum, classical or hybrid, with a pull request. A bot evaluates it with exactly the same protocol and the same folds as the baselines, and publishes the score here. No self-reported numbers.</p>
       <p>Read the overall score carefully: it includes <i>quantum_teacher</i>, a dataset built by a quantum circuit. That is why the quantum kernel leads overall (0.892) while classical models win or tie on every one of the four ordinary datasets.</p>
+      <p><b>New in v1.1: the projected kernel enters.</b> The 2-qubit projected kernel, the model that won the locality experiment above, takes fourth place overall (0.886) and scores 0.985 on <i>moons</i>. But it chooses its settings by cross-validation, and the original RBF SVM did not. So v1.1 also adds an RBF SVM tuned with exactly the same budget: it reaches 0.990 on <i>moons</i> and 0.891 overall. Tuned against tuned, the classical kernel still wins or ties on the four ordinary datasets. With 2 features, the projected kernel is in fact a clever trigonometric feature map that any laptop computes.</p>
     </div>
     <p class="small" style="color:var(--ink-2);margin:6px 0 0">Best classical · best quantum, per dataset</p>
     <div id="lbDuel"></div>

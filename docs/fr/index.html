@@ -126,6 +126,7 @@ table.lb th { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
 table.lb td.num, table.lb th.num { text-align: right; font-variant-numeric: tabular-nums; }
 table.lb td.best { color: var(--ink); font-weight: 700; }
 table.lb td.hl { color: var(--quantum); font-weight: 700; }
+table.lb .lb-new { font-size: 11px; font-weight: 700; color: #5CC8A1; border: 1px solid #2F6B57; border-radius: 999px; padding: 1px 7px; margin-left: 4px; white-space: nowrap; }
 table.lb .lb-by { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
 table.lb a { color: inherit; }
 .pill.h { background: rgba(140,200,180,.15); color: #8CC8B4; }
@@ -828,6 +829,7 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # vrai pr
     <div class="col">
       <p>Tout ce qui précède compare six modèles choisis par moi. QML-Bench ouvre l'arène : n'importe qui peut soumettre un modèle, quantique, classique ou hybride, par une pull request. Un robot l'évalue avec exactement le même protocole et les mêmes plis que les modèles de référence, et publie le score ici. Aucun chiffre auto-déclaré.</p>
       <p>Lisez le score global avec attention : il inclut <i>quantum_teacher</i>, un jeu de données fabriqué par un circuit quantique. C'est pour cela que le noyau quantique mène au global (0,892), alors que les modèles classiques gagnent ou égalisent sur chacun des quatre jeux ordinaires.</p>
+      <p><b>Nouveau en v1.1 : le noyau projeté entre en lice.</b> Le noyau projeté à 2 qubits, celui qui a gagné l'expérience sur la localité plus haut, prend la quatrième place au global (0,886) et atteint 0,985 sur <i>moons</i>. Mais il choisit ses réglages par validation croisée, ce que le SVM RBF d'origine ne faisait pas. La v1.1 ajoute donc aussi un SVM RBF réglé avec exactement le même budget : il atteint 0,990 sur <i>moons</i> et 0,891 au global. À réglage égal, le noyau classique gagne ou égalise toujours sur les quatre jeux ordinaires. Avec 2 variables, le noyau projeté n'est en fait qu'une astucieuse transformation trigonométrique, que n'importe quel ordinateur portable calcule.</p>
     </div>
     <p class="small" style="color:var(--ink-2);margin:6px 0 0">Meilleur classique · meilleur quantique, par jeu de données</p>
     <div id="lbDuel"></div>

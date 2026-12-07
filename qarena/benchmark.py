@@ -2,12 +2,12 @@
 
 Usage :
     python -m qarena.benchmark                 # tout (≈ quelques minutes sur un portable)
-    python -m qarena.benchmark --quick         # version rapide pour vérifier l'installation
+    python -m qarena.benchmark --quick         # quick version to check the installation
 
 Sorties dans results/ :
-    accuracy.csv  : précision moyenne ± écart-type (validation croisée stratifiée 5 plis) par dataset et modèle
-    noise.csv     : précision des modèles quantiques en fonction du bruit dépolarisant
-    shots.csv     : précision en fonction du nombre de mesures (shots)
+    accuracy.csv  : mean accuracy ± std (stratified 5-fold cross-validation) per dataset and model
+    noise.csv     : accuracy of the quantum models versus depolarizing noise
+    shots.csv     : accuracy versus number of measurements (shots)
 """
 import argparse
 import csv
@@ -27,11 +27,11 @@ LAYERS = 3
 
 
 def matched_mlp(n_features, target_params, seed=0):
-    """MLP à 1 couche cachée dont le nombre de paramètres ≈ celui du modèle quantique.
+    """One-hidden-layer MLP whose number of parameters ≈ that of the quantum model.
 
-    L'optimiseur et l'activation sont choisis par validation croisée interne : un petit MLP
-    entraîné avec Adam reste souvent bloqué (ex. 41 % sur circles), ce qui fausserait la comparaison.
-    La CAPACITÉ (nombre de paramètres) reste, elle, fixée au budget du modèle quantique.
+    The optimizer and activation are chosen by inner cross-validation: a small MLP trained with
+    Adam often gets stuck (e.g. 41% on circles), which would bias the comparison.
+    The CAPACITY (number of parameters) stays fixed at the quantum model's budget.
     """
     h = max(2, round((target_params - 1) / (n_features + 2)))
     grid = GridSearchCV(MLPClassifier((h,), max_iter=5000, random_state=seed),
@@ -82,11 +82,11 @@ NOISE_SHOTS = 1000      # nombre de mesures par point, ordre de grandeur d'un jo
 
 
 def noise_study(datasets=("moons", "breast_cancer"), quick=False, out_dir="results"):
-    """Entraîné en simulation parfaite, évalué sur un processeur bruité AVEC un nombre fini de mesures.
+    """Trained in perfect simulation, evaluated on a noisy processor WITH a finite number of shots.
 
-    Le bruit dépolarisant écrase le signal <Z> vers 0 sans changer son signe : avec une espérance
-    exacte, la précision ne bouge presque pas. Sur une vraie machine, <Z> est estimé avec N mesures
-    (erreur ~ 1/sqrt(N)) : quand le signal devient plus petit que cette erreur, les prédictions
+    Depolarizing noise squashes the <Z> signal towards 0 without changing its sign: with an exact
+    expectation, accuracy barely moves. On a real machine, <Z> is estimated with N shots
+    (error ~ 1/sqrt(N)): once the signal is smaller than that error, the predictions
     deviennent du hasard. On mesure donc aussi l'amplitude moyenne du signal |<Z>|.
     """
     rows = []

@@ -37,6 +37,13 @@ from sklearn.model_selection import StratifiedKFold
 from .datasets import DATASETS
 
 PROTOCOL = "1.0"
+# Leaderboard release. Minor versions add baselines or datasets-free features without changing the protocol,
+# so every score stays comparable; a protocol change bumps PROTOCOL and re-evaluates everything.
+VERSION = "1.1"
+CHANGELOG = [
+    ("1.1", "2026-12-07", "Three new baselines: projected quantum kernels on 1-qubit and on 1- and 2-qubit reduced states (Huang et al. 2021), and a tuned RBF SVM with the same tuning budget, so tuned quantum and tuned classical kernels are compared fairly."),
+    ("1.0", "2026-12-02", "Six baselines: quantum kernel (IQP), VQC, data re-uploading, RBF SVM, matched MLP, logistic regression."),
+]
 FOLDS = 5
 SEED = 0
 FOLD_TIMEOUT = 600
@@ -129,11 +136,11 @@ def leaderboard(out_json=os.path.join(ROOT, "docs", "data", "leaderboard.json"),
             sc = [e["datasets"][ds]["accuracy"] for e in entries if e["meta"]["family"] == fam and ds in e["datasets"]]
             if sc:
                 best.setdefault(ds, {})[fam] = max(sc)
-    data = {"protocol": PROTOCOL, "folds": FOLDS, "datasets": names, "generated_at": time.strftime("%Y-%m-%d"),
+    data = {"version": VERSION, "changelog": [{"version": v, "date": d, "note": n} for v, d, n in CHANGELOG], "protocol": PROTOCOL, "folds": FOLDS, "datasets": names, "generated_at": time.strftime("%Y-%m-%d"),
             "entries": entries, "best": best, "stale": stale}
     os.makedirs(os.path.dirname(out_json), exist_ok=True)
     json.dump(data, open(out_json, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-    lines = [f"# QML-Bench leaderboard (protocol v{PROTOCOL})", "",
+    lines = [f"# QML-Bench v{VERSION} leaderboard (protocol v{PROTOCOL})", "",
              "Stratified 5-fold cross-validation, same folds for every model. Mean test accuracy. "
              "Submit your own model: see [submissions/README.md](submissions/README.md).", "",
              "| # | Model | Family | Author | " + " | ".join(names) + " | Overall |",
@@ -143,6 +150,7 @@ def leaderboard(out_json=os.path.join(ROOT, "docs", "data", "leaderboard.json"),
         lines.append(f"| {i} | {e['meta']['name']} | {e['meta']['family']} | {e['meta']['author']} | " + " | ".join(cells) + f" | **{e['overall']:.3f}** |")
     if stale:
         lines += ["", f"Waiting for evaluation: {', '.join(stale)}"]
+    lines += ["", "## Versions", ""] + [f"- **v{v}** ({d}): {n}" for v, d, n in CHANGELOG]
     open(out_md, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print(f"-> {out_json}\n-> {out_md}  ({len(entries)} ranked, {len(stale)} waiting)")
     return data

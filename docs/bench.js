@@ -7,11 +7,11 @@
   const T = EN ? { model: "Model", by: "by", overall: "Overall", fam: { quantum: "quantum", classical: "classical", hybrid: "hybrid" },
                    ds: { moons: "Moons", circles: "Circles", iris_hard: "Iris (hard)", breast_cancer: "Breast cancer", quantum_teacher: "Quantum data" },
                    fail: "The leaderboard loads from the published site. Open it on GitHub Pages, or see LEADERBOARD.md in the repository.",
-                   upd: (d, n) => `Protocol v1.0 · ${n} models · updated ${d}`, waiting: (s) => `Waiting for evaluation: ${s}` }
+                   upd: (v, p, d, n) => `QML-Bench v${v} · protocol v${p} · ${n} models · updated ${d}`, isNew: "new", waiting: (s) => `Waiting for evaluation: ${s}` }
                : { model: "Modèle", by: "par", overall: "Global", fam: { quantum: "quantique", classical: "classique", hybrid: "hybride" },
                    ds: { moons: "Lunes", circles: "Cercles", iris_hard: "Iris (difficile)", breast_cancer: "Cancer du sein", quantum_teacher: "Données quantiques" },
                    fail: "Le classement se charge depuis le site publié. Ouvrez-le sur GitHub Pages, ou consultez LEADERBOARD.md dans le dépôt.",
-                   upd: (d, n) => `Protocole v1.0 · ${n} modèles · mis à jour le ${d}`, waiting: (s) => `En attente d'évaluation : ${s}` };
+                   upd: (v, p, d, n) => `QML-Bench v${v} · protocole v${p} · ${n} modèles · mis à jour le ${d}`, isNew: "nouveau", waiting: (s) => `En attente d'évaluation : ${s}` };
   const f3 = (v) => v.toLocaleString(LOC, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const url = box.dataset.src;
@@ -26,10 +26,10 @@
         return `<td class="num${r.accuracy === top[d] ? " best" : ""}" title="± ${f3(r.std)}">${f3(r.accuracy)}</td>`;
       }).join("");
       const name = e.meta.url ? `<a href="${esc(e.meta.url)}">${esc(e.meta.name)}</a>` : esc(e.meta.name);
-      return `<tr><td>${i + 1}</td><td><span class="pill ${fam === "quantum" ? "q" : fam === "classical" ? "c" : "h"}">${T.fam[fam]}</span> <b>${name}</b><span class="lb-by">${T.by} ${esc(e.meta.author)}</span></td>${cells}<td class="num hl">${f3(e.overall)}</td></tr>`;
+      return `<tr><td>${i + 1}</td><td><span class="pill ${fam === "quantum" ? "q" : fam === "classical" ? "c" : "h"}">${T.fam[fam]}</span> <b>${name}</b>${e.meta.since && e.meta.since === data.version ? ` <span class="lb-new">${T.isNew} v${esc(data.version)}</span>` : ""}<span class="lb-by">${T.by} ${esc(e.meta.author)}</span></td>${cells}<td class="num hl">${f3(e.overall)}</td></tr>`;
     }).join("");
     box.innerHTML = `<table class="lb"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
-    document.getElementById("lbMeta").textContent = T.upd(data.generated_at, data.entries.length) + (data.stale.length ? ` · ${T.waiting(data.stale.join(", "))}` : "");
+    document.getElementById("lbMeta").textContent = T.upd(data.version || "1.0", data.protocol, data.generated_at, data.entries.length) + (data.stale.length ? ` · ${T.waiting(data.stale.join(", "))}` : "");
     // best quantum vs best classical, per dataset
     document.getElementById("lbDuel").innerHTML = ds.map((d) => {
       const b = data.best[d] || {}, q = b.quantum ?? 0, c = b.classical ?? 0, w = Math.abs(q - c) < 0.01 ? "tie" : q > c ? "q" : "c";

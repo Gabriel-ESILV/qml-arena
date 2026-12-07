@@ -1,4 +1,17 @@
 {
+ "version": "1.1",
+ "changelog": [
+  {
+   "version": "1.1",
+   "date": "2026-12-07",
+   "note": "Three new baselines: projected quantum kernels on 1-qubit and on 1- and 2-qubit reduced states (Huang et al. 2021), and a tuned RBF SVM with the same tuning budget, so tuned quantum and tuned classical kernels are compared fairly."
+  },
+  {
+   "version": "1.0",
+   "date": "2026-12-02",
+   "note": "Six baselines: quantum kernel (IQP), VQC, data re-uploading, RBF SVM, matched MLP, logistic regression."
+  }
+ ],
  "protocol": "1.0",
  "folds": 5,
  "datasets": [
@@ -8,7 +21,7 @@
   "breast_cancer",
   "quantum_teacher"
  ],
- "generated_at": "2026-12-02",
+ "generated_at": "2026-12-07",
  "entries": [
   {
    "slug": "quantum-kernel",
@@ -61,6 +74,57 @@
    "sha256": "1953f8063192f67c8c3b654130e743526522a6e7a9f8dcc2d9213e17f441efef"
   },
   {
+   "slug": "rbf-svm-tuned",
+   "meta": {
+    "name": "RBF SVM, tuned",
+    "author": "qml-arena baselines",
+    "family": "classical",
+    "description": "RBF SVM with C and gamma chosen by inner 3-fold CV (same budget as the projected kernels).",
+    "url": "https://github.com/Gabriel-ESILV/qml-arena",
+    "since": "1.1"
+   },
+   "overall": 0.8914,
+   "datasets": {
+    "moons": {
+     "accuracy": 0.99,
+     "std": 0.0122,
+     "fit_seconds": 0.06,
+     "params": 41,
+     "qubits": 2
+    },
+    "circles": {
+     "accuracy": 1.0,
+     "std": 0.0,
+     "fit_seconds": 0.056,
+     "params": 75,
+     "qubits": 2
+    },
+    "iris_hard": {
+     "accuracy": 0.93,
+     "std": 0.04,
+     "fit_seconds": 0.04,
+     "params": 44,
+     "qubits": 4
+    },
+    "breast_cancer": {
+     "accuracy": 0.952,
+     "std": 0.0204,
+     "fit_seconds": 0.055,
+     "params": 74,
+     "qubits": 4
+    },
+    "quantum_teacher": {
+     "accuracy": 0.585,
+     "std": 0.0539,
+     "fit_seconds": 0.07,
+     "params": 145,
+     "qubits": 4
+    }
+   },
+   "evaluated_at": "2026-12-07T09:33:55Z",
+   "sha256": "143824bc8d46894b47e3072f75fd1e9115ef2040f8f9fc252494b7eaa2edd3af"
+  },
+  {
    "slug": "rbf-svm",
    "meta": {
     "name": "RBF SVM",
@@ -109,6 +173,57 @@
    },
    "evaluated_at": "2026-12-02T16:53:19Z",
    "sha256": "4723fa7f77df5b2a54a1b404852eaff1e60b5fe3760de96f7a18bd88d1a273fe"
+  },
+  {
+   "slug": "projected-kernel-2q",
+   "meta": {
+    "name": "Projected kernel, 2-qubit",
+    "author": "qml-arena baselines",
+    "family": "quantum",
+    "description": "IQP feature map, then an RBF SVM on the 1- and 2-qubit reduced states (Pauli expectations) (Huang et al. 2021). C and gamma chosen by inner 3-fold CV.",
+    "url": "https://github.com/Gabriel-ESILV/qml-arena",
+    "since": "1.1"
+   },
+   "overall": 0.8864,
+   "datasets": {
+    "moons": {
+     "accuracy": 0.985,
+     "std": 0.02,
+     "fit_seconds": 0.063,
+     "params": 91,
+     "qubits": 2
+    },
+    "circles": {
+     "accuracy": 0.99,
+     "std": 0.0122,
+     "fit_seconds": 0.065,
+     "params": 50,
+     "qubits": 2
+    },
+    "iris_hard": {
+     "accuracy": 0.91,
+     "std": 0.049,
+     "fit_seconds": 0.047,
+     "params": 73,
+     "qubits": 4
+    },
+    "breast_cancer": {
+     "accuracy": 0.892,
+     "std": 0.0349,
+     "fit_seconds": 0.064,
+     "params": 131,
+     "qubits": 4
+    },
+    "quantum_teacher": {
+     "accuracy": 0.655,
+     "std": 0.0696,
+     "fit_seconds": 0.063,
+     "params": 154,
+     "qubits": 4
+    }
+   },
+   "evaluated_at": "2026-12-07T09:33:33Z",
+   "sha256": "03a00375581689c0a5c862cca359a134bfa8ab71450b59d97118f22b4371de4d"
   },
   {
    "slug": "matched-mlp",
@@ -209,6 +324,57 @@
    },
    "evaluated_at": "2026-12-02T16:55:21Z",
    "sha256": "3dac9b54b3738d57717c724e12b6420098722b7620b870b67096b24b7ee26130"
+  },
+  {
+   "slug": "projected-kernel-1q",
+   "meta": {
+    "name": "Projected kernel, 1-qubit",
+    "author": "qml-arena baselines",
+    "family": "quantum",
+    "description": "IQP feature map, then an RBF SVM on the 1-qubit reduced states (Bloch vectors) (Huang et al. 2021). C and gamma chosen by inner 3-fold CV.",
+    "url": "https://github.com/Gabriel-ESILV/qml-arena",
+    "since": "1.1"
+   },
+   "overall": 0.8582,
+   "datasets": {
+    "moons": {
+     "accuracy": 0.98,
+     "std": 0.0187,
+     "fit_seconds": 0.062,
+     "params": 44,
+     "qubits": 2
+    },
+    "circles": {
+     "accuracy": 0.975,
+     "std": 0.0224,
+     "fit_seconds": 0.055,
+     "params": 58,
+     "qubits": 2
+    },
+    "iris_hard": {
+     "accuracy": 0.87,
+     "std": 0.0678,
+     "fit_seconds": 0.05,
+     "params": 41,
+     "qubits": 4
+    },
+    "breast_cancer": {
+     "accuracy": 0.876,
+     "std": 0.032,
+     "fit_seconds": 0.092,
+     "params": 104,
+     "qubits": 4
+    },
+    "quantum_teacher": {
+     "accuracy": 0.59,
+     "std": 0.0735,
+     "fit_seconds": 0.067,
+     "params": 151,
+     "qubits": 4
+    }
+   },
+   "evaluated_at": "2026-12-07T09:33:31Z",
+   "sha256": "74da8562706169d176a188b8bb229dff22b3d8ac61b9626724709d05a05559e3"
   },
   {
    "slug": "vqc",
@@ -313,8 +479,8 @@
  ],
  "best": {
   "moons": {
-   "quantum": 0.895,
-   "classical": 0.96
+   "quantum": 0.985,
+   "classical": 0.99
   },
   "circles": {
    "quantum": 1.0,
@@ -326,7 +492,7 @@
   },
   "breast_cancer": {
    "quantum": 0.928,
-   "classical": 0.948
+   "classical": 0.952
   },
   "quantum_teacher": {
    "quantum": 0.765,

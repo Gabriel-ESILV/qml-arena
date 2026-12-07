@@ -1,15 +1,15 @@
-"""Exécuter un modèle entraîné sur un VRAI processeur quantique IBM (ou sa réplique bruitée).
+"""Run a trained model on a REAL IBM quantum processor (or its noisy replica).
 
-1) Entraîner en simulation et sauvegarder les poids :
+1) Train in simulation and save the weights:
        python -m qarena.hardware train --out modele.npz
-2a) Tester hors ligne sur une réplique d'un processeur IBM (modèle de bruit réel, calibrations publiées) :
+2a) Test offline on a replica of an IBM processor (real noise model, published calibrations):
        python -m qarena.hardware run --model modele.npz --fake torino --n 30
-    Ajouter --zne pour l'atténuation d'erreurs (circuits pliés ×1, ×3, ×5 puis extrapolation).
-2b) Lancer sur le vrai matériel (compte gratuit IBM Quantum Platform, ~10 min de QPU / mois) :
+    Add --zne for error mitigation (circuits folded ×1, ×3, ×5, then extrapolation).
+2b) Run on the real hardware (free IBM Quantum Platform account, ~10 min of QPU per month):
        python -m qarena.hardware save-token VOTRE_CLE_API --instance "crn:v1:..."   # une seule fois
        python -m qarena.hardware run --model modele.npz --ibm --n 20
 
-Dépendances : pip install pennylane-qiskit qiskit-ibm-runtime qiskit-aer
+Dependencies: pip install pennylane-qiskit qiskit-ibm-runtime qiskit-aer
 """
 import argparse
 import json
@@ -38,7 +38,7 @@ def train(dataset="breast_cancer", layers=3, out="modele.npz"):
     acc = float((m.predict(Xte) == yte).mean())
     np.savez(out, weights=np.asarray(m.weights_), bias=float(m.bias_), layers=layers,
              n_qubits=m.n_qubits_, dataset=dataset, sim_accuracy=acc)
-    print(f"Modèle entraîné ({dataset}) : précision simulateur parfait = {acc:.3f} -> {out}")
+    print(f"Model trained ({dataset}): perfect-simulator accuracy = {acc:.3f} -> {out}")
 
 
 def _backend(fake=None, ibm=False):
@@ -46,13 +46,13 @@ def _backend(fake=None, ibm=False):
         import qiskit_ibm_runtime.fake_provider as fp
         return getattr(fp, FAKES[fake])()
     from qiskit_ibm_runtime import QiskitRuntimeService
-    service = QiskitRuntimeService()           # utilise le token sauvegardé par `save-token`
+    service = QiskitRuntimeService()           # uses the token saved by `save-token`
     return service.least_busy(operational=True, simulator=False, min_num_qubits=5)
 
 
 def run(model="modele.npz", n=20, shots=1000, fake=None, ibm=False, seed=0, zne=False):
     if not (fake or ibm):
-        raise SystemExit("préciser --fake <nom> ou --ibm")
+        raise SystemExit("specify --fake <name> or --ibm")
     d = np.load(model, allow_pickle=False)
     m = ReUploading(n_layers=int(d["layers"]))
     m.n_qubits_, m.weights_, m.bias_ = int(d["n_qubits"]), pnp.array(d["weights"]), float(d["bias"])
@@ -83,7 +83,7 @@ def run(model="modele.npz", n=20, shots=1000, fake=None, ibm=False, seed=0, zne=
 
 
 def build_isa_circuits(m, X, backend, scales):
-    """Convertit chaque point (et chaque niveau de bruit ZNE) en circuit Qiskit compilé pour le processeur."""
+    """Convert every point (and every ZNE noise level) into a Qiskit circuit compiled for the processor."""
     from pennylane_qiskit.converter import circuit_to_qiskit
     from qiskit.quantum_info import SparsePauliOp
     from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
@@ -96,12 +96,12 @@ def build_isa_circuits(m, X, backend, scales):
         return qml.expval(qml.PauliZ(0))
 
     pm = generate_preset_pass_manager(optimization_level=1, backend=backend)
-    obs = SparsePauliOp("I" * (m.n_qubits_ - 1) + "Z")      # Z sur le qubit 0 (Qiskit lit de droite à gauche)
+    obs = SparsePauliOp("I" * (m.n_qubits_ - 1) + "Z")      # Z on qubit 0 (Qiskit reads right to left)
     pubs = []
     for scale in scales:
         for x in X:
             tape = qml.workflow.construct_tape(circ)(pnp.array(x, requires_grad=False))
-            if scale > 1:                                   # pliage U (U† U)^k : bruit ×scale, même calcul
+            if scale > 1:                                   # folding U (U† U)^k: noise ×scale, same computation
                 (tape,), _ = qml.noise.fold_global(tape, scale)
             (tape,), _ = qml.transforms.decompose(tape, gate_set={"RX", "RY", "RZ", "CNOT"})
             qc = circuit_to_qiskit(tape, m.n_qubits_, diagonalize=False, measure=False)
@@ -111,18 +111,18 @@ def build_isa_circuits(m, X, backend, scales):
 
 
 def run_batched(m, X, backend, shots, scales=(1,)):
-    """Envoie TOUS les circuits dans un seul job EstimatorV2 (un seul passage en file, coût fixe payé une fois)."""
+    """Send ALL circuits in a single EstimatorV2 job (one pass through the queue, fixed cost paid once)."""
     from qiskit_ibm_runtime import EstimatorV2
     pubs = build_isa_circuits(m, X, backend, scales)
     job = EstimatorV2(mode=backend).run(pubs, precision=1 / np.sqrt(shots))
-    print(f"Job envoyé : {job.job_id()} — {len(pubs)} circuits. En attente du résultat…", flush=True)
+    print(f"Job sent: {job.job_id()} — {len(pubs)} circuits. Waiting for the result…", flush=True)
     result = job.result()
     evs = np.array([float(np.ravel(r.data.evs)[0]) for r in result])
     return evs.reshape(len(scales), len(X))
 
 
 def recover(model="modele.npz", n=20, seed=0, backend_name="ibm_kingston"):
-    """Récupère les résultats de jobs « un point = un job » déjà terminés chez IBM (ancienne version du script)."""
+    """Recover the results of finished "one point = one job" IBM jobs (older version of the script)."""
     from qiskit_ibm_runtime import QiskitRuntimeService
     d = np.load(model, allow_pickle=False)
     m = ReUploading(n_layers=int(d["layers"]))
@@ -136,7 +136,7 @@ def recover(model="modele.npz", n=20, seed=0, backend_name="ibm_kingston"):
             if str(j.status()) in ("DONE", "JobStatus.DONE")]
     jobs.sort(key=lambda j: j.creation_date)
     if not jobs:
-        raise SystemExit(f"Aucun job terminé trouvé sur {backend_name}.")
+        raise SystemExit(f"No finished job found on {backend_name}.")
     jobs = jobs[: len(yte)]
     out = []
     for j in jobs:
@@ -170,15 +170,15 @@ def _summary(name, yte, shots, out, ideal, bias, elapsed, label):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="Modèle quantique sur matériel IBM")
+    p = argparse.ArgumentParser(description="Quantum model on IBM hardware")
     sub = p.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("train"); t.add_argument("--dataset", default="breast_cancer"); t.add_argument("--out", default="modele.npz")
     r = sub.add_parser("run")
     r.add_argument("--model", default="modele.npz"); r.add_argument("--n", type=int, default=20)
     r.add_argument("--shots", type=int, default=1000)
     r.add_argument("--fake", choices=list(FAKES)); r.add_argument("--ibm", action="store_true")
-    r.add_argument("--zne", action="store_true", help="ajoute l'atténuation d'erreurs ZNE (×4 circuits)")
-    rc = sub.add_parser("recover", help="récupère les jobs déjà terminés chez IBM")
+    r.add_argument("--zne", action="store_true", help="add ZNE error mitigation (×4 circuits)")
+    rc = sub.add_parser("recover", help="recover jobs already finished at IBM")
     rc.add_argument("--model", default="modele.npz"); rc.add_argument("--n", type=int, default=20)
     rc.add_argument("--backend", default="ibm_kingston")
     s = sub.add_parser("save-token"); s.add_argument("token")
@@ -195,7 +195,7 @@ def main(argv=None):
         kw = {"instance": a.instance} if a.instance else {}
         QiskitRuntimeService.save_account(channel="ibm_quantum_platform", token=a.token,
                                           overwrite=True, set_as_default=True, **kw)
-        print("Token sauvegardé.")
+        print("Token saved.")
 
 
 if __name__ == "__main__":

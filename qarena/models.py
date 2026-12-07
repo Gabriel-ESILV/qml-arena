@@ -1,12 +1,12 @@
-"""Classifieurs quantiques (PennyLane) avec une API façon scikit-learn.
+"""Quantum classifiers (PennyLane) with a scikit-learn-style API.
 
-Trois familles, les plus étudiées dans la littérature QML :
-  - VQC              : encodage d'angles + couches intriquées entraînables (Schuld et al. 2020)
-  - ReUploading      : les données sont ré-injectées à chaque couche (Pérez-Salinas et al. 2020),
-                       ce qui augmente l'expressivité (série de Fourier plus riche)
-  - QuantumKernelSVM : noyau de fidélité |<φ(x')|φ(x)>|² (Havlíček et al. 2019) + SVM classique
+The three families most studied in the QML literature:
+  - VQC              : angle encoding + trainable entangling layers (Schuld et al. 2020)
+  - ReUploading      : the data are re-injected at every layer (Pérez-Salinas et al. 2020),
+                       which increases expressivity (richer Fourier series)
+  - QuantumKernelSVM : fidelity kernel |<φ(x')|φ(x)>|² (Havlíček et al. 2019) + classical SVM
 
-Les étiquettes sont attendues en {0, 1}. Les données doivent être mises à l'échelle dans [0, π].
+Labels are expected in {0, 1}. Data must be scaled to [0, π].
 """
 import time
 
@@ -18,7 +18,7 @@ from sklearn.svm import SVC
 
 
 def depolarize(n_qubits, p):
-    """Bruit dépolarisant appliqué à tous les qubits (modèle simple d'un processeur NISQ)."""
+    """Depolarizing noise on every qubit (a simple model of a NISQ processor)."""
     if p > 0:
         for w in range(n_qubits):
             qml.DepolarizingChannel(p, wires=w)
@@ -30,13 +30,13 @@ def make_device(n_qubits, noise=0.0, shots=None):
 
 
 class _VariationalBase(BaseEstimator, ClassifierMixin):
-    """Entraînement commun : sortie <Z0> + biais, perte quadratique sur des cibles ±1, Adam."""
+    """Shared training: output <Z0> + bias, squared loss on ±1 targets, Adam."""
 
     def __init__(self, n_layers=3, steps=80, lr=0.1, seed=0, noise=0.0, shots=None):
         self.n_layers, self.steps, self.lr, self.seed = n_layers, steps, lr, seed
         self.noise, self.shots = noise, shots
 
-    # à définir : _weight_shape(), _circuit(weights, x, noise)
+    # to define: _weight_shape(), _circuit(weights, x, noise)
     def _qnode(self, noise=0.0, shots=None):
         dev = make_device(self.n_qubits_, noise, shots)
 
@@ -98,10 +98,10 @@ class VQC(_VariationalBase):
 
 
 class ReUploading(_VariationalBase):
-    """Data re-uploading : à chaque couche, RY(s·x) avec échelle s entraînable, puis Rot + anneau de CNOT."""
+    """Data re-uploading: at every layer, RY(s·x) with a trainable scale s, then Rot + a CNOT ring."""
 
     def _weight_shape(self):
-        return (self.n_layers, self.n_qubits_, 4)      # 1 échelle + 3 angles de Rot par qubit et par couche
+        return (self.n_layers, self.n_qubits_, 4)      # 1 scale + 3 Rot angles per qubit and per layer
 
     def _circuit(self, weights, x, noise):
         nq = self.n_qubits_
@@ -116,7 +116,7 @@ class ReUploading(_VariationalBase):
 
 
 class QuantumKernelSVM(BaseEstimator, ClassifierMixin):
-    """SVM sur noyau quantique de fidélité, encodage IQP (difficile à simuler classiquement à grande échelle)."""
+    """SVM on the fidelity quantum kernel, IQP encoding (hard to simulate classically at scale)."""
 
     def __init__(self, n_repeats=2, C=1.0, noise=0.0):
         self.n_repeats, self.C, self.noise = n_repeats, C, noise

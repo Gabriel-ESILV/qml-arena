@@ -1,19 +1,19 @@
-"""Barren plateaus : la variance du gradient s'effondre-t-elle quand on ajoute des qubits ?
+"""Barren plateaus: does the gradient variance collapse as qubits are added?
 
-Protocole (McClean et al., Nature Comm. 2018 ; Cerezo et al., Nature Comm. 2021) :
-  - circuit « hardware-efficient » : couches de RY·RZ sur chaque qubit + échelle de CZ ;
-  - S initialisations aléatoires des paramètres ;
-  - dérivée exacte ∂C/∂θ₁ par la règle du décalage de paramètre (parameter-shift) ;
-  - on trace Var[∂C/∂θ₁] en fonction du nombre de qubits n.
-Si Var ∝ b^(-n), l'entraînement demande un nombre de mesures exponentiel : c'est un barren plateau.
+Protocol (McClean et al., Nature Comm. 2018; Cerezo et al., Nature Comm. 2021):
+  - "hardware-efficient" circuit: layers of RY·RZ on every qubit + a CZ ladder;
+  - S random parameter initialisations;
+  - exact derivative ∂C/∂θ₁ by the parameter-shift rule;
+  - plot Var[∂C/∂θ₁] against the number of qubits n.
+If Var ∝ b^(-n), training needs an exponential number of shots: that is a barren plateau.
 
-Quatre configurations comparées :
-  1. coût GLOBAL (projecteur |0…0⟩), circuit PROFOND (L = n), init uniforme   -> plateau attendu
-  2. coût LOCAL (Z sur le qubit 0),   circuit PROFOND (L = n), init uniforme  -> plateau aussi (profondeur)
-  3. coût LOCAL,                       circuit PEU PROFOND (L = 2)             -> pas de plateau (Cerezo 2021)
-  4. coût GLOBAL, PROFOND, init « petits angles » (σ = 0.1)                   -> atténué (stratégie d'init)
+Four configurations compared:
+  1. GLOBAL cost (projector |0…0⟩), DEEP circuit (L = n), uniform init  -> plateau expected
+  2. LOCAL cost (Z on qubit 0),      DEEP circuit (L = n), uniform init  -> plateau too (depth)
+  3. LOCAL cost,                      SHALLOW circuit (L = 2)              -> no plateau (Cerezo 2021)
+  4. GLOBAL cost, DEEP, "small angles" init (σ = 0.1)                    -> mitigated (init strategy)
 
-Usage : python -m qarena.plateaus [--max-qubits 14] [--samples 200]
+Usage: python -m qarena.plateaus [--max-qubits 14] [--samples 200]
 """
 import argparse
 import csv
@@ -64,7 +64,7 @@ def gradient_samples(n, cfg, samples=200, seed=0, chunk=25):
         theta = rng.normal(0, 0.1, (samples, L, n, 2))
     circ = make_circuit(n, L, cfg["cost"])
     grads = []
-    for start in range(0, samples, chunk):          # par paquets : mémoire maîtrisée à 14+ qubits
+    for start in range(0, samples, chunk):          # in chunks: bounded memory at 14+ qubits
         t = theta[start:start + chunk]
         plus, minus = t.copy(), t.copy()
         plus[:, 0, 0, 0] += np.pi / 2
@@ -74,7 +74,7 @@ def gradient_samples(n, cfg, samples=200, seed=0, chunk=25):
 
 
 def fit_decay(ns, variances):
-    """Ajuste log(Var) = a - n·log(b) et renvoie b (facteur de décroissance par qubit ajouté)."""
+    """Fit log(Var) = a - n·log(b) and return b (decay factor per added qubit)."""
     ns, v = np.asarray(ns, float), np.asarray(variances, float)
     mask = v > 0
     slope, _ = np.polyfit(ns[mask], np.log(v[mask]), 1)
@@ -82,7 +82,7 @@ def fit_decay(ns, variances):
 
 
 def run(max_qubits=14, samples=200, out_dir="results"):
-    """Écrit chaque mesure dès qu'elle est prête : un calcul interrompu garde ses résultats."""
+    """Write each measurement as soon as it is ready: an interrupted run keeps its results."""
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "plateaus.csv")
     fields = ["configuration", "qubits", "variance_gradient", "gradient_moyen_abs", "echantillons", "temps_s"]
@@ -90,7 +90,7 @@ def run(max_qubits=14, samples=200, out_dir="results"):
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
-        for n in range(2, max_qubits + 1, 2):            # qubits en boucle externe : courbes complètes tôt
+        for n in range(2, max_qubits + 1, 2):            # qubits in the outer loop: complete curves early
             for name, cfg in CONFIGS.items():
                 t0 = time.perf_counter()
                 g = gradient_samples(n, cfg, samples)
@@ -103,7 +103,7 @@ def run(max_qubits=14, samples=200, out_dir="results"):
     for name in CONFIGS:
         sub = [r for r in rows if r["configuration"] == name]
         b = fit_decay([r["qubits"] for r in sub], [r["variance_gradient"] for r in sub])
-        print(f"  {name:<45} variance divisée par {b:.2f} à chaque qubit ajouté")
+        print(f"  {name:<45} variance divided by {b:.2f} per added qubit")
     return rows
 
 

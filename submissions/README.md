@@ -15,6 +15,13 @@ QML-Bench is an open leaderboard: quantum, classical or hybrid models, evaluated
    ```
 4. Open a pull request with only your folder (do not commit `results.json`). The CI evaluates it and prints your scores in the job summary. Once merged, the bot publishes it on the leaderboard.
 
+## Leaderboard versions
+
+- **v1.1** (2026-12-07): three new baselines, the projected quantum kernels on 1-qubit and on 1- and 2-qubit reduced states (Huang et al. 2021), and an RBF SVM tuned with the same budget (inner 3-fold CV on C and gamma), so tuned quantum and tuned classical kernels are compared fairly. Protocol unchanged: every score stays comparable.
+- **v1.0** (2026-12-02): six baselines.
+
+A minor version adds baselines; a new protocol version re-evaluates everything.
+
 ## Protocol v1.0
 
 | | |

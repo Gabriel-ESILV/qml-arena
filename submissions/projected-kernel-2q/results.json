@@ -1,0 +1,54 @@
+{
+  "slug": "projected-kernel-2q",
+  "meta": {
+    "name": "Projected kernel, 2-qubit",
+    "author": "qml-arena baselines",
+    "family": "quantum",
+    "description": "IQP feature map, then an RBF SVM on the 1- and 2-qubit reduced states (Pauli expectations) (Huang et al. 2021). C and gamma chosen by inner 3-fold CV.",
+    "url": "https://github.com/Gabriel-ESILV/qml-arena",
+    "since": "1.1"
+  },
+  "protocol": "1.0",
+  "sha256": "03a00375581689c0a5c862cca359a134bfa8ab71450b59d97118f22b4371de4d",
+  "quick": false,
+  "python": "3.13.18",
+  "evaluated_at": "2026-12-07T09:33:33Z",
+  "datasets": {
+    "moons": {
+      "accuracy": 0.985,
+      "std": 0.02,
+      "fit_seconds": 0.063,
+      "params": 91,
+      "qubits": 2
+    },
+    "circles": {
+      "accuracy": 0.99,
+      "std": 0.0122,
+      "fit_seconds": 0.065,
+      "params": 50,
+      "qubits": 2
+    },
+    "iris_hard": {
+      "accuracy": 0.91,
+      "std": 0.049,
+      "fit_seconds": 0.047,
+      "params": 73,
+      "qubits": 4
+    },
+    "breast_cancer": {
+      "accuracy": 0.892,
+      "std": 0.0349,
+      "fit_seconds": 0.064,
+      "params": 131,
+      "qubits": 4
+    },
+    "quantum_teacher": {
+      "accuracy": 0.655,
+      "std": 0.0696,
+      "fit_seconds": 0.063,
+      "params": 154,
+      "qubits": 4
+    }
+  },
+  "overall": 0.8864
+}

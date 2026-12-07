@@ -1,14 +1,16 @@
-# La manip, étape par étape (≈ 45 min, dont 20 min où l'ordi travaille seul)
+# Run it yourself, step by step
 
-Les commandes sont pour **Windows (PowerShell)**. Sous Mac/Linux, remplace `.venv\Scripts\activate` par `source .venv/bin/activate`.
+🇫🇷 [Version française](MANIP.fr.md)
+
+Everything in qml-arena runs on an ordinary laptop, except step 5, which uses a real IBM quantum processor through a free account. Commands are for **Windows (PowerShell)**. On macOS or Linux, replace `.venv\Scripts\activate` with `source .venv/bin/activate`.
 
 ---
 
-## 0. Prérequis (5 min, une seule fois)
+## 1. Prerequisites (5 min, once)
 
-- **Python 3.10 à 3.13** : https://www.python.org/downloads/. Pendant l'installation, coche « Add Python to PATH ».
-- **Git** : https://git-scm.com/downloads
-- Vérifie que tout est bien installé :
+- **Python 3.10 to 3.13**: https://www.python.org/downloads/. On Windows, tick "Add Python to PATH" during installation.
+- **Git**: https://git-scm.com/downloads
+- **Node.js** (optional): only needed by the tests that check the website's JavaScript simulations against Python.
 
 ```powershell
 python --version
@@ -17,108 +19,87 @@ git --version
 
 ---
 
-## 1. qml-arena : vérifier que tout marche (5 min)
-
-Dézippe `qml-arena.zip`, puis ouvre PowerShell dans le dossier `qml-arena` :
+## 2. Install and check that everything works (5 min)
 
 ```powershell
+git clone https://github.com/Gabriel-ESILV/qml-arena.git
+cd qml-arena
 python -m venv .venv
 .venv\Scripts\activate
 pip install -e ".[dev,ibm]"
 pytest -q
 ```
 
-✅ Attendu : **12 passed**. Si ce n'est pas le cas, envoie-moi la sortie complète.
+✅ Expected: every test passes. Without Node.js, the JavaScript checks are skipped, not failed.
 
 ---
 
-## 2. Relancer les expériences chez toi (20 min, l'ordi travaille seul)
+## 3. Reproduce the results (the computer works on its own)
+
+Each command writes its numbers to `results/`. They should be very close to the ones on the website: random seeds are fixed.
 
 ```powershell
-python -m qarena.benchmark        # ~15 min : précision, bruit, nombre de mesures
-python -m qarena.plateaus         # ~5 min : barren plateaus de 2 à 14 qubits
-python -m qarena.mitigation       # ~2 min : atténuation d'erreurs ZNE
-python -m qarena.plots            # régénère toutes les figures
+python -m qarena.benchmark                # Figures 1–4: accuracy, noise, number of shots (--quick to test the setup)
+python -m qarena.plateaus                 # barren plateaus from 2 to 14 qubits
+python -m qarena.mitigation               # ZNE error mitigation at an equal shot budget
+python -m qarena.noisy_plateaus           # noise-induced plateaus (density-matrix simulation)
+python -m qarena.kernel_study             # kernel concentration, 4 to 12 qubits
+python -m qarena.kernel_study --curve     # Figures 10–11: learning curves (the longest run)
+python -m qarena.kernel_study --curve --local   # Figure 12: the locality control experiment
+python -m qarena.plots                    # regenerate the figures
 ```
-
-Les chiffres doivent être très proches de ceux du README (même graine aléatoire).
 
 ---
 
-## 3. 🔥 Le vrai ordinateur quantique IBM (10 min)
-
-1. Crée un compte gratuit sur **https://quantum.cloud.ibm.com**. L'offre gratuite « Open » donne environ 10 min de calcul quantique par mois, largement assez.
-2. Sur le tableau de bord, bloc **« API key » → Create** : copie la clé tout de suite (elle ne sera plus affichée). Copie aussi le **CRN** de ton instance (`crn:v1:bluemix:...`), visible dans « Instances ».
-3. Dans PowerShell (venv activé) :
+## 4. QML-Bench: evaluate a model, or submit your own
 
 ```powershell
-python -m qarena.hardware save-token COLLE_TA_CLE_API --instance "COLLE_TON_CRN"
-python -m qarena.hardware train --out modele.npz
-
-# Répétition générale sur la réplique bruitée d'un processeur IBM (hors ligne, ~5 min) :
-python -m qarena.hardware run --model modele.npz --fake torino --n 20 --zne
-
-# Le vrai matériel (tous les circuits partent dans UN SEUL job) :
-python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne
+python -m qarena.bench check                               # import every submission, no training
+python -m qarena.bench evaluate submissions/rbf-svm-tuned  # protocol v1.0: 5 folds, same folds for everyone
+python -m qarena.bench leaderboard                         # rebuild LEADERBOARD.md and the site's table
 ```
 
-**Crédit d'essai limité :** commence par `--n 10 --zne` (30 circuits, 1 job). Si des jobs ont déjà tourné avec l'ancienne version (un job par point), récupère leurs résultats sans rien dépenser :
-
-```powershell
-python -m qarena.hardware recover --model modele.npz
-```
-
-- La commande choisit automatiquement le processeur IBM le moins chargé.
-- Il peut y avoir **une file d'attente** de quelques minutes à quelques heures. Laisse tourner.
-- Le résultat est enregistré dans `hardware_ibm_xxx.json` (par exemple `hardware_ibm_torino.json`).
-
-👉 **Envoie-moi ce fichier JSON** : j'ajouterai la comparaison simulateur / réplique / vrai processeur au README. C'est LE résultat qui rend le projet unique.
+To submit a model: copy `submissions/_template` to `submissions/<your-model>`, fill in `META` and `make_model()`, then open a pull request. The rules are in [submissions/README.md](submissions/README.md).
 
 ---
 
-## 4. pqc-readiness : scanner de vrais sites (5 min)
+## 5. A real IBM quantum processor (10 min plus the queue)
 
-Dézippe `pqc-readiness.zip` et ouvre PowerShell dans le dossier `pqc-readiness` :
+1. Create a free account on **https://quantum.cloud.ibm.com**. The free "Open" plan gives about 10 minutes of quantum time per month, which is plenty.
+2. On the dashboard, under **API key → Create**, copy the key right away (it is shown only once). Also copy your instance's **CRN** (`crn:v1:bluemix:...`) from "Instances".
+3. 🔒 **The API key is a password.** Paste it only into the command below, on your own machine. Never put it in a file of the repository, a commit, an issue or a chat. If it ever leaks, revoke it on the IBM dashboard and create a new one.
+4. In PowerShell, with the virtual environment active:
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\activate
-pip install -e ".[dev]"
-pytest -q
+python -m qarena.hardware save-token PASTE_YOUR_API_KEY --instance "PASTE_YOUR_CRN"
+python -m qarena.hardware train --out model.npz
 
-pqc tls --file samples/domaines.txt --out tls_report
-pqc scan samples/legacy_bank_app --out rapport
-pqc dashboard --code rapport.json --tls tls_report.json --out dashboard.html
-start dashboard.html
+# Dress rehearsal on the noisy replica of an IBM processor (offline, a few minutes):
+python -m qarena.hardware run --model model.npz --fake torino --n 20 --zne
+
+# The real hardware (all circuits go out in ONE job):
+python -m qarena.hardware run --model model.npz --ibm --n 10 --zne
 ```
 
-👉 **Envoie-moi `tls_report.json`.** Je vérifierai que les vrais serveurs se comportent comme prévu.
+- The command picks the least busy IBM processor automatically.
+- There may be a **queue** of a few minutes to a few hours: let it run.
+- The result is saved as `hardware_ibm_<processor>.json` (for example `hardware_ibm_kingston.json`). It contains measurements only, never the key: it can go in `results/`.
+- Jobs that already ran with an older version of the script (one job per point) can be recovered at no cost:
+
+```powershell
+python -m qarena.hardware recover --model model.npz
+```
 
 ---
 
-## 5. Mettre sur GitHub (10 min)
-
-Sur https://github.com/new, crée deux dépôts **publics** et **vides** (sans README) : `qml-arena` et `pqc-readiness`.
-
-Puis, dans chaque dossier :
+## 6. Open the website locally
 
 ```powershell
-git init
-git add .
-git commit -m "Première version"
-git branch -M main
-git remote add origin https://github.com/Gabriel-ESILV/NOM_DU_DEPOT.git
-git push -u origin main
+python -m http.server 8000 -d docs
 ```
 
-- Vérifie l'onglet **Actions** : les tests doivent passer au vert ✅ en 2 à 3 minutes.
-- **Dashboard en ligne** (pqc-readiness) : copie `dashboard.html` dans un dossier `docs/` en le renommant `index.html`, puis fais `git add`, `commit` et `push`. Va ensuite dans **Settings → Pages → Branch : main / docs** : ton dashboard sera en ligne sur `https://gabriel-esilv.github.io/pqc-readiness/`.
-- Sur la page d'accueil de chaque dépôt, clique sur ⚙️ à côté de « About » et ajoute une description et des topics (`quantum-computing`, `qml`, `pennylane`, `post-quantum-cryptography`…).
+Then open http://localhost:8000 (English) or http://localhost:8000/fr/ (French). Every demo runs in the browser; nothing is sent anywhere.
 
 ---
 
-## Ce que tu m'envoies à la fin
-
-1. `hardware_ibm_xxx.json` (étape 3)
-2. `tls_report.json` (étape 4)
-3. Toute erreur rencontrée : copie-colle la sortie complète.
+If something fails, copy the complete output of the command: the last lines usually say exactly what is missing.

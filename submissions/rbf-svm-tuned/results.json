@@ -1,0 +1,54 @@
+{
+  "slug": "rbf-svm-tuned",
+  "meta": {
+    "name": "RBF SVM, tuned",
+    "author": "qml-arena baselines",
+    "family": "classical",
+    "description": "RBF SVM with C and gamma chosen by inner 3-fold CV (same budget as the projected kernels).",
+    "url": "https://github.com/Gabriel-ESILV/qml-arena",
+    "since": "1.1"
+  },
+  "protocol": "1.0",
+  "sha256": "143824bc8d46894b47e3072f75fd1e9115ef2040f8f9fc252494b7eaa2edd3af",
+  "quick": false,
+  "python": "3.13.18",
+  "evaluated_at": "2026-12-07T09:33:55Z",
+  "datasets": {
+    "moons": {
+      "accuracy": 0.99,
+      "std": 0.0122,
+      "fit_seconds": 0.06,
+      "params": 41,
+      "qubits": 2
+    },
+    "circles": {
+      "accuracy": 1.0,
+      "std": 0.0,
+      "fit_seconds": 0.056,
+      "params": 75,
+      "qubits": 2
+    },
+    "iris_hard": {
+      "accuracy": 0.93,
+      "std": 0.04,
+      "fit_seconds": 0.04,
+      "params": 44,
+      "qubits": 4
+    },
+    "breast_cancer": {
+      "accuracy": 0.952,
+      "std": 0.0204,
+      "fit_seconds": 0.055,
+      "params": 74,
+      "qubits": 4
+    },
+    "quantum_teacher": {
+      "accuracy": 0.585,
+      "std": 0.0539,
+      "fit_seconds": 0.07,
+      "params": 145,
+      "qubits": 4
+    }
+  },
+  "overall": 0.8914
+}

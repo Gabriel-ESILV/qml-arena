@@ -1,4 +1,4 @@
-"""Figures du benchmark (à lancer après `python -m qarena.benchmark`).
+"""Benchmark figures (run after `python -m qarena.benchmark`).
 
 Usage : python -m qarena.plots   ->  figures/*.png
 """
@@ -209,7 +209,7 @@ def zne_figure(res="results", out="figures"):
 
 
 def hardware_figure(res="results", out="figures"):
-    """Vrai processeur IBM vs simulateur parfait : chaque point est une prédiction du modèle."""
+    """Real IBM processor vs perfect simulator: each point is one prediction of the model."""
     import json
     path = os.path.join(res, "hardware_ibm_kingston_vs_simu.json")
     if not os.path.exists(path):

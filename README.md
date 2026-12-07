@@ -10,7 +10,7 @@
 **Do quantum classifiers really beat classical machine learning?**
 Three quantum models are tested against three classical ones, at equal parameter budget, on 5 datasets. Then we measure what a real processor's noise does to the quantum models, correct it with error mitigation (ZNE), and run the best one **on a real IBM quantum computer (ibm_kingston, 156 qubits)**. Finally, we measure up to 16 qubits **the wall that blocks scaling up**: barren plateaus.
 
-👉 **To run everything on your own machine: [MANIP.md](MANIP.md)** (step-by-step guide, in French)
+👉 **To run everything on your own machine: [MANIP.md](MANIP.md)** (step-by-step guide)
 
 ![Accuracy](figures/1_precision.png)
 
