@@ -147,11 +147,17 @@ table.lb a { color: inherit; }
 .draw-tools .seg button[data-c="1"][aria-pressed="true"] { background: #F5C860; border-color: #F5C860; }
 .draw-tools .seg button[data-c="-1"][aria-pressed="true"] { background: #BBA6FF; border-color: #BBA6FF; }
 .draw-meta { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--ink-2); margin-top: 8px; }
-#drawModels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+#drawModels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 561px) and (max-width: 760px) { #drawModels { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { #drawModels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .dm { border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 10px; transition: border-color .3s, box-shadow .3s; }
 .dm canvas { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; }
 .dm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 8px; }
+.dm-head { flex-wrap: wrap; }
+.dm-head b { min-width: 0; }
+.dm-acc { flex-shrink: 0; }
+.dm.row-start { grid-column-start: 1; }   /* quantum models start a new row */
+@media (min-width: 1001px) { .dm-head { flex-direction: column; align-items: flex-start; gap: 2px; } .dm-acc { font-size: 17px !important; } .dm-head b { font-size: 13.5px !important; } }
 .dm-head b { font-size: 14px; line-height: 1.25; }
 .dm.classical .dm-head b { color: var(--classic); }
 .dm.quantum .dm-head b { color: var(--quantum); }
@@ -522,7 +528,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 
     <div class="draw" id="draw">
       <h3 style="margin-top:0">Your turn: draw the data, start the fight</h3>
-      <p style="font-size:16px;color:#D9D2C3;max-width:78ch;margin:0">Paint two classes, or start from a preset. The six models then train live in your browser, the quantum ones on an exact simulator with the parameter-shift rule, like on real hardware. A third of your points is held out: the score is accuracy on points the models never saw.</p>
+      <p style="font-size:16px;color:#D9D2C3;max-width:78ch;margin:0">Paint two classes, or start from a preset. Seven models then train live in your browser: the six of the benchmark, plus the projected kernel, which you will meet further down. The quantum ones run on an exact simulator with the parameter-shift rule, like on real hardware. A third of your points is held out: the score is accuracy on points the models never saw.</p>
       <div class="draw-grid">
         <div>
           <div class="draw-tools">

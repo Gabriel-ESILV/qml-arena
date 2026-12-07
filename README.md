@@ -3,7 +3,7 @@
 **English** · [Français](README.fr.md)
 
 🔗 **[See the project website](https://gabriel-esilv.github.io/qml-arena/)**. Everything runs live in your browser, on exact simulators written in JavaScript and validated against PennyLane:
-- **Draw your data, start the fight**: paint two classes and watch the six models (3 classical, 3 quantum) train side by side, scored on held-out points. Over 500,000 quantum circuits simulated per fight.
+- **Draw your data, start the fight**: paint two classes and watch seven models (3 classical, 4 quantum, including the projected kernel) train side by side, scored on held-out points. Over 500,000 quantum circuits simulated per fight.
 - **Fly over the landscape**: the exact loss landscape of a random circuit from 2 to 18 qubits (262,144 amplitudes), in 3D. Add qubits and watch the valleys flatten into a barren plateau; drop a ball and watch it get lost.
 - **Train a quantum neural network** with noise, finite shots and a 3D Bloch sphere.
 

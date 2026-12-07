@@ -3,7 +3,7 @@
 [English](README.md) · **Français**
 
 🔗 **[Voir le site du projet](https://gabriel-esilv.github.io/qml-arena/fr/)**. Tout tourne en direct dans le navigateur, sur des simulateurs exacts écrits en JavaScript et validés contre PennyLane :
-- **Dessinez vos données, lancez le combat** : peignez deux classes et regardez les six modèles (3 classiques, 3 quantiques) s'entraîner côte à côte, notés sur des points mis de côté. Plus de 500 000 circuits quantiques simulés par combat.
+- **Dessinez vos données, lancez le combat** : peignez deux classes et regardez sept modèles (3 classiques, 4 quantiques, dont le noyau projeté) s'entraîner côte à côte, notés sur des points mis de côté. Plus de 500 000 circuits quantiques simulés par combat.
 - **Survolez le paysage** : le paysage de perte exact d'un circuit aléatoire, de 2 à 18 qubits (262 144 amplitudes), en 3D. Ajoutez des qubits et regardez les vallées s'aplatir en barren plateau ; lâchez une bille et regardez-la se perdre.
 - **Entraînez un réseau de neurones quantique** avec bruit, mesures finies et sphère de Bloch 3D.
 

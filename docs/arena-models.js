@@ -124,6 +124,29 @@
     return r * r + i * i;
   }
 
+  /* ---------------- projected kernel features: the 15 Pauli expectations ⟨P⊗Q⟩ (P, Q ∈ {I,X,Y,Z}, not both I)
+   * of the IQP state = its 1- and 2-qubit reduced states (on 2 qubits, the whole state). Huang et al. 2021. */
+  function pauliFeat(s) {
+    const out = [], P = "IXYZ";
+    for (let p = 0; p < 4; p++) for (let q = 0; q < 4; q++) {
+      if (!p && !q) continue;
+      let e = 0;
+      for (let k = 0; k < 4; k++) {                       // ⟨ψ| P_0 Q_1 |ψ⟩ = Σ_k conj ψ[k] · c(k) · ψ[k ^ M]
+        let cr = 1, ci = 0, M = 0;
+        for (const [op, bit] of [[P[p], 0], [P[q], 1]]) {
+          const v = (k >> bit) & 1;
+          if (op === "X") M |= 1 << bit;
+          else if (op === "Y") { M |= 1 << bit; const t = cr; if (v) { cr = -ci; ci = t; } else { cr = ci; ci = -t; } }
+          else if (op === "Z" && v) { cr = -cr; ci = -ci; }
+        }
+        const j = k ^ M, vr = cr * s[2 * j] - ci * s[2 * j + 1], vi = cr * s[2 * j + 1] + ci * s[2 * j];
+        e += s[2 * k] * vr + s[2 * k + 1] * vi;
+      }
+      out.push(e);
+    }
+    return out;
+  }
+
   /* ---------------- SVM (C-SVC) with Platt's SMO on a precomputed kernel */
   class SVM {
     constructor(kind, C = 1) { this.kind = kind; this.C = C; this.done = false; }
@@ -135,6 +158,13 @@
         this.gamma = 1 / (2 * (v / (2 * n)) || 1);       // sklearn "scale": 1 / (n_features · X.var())
         this.k = (p, q) => Math.exp(-this.gamma * ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2));
         this.feat = (x) => x;
+      } else if (this.kind === "projected") {
+        this.feat = (x) => pauliFeat(iqp(toAngle(x)));
+        const F = X.map(this.feat), d = F[0].length;     // gamma = sklearn "scale" on the features, as the RBF SVM on x
+        let mu = 0, v = 0; F.forEach((f) => f.forEach((t) => { mu += t; })); mu /= n * d;
+        F.forEach((f) => f.forEach((t) => { v += (t - mu) ** 2; })); v /= n * d;
+        this.gamma = 1 / (d * v || 1);
+        this.k = (p, q) => { let s = 0; for (let i = 0; i < p.length; i++) s += (p[i] - q[i]) ** 2; return Math.exp(-this.gamma * s); };
       } else {
         this.feat = (x) => iqp(toAngle(x)); this.k = fidelity;
       }
@@ -252,7 +282,7 @@
     get progress() { return this.t / this.steps; }
   }
 
-  /* ---------------- the six contestants */
+  /* ---------------- the seven contestants */
   function contestants(seed = 0) {
     return [
       { id: "logreg", family: "classical", make: () => new LogReg(), params: 3 },
@@ -261,9 +291,10 @@
       { id: "vqc", family: "quantum", make: () => new Variational("vqc", 3, 80, 0.1, seed), params: 19 },
       { id: "reup", family: "quantum", make: () => new Variational("reup", 3, 80, 0.1, seed), params: 25 },
       { id: "qkernel", family: "quantum", make: () => new SVM("quantum"), params: null },
+      { id: "projected", family: "quantum", make: () => new SVM("projected"), params: null },
     ];
   }
 
-  const api = { contestants, LogReg, SVM, MLP, Variational, vqcOut, reupOut, iqp, fidelity, toAngle, lcg };
+  const api = { contestants, LogReg, SVM, MLP, Variational, vqcOut, reupOut, iqp, fidelity, pauliFeat, toAngle, lcg };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ArenaModels = api;
 })(typeof window !== "undefined" ? window : globalThis);

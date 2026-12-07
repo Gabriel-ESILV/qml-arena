@@ -11,6 +11,7 @@ import pytest
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
 
+from qarena.kernel_study import iqp_states, rdm_features
 from qarena.models import QuantumKernelSVM
 
 JS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "docs", "arena-models.js"))
@@ -26,9 +27,10 @@ const w18 = Array.from({length: 18}, () => r.g()), w24 = Array.from({length: 24}
 const vqc = M.vqcOut(w18, 3, a), reup = M.reupOut(w24, 3, a), k = M.fidelity(M.iqp(a), M.iqp(b));
 const lr = new M.LogReg().fit(X, Y); while (!lr.step());
 const fitAll = (m) => { m.fit(X, Y); let g = 0; while (!m.step() && g++ < 5000); return X.map((x) => m.decision(x)); };
-const svm = fitAll(new M.SVM("rbf")), qk = fitAll(new M.SVM("quantum")), mlp = fitAll(new M.MLP(0));
+const svm = fitAll(new M.SVM("rbf")), qk = fitAll(new M.SVM("quantum")), mlp = fitAll(new M.MLP(0)), pk = fitAll(new M.SVM("projected"));
+const pf = [M.pauliFeat(M.iqp(a)), M.pauliFeat(M.iqp(b))];
 const v = new M.Variational("reup", 3, 40, 0.1, 0); const reTrain = fitAll(v);
-console.log(JSON.stringify({X, Y, w18, w24, a, b, vqc, reup, k, lr: lr.w, svm, qk, mlp, reTrain}));
+console.log(JSON.stringify({X, Y, w18, w24, a, b, vqc, reup, k, lr: lr.w, svm, qk, mlp, reTrain, pk, pf}));
 """
 
 
@@ -86,5 +88,19 @@ def test_quantum_kernel_svm_matches_sklearn_precomputed(out):
 
 def test_models_learn_moons(out):
     Y = np.array(out["Y"])
-    for key in ("svm", "mlp", "reTrain"):
+    for key in ("svm", "mlp", "reTrain", "pk"):
         assert np.mean(np.sign(out[key]) == Y) > 0.8, key
+
+
+def test_projected_kernel_matches_python(out):
+    """Same 15 features as qarena.kernel_study.rdm_features(order=2) on 2 qubits (up to order), same SVM as sklearn."""
+    a, b = np.array(out["a"]), np.array(out["b"])
+    ref = rdm_features(iqp_states(np.array([a, b])), 2, order=2)
+    for js, py in zip(out["pf"], ref):
+        np.testing.assert_allclose(sorted(js), sorted(py), atol=1e-12)
+    assert abs(np.sum((np.array(out["pf"][0]) - out["pf"][1]) ** 2) - np.sum((ref[0] - ref[1]) ** 2)) < 1e-12
+    X, Y = np.array(out["X"]), np.array(out["Y"])
+    F = rdm_features(iqp_states((X + 1) / 2 * np.pi), 2, order=2)
+    sk = SVC(C=1.0, gamma="scale").fit(F, Y)
+    assert np.mean(np.sign(out["pk"]) == np.sign(sk.decision_function(F))) >= 0.97
+    np.testing.assert_allclose(out["pk"], sk.decision_function(F), atol=0.05)

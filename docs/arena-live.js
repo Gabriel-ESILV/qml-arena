@@ -1,4 +1,4 @@
-/* arena-live.js — "Draw your data": paint two classes, then six models train live on them.
+/* arena-live.js — "Draw your data": paint two classes, then seven models train live on them.
  * 70 % of the points train, 30 % are held out; the score is accuracy on the held-out points. */
 (() => {
   "use strict";
@@ -6,7 +6,7 @@
   if (!root || !window.ArenaModels) return;
   const EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "fr-FR";
   const T = EN ? {
-    names: { logreg: "Logistic reg.", svm: "RBF SVM", mlp: "MLP", vqc: "VQC", reup: "Re-uploading", qkernel: "Quantum kernel" },
+    names: { logreg: "Logistic reg.", svm: "RBF SVM", mlp: "MLP", vqc: "VQC", reup: "Re-uploading", qkernel: "Quantum kernel", projected: "Projected kernel" },
     params: (p) => (p ? `${p} params` : "kernel SVM"),
     training: "training…", waiting: "waiting", test: "test",
     need: "Draw at least 4 points of each class.",
@@ -15,7 +15,7 @@
     fight: "Start the fight", again: "Fight again",
     verdict: (c, q) => `Best classical ${c} · best quantum ${q} (held-out accuracy)`,
   } : {
-    names: { logreg: "Régression log.", svm: "SVM RBF", mlp: "MLP", vqc: "VQC", reup: "Re-uploading", qkernel: "Noyau quantique" },
+    names: { logreg: "Régression log.", svm: "SVM RBF", mlp: "MLP", vqc: "VQC", reup: "Re-uploading", qkernel: "Noyau quantique", projected: "Noyau projeté" },
     params: (p) => (p ? `${p} param.` : "SVM à noyau"),
     training: "entraînement…", waiting: "en attente", test: "test",
     need: "Dessinez au moins 4 points de chaque classe.",
@@ -70,11 +70,12 @@
     drawPad();
   });
 
-  /* ---------- the six contestants */
+  /* ---------- the seven contestants */
   const grid = $("drawModels");
   const C = ArenaModels.contestants(0);
-  grid.innerHTML = C.map((c) => `
-    <div class="dm ${c.family}" id="dm-${c.id}">
+  const firstQ = C.findIndex((c) => c.family === "quantum");
+  grid.innerHTML = C.map((c, i) => `
+    <div class="dm ${c.family}${i === firstQ ? " row-start" : ""}" id="dm-${c.id}">
       <canvas aria-hidden="true"></canvas>
       <div class="dm-head"><b>${T.names[c.id]}</b><span class="dm-acc" id="acc-${c.id}">—</span></div>
       <div class="dm-sub"><span>${T.params(c.params)}</span><span id="st-${c.id}">${T.waiting}</span></div>
@@ -137,7 +138,8 @@
     run.models.forEach((o) => {
       const m = o.m;
       if (m.circuits) circuits += m.circuits;
-      if (o.c.id === "qkernel" && m.K) circuits += m.K.length * m.K.length;
+      if (o.c.id === "qkernel" && m.K) circuits += m.K.length * m.K.length;      // one overlap circuit per pair
+      if (o.c.id === "projected" && m.F) circuits += m.F.length;                  // one state per point, then local measurements
       $(`bar-${o.c.id}`).style.width = `${Math.round((o.done ? 1 : m.progress) * 100)}%`;
       if (o.done && o.acc === null) { o.acc = accuracy(m); $(`acc-${o.c.id}`).textContent = f2(o.acc); $(`st-${o.c.id}`).textContent = ""; drawModelMap(o.c, m, run.split, run.data); }
       else if (!o.done && now - o.drawn > 220) { o.drawn = now; drawModelMap(o.c, m, run.split, run.data); }
