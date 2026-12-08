@@ -43,7 +43,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 ## Next session — queue (take the first item that is not blocked)
 
 1. **After 25 Dec (IBM credit):** noise-induced plateau on ibm_kingston, then first observatory point.
-2. Until then: nothing that needs resources; next ideas are in the backlog below.
+2. Until then: pick the next item of "The year" above that needs no hardware.
 
 ## Waiting for resources
 
