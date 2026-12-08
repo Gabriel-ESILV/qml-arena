@@ -34,7 +34,8 @@
   const $ = (id) => document.getElementById(id);
   const nIn = $("locN"), nOut = $("locNV"), modeBox = $("locMode"), msg = $("locMsg"), reg = $("locReg"), status = $("locStatus");
   const fmt = (v) => v.toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  let mode = "2", seed = 11, data = {}, worker = null, runId = 0;
+  let mode = "2", seed = (() => { const v = parseInt(new URLSearchParams(location.search).get("loc.seed"), 10); return Number.isFinite(v) && v >= 0 && v < 1e6 ? v : 11; })(), data = {}, worker = null, runId = 0;   // a shared link can set the seed (share.js)
+  svg.dataset.seed = seed;
 
   /* ---------------- chart */
   const NS = "http://www.w3.org/2000/svg";
@@ -137,7 +138,7 @@
     modeBox.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
     drawRegister(); run();
   });
-  $("locNew").addEventListener("click", () => { seed += 1; run(); });
+  $("locNew").addEventListener("click", () => { seed += 1; svg.dataset.seed = seed; run(); });
   const leg = $("locLeg");
   MODELS.forEach((k) => {
     const s = document.createElement("span");

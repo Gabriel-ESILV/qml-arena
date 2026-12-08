@@ -27,7 +27,8 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- engine: worker, or main-thread fallback */
-  let worker = null, seed = 1;
+  let worker = null, seed = (() => { const v = parseInt(new URLSearchParams(location.search).get("land.seed"), 10); return Number.isFinite(v) && v >= 0 && v < 1e6 ? v : 1; })();   // a shared link can set the seed (share.js)
+  cv.dataset.seed = seed;
   const onMsg = (m) => (m.type === "grid" ? onGrid(m) : onGrads(m));
   try { worker = new Worker(BASE + "landscape-worker.js"); worker.onmessage = (e) => onMsg(e.data); worker.onerror = () => { worker = null; fallback(); }; }
   catch (e) { worker = null; }
@@ -219,7 +220,7 @@
     cfg = b.dataset.cfg; cfgBox.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
     request();
   });
-  $("landNew").addEventListener("click", () => { seed++; request(); });
+  $("landNew").addEventListener("click", () => { seed++; cv.dataset.seed = seed; request(); });
   $("landBall").addEventListener("click", () => { resetBall(); $("landBallMsg").textContent = ""; kick(); });
 
   new ResizeObserver(() => { size(); kick(); }).observe(cv);

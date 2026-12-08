@@ -241,6 +241,13 @@ table.lb a { color: inherit; }
 .kmx-msg { font: 700 16.5px/1.4 var(--text); margin: 14px 0 4px; min-height: 2.8em; }
 .kmx-tip { font-size: 13px; color: var(--ink-2); margin: 6px 0 0; }
 @media (max-width: 640px) { .kmx-grid { gap: 12px; } .kmx { padding: 14px; } }
+.share-btn { white-space: nowrap; }
+.actions:has(.share-btn) { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions .share-btn, .kmx-top .share-btn { margin: 0; }
+#theta + .share-btn, #drawFight + .share-btn { margin: 10px 0 0 0; display: inline-block; }
+#drawFight + .share-btn { margin-left: 8px; }
+.share-box { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2); margin-top: 8px; width: 100%; }
+.share-box input { font: 13px var(--mono, monospace); background: #1B1630; color: var(--ink); border: 1px solid #3A3355; border-radius: 8px; padding: 6px 8px; width: 100%; }
 .lab-note { font-size: 14.5px; color: var(--ink-2); margin-top: 14px; max-width: 90ch; }
 
 /* ---------- Figures */
@@ -1162,5 +1169,6 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 <script src="locality.js"></script>
 <script src="locality-core.js"></script>
 <script src="kmatrix.js"></script>
+<script src="share.js"></script>
 </body>
 </html>

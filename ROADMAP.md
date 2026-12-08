@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Arena (6 models × 5 datasets), noise and shot studies, ZNE, barren plateaus to 16 qubits, **20 patients classified on ibm_kingston** (156 qubits) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
 | 2026-12-01 | Live demos: “Draw your data” fight (6 models in JS, checked against PennyLane/scikit-learn), 3D loss landscape to 18 qubits. New result: **noise-induced barren plateaus** (variance ÷ (1 − 4p/3)⁻⁶ per layer, same on 4 and 6 qubits) |
+| 2026-12-08 | **Shareable demo links** (`docs/share.js`): a "Copy link" button on the six demos; the link holds that demo's settings, its random seed and, for the arena, the drawn points (3 characters each), and opening it restores the exact state. Values from the URL only press existing buttons or move sliders within range |
 | 2026-12-07 | **English figures**: `python -m qarena.plots` draws every figure in French (`figures/`) and English (`figures/en/`); results files keep their labels, only the drawing is translated; French figures pixel-identical. The English README now shows only English figures. Draw arena: the projected kernel joins as a 7th model |
 | 2026-12-07 | **QML-Bench v1.1**: projected-kernel baselines (1-qubit 0.858, 2-qubit 0.886 overall) and a tuned RBF SVM with the same tuning budget (0.891), which also takes back *moons* (0.990 vs 0.985). `MANIP.md` rewritten in English for the current repository (French in `MANIP.fr.md`); `qarena` docstrings and CLI messages in English |
 | 2026-12-07 | **Kernel-matrix demo** (`#kmatrix`): 48 points, 2 → 14 qubits, the fidelity kernel matrix fades to the identity (average similarity 0.43 → 0.0018) while the projected kernel keeps its spread; play button adds qubits one by one |
@@ -42,7 +43,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 ## Next session — queue (take the first item that is not blocked)
 
 1. **After 25 Dec (IBM credit):** noise-induced plateau on ibm_kingston, then first observatory point.
-2. Until then: shareable demo links (the URL keeps each demo's settings).
+2. Until then: nothing that needs resources; next ideas are in the backlog below.
 
 ## Waiting for resources
 

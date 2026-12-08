@@ -171,4 +171,6 @@
   }
   new ResizeObserver(() => { sizeCanvas(pad); drawPad(); if (run && run.models.every((o) => o.done)) run.models.forEach((o) => drawModelMap(o.c, o.m, run.split, run.data)); }).observe(pad);
   init();
+  // used by share.js to put drawn points in a link and back
+  window.ArenaDraw = { get: () => pts.map((p) => p.slice()), set: (p) => { pts = p.map((x) => x.slice()); drawPad(); } };
 })();
