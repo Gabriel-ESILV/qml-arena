@@ -1,0 +1,83 @@
+name: IBM hardware run
+
+# The hardware twin of Figure 9 (noise-induced barren plateau) on a real IBM processor.
+# Manual only: Actions > IBM hardware run > Run workflow. It needs two repository secrets, added once in
+# Settings > Secrets and variables > Actions (never in a file, a commit or a message):
+#   IBM_QUANTUM_TOKEN     the IBM Quantum Platform API key
+#   IBM_QUANTUM_INSTANCE  the CRN of the instance (crn:v1:...)
+# Forks and pull requests never see these secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "estimate = compile and price the run (no QPU time); run = send it to IBM; recover = fetch a finished job"
+        type: choice
+        options: [estimate, run, recover]
+        default: estimate
+      max_minutes:
+        description: "Refuse to send above this estimated QPU time (minutes)"
+        default: "4"
+      backend:
+        description: "IBM processor (empty = least busy)"
+        default: ""
+      job:
+        description: "Job id, for recover"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ibm-hardware
+  cancel-in-progress: false
+
+jobs:
+  hardware:
+    if: github.repository == 'Gabriel-ESILV/qml-arena'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      IBM_QUANTUM_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN }}
+      IBM_QUANTUM_INSTANCE: ${{ secrets.IBM_QUANTUM_INSTANCE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the secrets
+        run: |
+          if [ -z "$IBM_QUANTUM_TOKEN" ]; then
+            echo "::error::Add the IBM_QUANTUM_TOKEN secret (Settings > Secrets and variables > Actions)"; exit 1
+          fi
+      - name: Install
+        run: pip install -q -e ".[ibm]"
+      - name: Estimate the QPU time
+        env:
+          BACKEND: ${{ inputs.backend }}
+        run: python -m qarena.hardware_plateaus estimate --ibm ${BACKEND:+--backend "$BACKEND"}
+      - name: Send the job (results/…_pending.json records its id)
+        if: inputs.mode == 'run'
+        env:
+          MAXMIN: ${{ inputs.max_minutes }}
+          BACKEND: ${{ inputs.backend }}
+        run: python -m qarena.hardware_plateaus run --ibm --no-wait --max-minutes "$MAXMIN" ${BACKEND:+--backend "$BACKEND"}
+      - name: Commit the job id
+        if: inputs.mode == 'run'
+        run: |
+          git config user.name "qml-arena bot"; git config user.email "actions@users.noreply.github.com"
+          git add results/hardware_plateaus_*_pending.json
+          git commit -m "IBM hardware run: job sent" && git pull --rebase && git push
+      - name: Wait for the result
+        if: inputs.mode == 'run' || inputs.mode == 'recover'
+        env:
+          JOB: ${{ inputs.job }}
+        run: |
+          if [ -z "$JOB" ]; then JOB=$(python -c "import glob,json;f=sorted(glob.glob('results/hardware_plateaus_*_pending.json'))[-1];print(json.load(open(f))['job_id'])"); fi
+          CMD=$(python -c "import glob,json,sys;j=sys.argv[1];fs=[json.load(open(f)) for f in glob.glob('results/hardware_plateaus_*_pending.json')];print(next(d['recover'] for d in fs if d['job_id']==j))" "$JOB")
+          echo "$CMD"; $CMD
+      - name: Commit the results
+        if: inputs.mode == 'run' || inputs.mode == 'recover'
+        run: |
+          git config user.name "qml-arena bot"; git config user.email "actions@users.noreply.github.com"
+          git add results/hardware_plateaus_*.json
+          git commit -m "IBM hardware run: results" && git pull --rebase && git push

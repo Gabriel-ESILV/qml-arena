@@ -92,6 +92,21 @@ python -m qarena.hardware recover --model model.npz
 
 ---
 
+### 5b. The noise-induced plateau on real hardware (Figure 9's twin)
+
+About 2 to 2.5 minutes of QPU time (400 circuits × 1,000 shots), checked beforehand: the command refuses to send anything above `--max-minutes`.
+
+```powershell
+python -m qarena.hardware_plateaus estimate --ibm                 # price it first: compiles, sends nothing
+python -m qarena.hardware_plateaus run --ibm --max-minutes 4      # the real thing
+```
+
+The job id is saved in `results/hardware_plateaus_<processor>_pending.json` as soon as it is sent, with the exact command to fetch the results later if the queue is long. The results go to `results/hardware_plateaus_<processor>.json`. A dress rehearsal on the replica of a Heron processor runs offline in under a minute: `python -m qarena.hardware_plateaus run --fake fez`.
+
+**Or from GitHub, without your machine:** add two repository secrets once, in *Settings → Secrets and variables → Actions*: `IBM_QUANTUM_TOKEN` (the API key) and `IBM_QUANTUM_INSTANCE` (the CRN). Then *Actions → IBM hardware run → Run workflow*, first with `estimate`, then with `run`. Secrets are never shown in the logs and forks never receive them.
+
+---
+
 ## 6. Open the website locally
 
 ```powershell

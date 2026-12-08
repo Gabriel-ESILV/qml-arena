@@ -1,0 +1,68 @@
+{
+ "backend": "fake_fez",
+ "job_id": "3aa913c2-a011-4d97-ad9e-a202e46b598d",
+ "shots": 1000,
+ "date": "2026-12-08",
+ "qubits": 4,
+ "decay_per_layer": 1.099754281450726,
+ "noiseless_decay_per_layer": 1.0463660461924227,
+ "effective_depolarizing_p": 0.007,
+ "simulated": true,
+ "rows": [
+  {
+   "depth": 1,
+   "samples": 40,
+   "shots": 1000,
+   "var_measured": 0.48782251651944464,
+   "shot_noise": 0.000249271807113965,
+   "var_corrected": 0.48757324471233066,
+   "var_noiseless_same_angles": 0.5236783932689888,
+   "corr_with_exact": 0.9997627930422119,
+   "signal_ratio": 0.9651583968731572
+  },
+  {
+   "depth": 4,
+   "samples": 40,
+   "shots": 1000,
+   "var_measured": 0.1187743269467795,
+   "shot_noise": 0.00042998235530703063,
+   "var_corrected": 0.11834434459147247,
+   "var_noiseless_same_angles": 0.1439296427016144,
+   "corr_with_exact": 0.9987828724001753,
+   "signal_ratio": 0.9084189085922134
+  },
+  {
+   "depth": 10,
+   "samples": 40,
+   "shots": 1000,
+   "var_measured": 0.04340377654313718,
+   "shot_noise": 0.00046375233158449944,
+   "var_corrected": 0.04294002421155268,
+   "var_noiseless_same_angles": 0.0670116882068563,
+   "corr_with_exact": 0.9933929759561997,
+   "signal_ratio": 0.8048009491382617
+  },
+  {
+   "depth": 20,
+   "samples": 40,
+   "shots": 1000,
+   "var_measured": 0.018071059185569678,
+   "shot_noise": 0.00048465535463537463,
+   "var_corrected": 0.017586403830934304,
+   "var_noiseless_same_angles": 0.043869026345593656,
+   "corr_with_exact": 0.9837555992406265,
+   "signal_ratio": 0.6418193500298773
+  },
+  {
+   "depth": 40,
+   "samples": 40,
+   "shots": 1000,
+   "var_measured": 0.003822491195118568,
+   "shot_noise": 0.0004954169207415961,
+   "var_corrected": 0.003327074274376972,
+   "var_noiseless_same_angles": 0.023933268437643783,
+   "corr_with_exact": 0.9395997464330859,
+   "signal_ratio": 0.3996430280346828
+  }
+ ]
+}

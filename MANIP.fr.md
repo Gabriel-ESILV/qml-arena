@@ -92,6 +92,21 @@ python -m qarena.hardware recover --model model.npz
 
 ---
 
+### 5b. Le plateau dû au bruit sur le vrai matériel (le jumeau de la figure 9)
+
+Environ 2 à 2,5 minutes de calcul quantique (400 circuits × 1 000 mesures), vérifiées à l'avance : la commande refuse d'envoyer quoi que ce soit au-delà de `--max-minutes`.
+
+```powershell
+python -m qarena.hardware_plateaus estimate --ibm                 # d'abord le prix : compile, n'envoie rien
+python -m qarena.hardware_plateaus run --ibm --max-minutes 4      # la vraie mesure
+```
+
+L'identifiant du job est enregistré dans `results/hardware_plateaus_<processeur>_pending.json` dès l'envoi, avec la commande exacte pour récupérer les résultats plus tard si la file d'attente est longue. Les résultats vont dans `results/hardware_plateaus_<processeur>.json`. Une répétition générale sur la réplique d'un processeur Heron tourne hors ligne en moins d'une minute : `python -m qarena.hardware_plateaus run --fake fez`.
+
+**Ou depuis GitHub, sans votre machine :** ajoutez une fois deux secrets au dépôt, dans *Settings → Secrets and variables → Actions* : `IBM_QUANTUM_TOKEN` (la clé API) et `IBM_QUANTUM_INSTANCE` (le CRN). Puis *Actions → IBM hardware run → Run workflow*, d'abord avec `estimate`, puis avec `run`. Les secrets n'apparaissent jamais dans les journaux et les forks ne les reçoivent jamais.
+
+---
+
 ## 6. Ouvrir le site en local
 
 ```powershell

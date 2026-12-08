@@ -6,7 +6,7 @@
        python -m qarena.hardware run --model modele.npz --fake torino --n 30
     Add --zne for error mitigation (circuits folded ×1, ×3, ×5, then extrapolation).
 2b) Run on the real hardware (free IBM Quantum Platform account, ~10 min of QPU per month):
-       python -m qarena.hardware save-token VOTRE_CLE_API --instance "crn:v1:..."   # une seule fois
+       python -m qarena.hardware save-token YOUR_API_KEY --instance "crn:v1:..."   # once, on your own machine
        python -m qarena.hardware run --model modele.npz --ibm --n 20
 
 Dependencies: pip install pennylane-qiskit qiskit-ibm-runtime qiskit-aer
@@ -182,7 +182,7 @@ def main(argv=None):
     rc.add_argument("--model", default="modele.npz"); rc.add_argument("--n", type=int, default=20)
     rc.add_argument("--backend", default="ibm_kingston")
     s = sub.add_parser("save-token"); s.add_argument("token")
-    s.add_argument("--instance", help="CRN de l'instance IBM (commence par crn:v1:...)")
+    s.add_argument("--instance", help="CRN of the IBM instance (starts with crn:v1:...)")
     a = p.parse_args(argv)
     if a.cmd == "train":
         train(a.dataset, out=a.out)

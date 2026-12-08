@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Arena (6 models × 5 datasets), noise and shot studies, ZNE, barren plateaus to 16 qubits, **20 patients classified on ibm_kingston** (156 qubits) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
 | 2026-12-01 | Live demos: “Draw your data” fight (6 models in JS, checked against PennyLane/scikit-learn), 3D loss landscape to 18 qubits. New result: **noise-induced barren plateaus** (variance ÷ (1 − 4p/3)⁻⁶ per layer, same on 4 and 6 qubits) |
+| 2026-12-08 | **Hardware run ready** (`qarena/hardware_plateaus.py`): Figure 9's circuits and angles on an IBM processor, one job, QPU time priced before sending (≈ 2–2.5 min) and capped; dress rehearsal on the FakeFez replica: variance ÷1.10 per layer vs ÷1.05 noiseless, equivalent to p ≈ 0.007; manual GitHub workflow using repository secrets |
 | 2026-12-08 | **Shareable demo links** (`docs/share.js`): a "Copy link" button on the six demos; the link holds that demo's settings, its random seed and, for the arena, the drawn points (3 characters each), and opening it restores the exact state. Values from the URL only press existing buttons or move sliders within range |
 | 2026-12-07 | **English figures**: `python -m qarena.plots` draws every figure in French (`figures/`) and English (`figures/en/`); results files keep their labels, only the drawing is translated; French figures pixel-identical. The English README now shows only English figures. Draw arena: the projected kernel joins as a 7th model |
 | 2026-12-07 | **QML-Bench v1.1**: projected-kernel baselines (1-qubit 0.858, 2-qubit 0.886 overall) and a tuned RBF SVM with the same tuning budget (0.891), which also takes back *moons* (0.990 vs 0.985). `MANIP.md` rewritten in English for the current repository (French in `MANIP.fr.md`); `qarena` docstrings and CLI messages in English |
@@ -42,7 +43,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. **After 25 Dec (IBM credit):** noise-induced plateau on ibm_kingston, then first observatory point.
+1. **After 25 Dec (IBM credit):** `python -m qarena.hardware_plateaus run --ibm` (or the *IBM hardware run* workflow), then add the measured curve to Figure 9 and the site; then the first observatory point.
 2. Until then: pick the next item of "The year" above that needs no hardware.
 
 ## Waiting for resources
