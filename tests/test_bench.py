@@ -63,3 +63,16 @@ def test_repository_submissions_are_valid():
     assert len(bench.submissions()) >= 6
     for f in bench.submissions():
         bench.load(f)
+
+
+def test_published_folds_match_the_means():
+    """Per-dataset pages plot the 5 folds: they must be the ones the mean and std were computed from."""
+    import json, os
+    import numpy as np
+    data = json.load(open(os.path.join(os.path.dirname(__file__), "..", "docs", "data", "leaderboard.json"), encoding="utf-8"))
+    for e in data["entries"]:
+        for name, r in e["datasets"].items():
+            assert len(r["folds"]) == data["folds"], (e["slug"], name)
+            assert abs(np.mean(r["folds"]) - r["accuracy"]) < 1e-3, (e["slug"], name)
+            assert abs(np.std(r["folds"]) - r["std"]) < 1e-3, (e["slug"], name)
+            assert r["n"] > 0

@@ -96,7 +96,7 @@ def evaluate(folder, quick=False, datasets=None):
                 params = mod.n_params(model)
         out["datasets"][name] = {"accuracy": round(float(np.mean(accs)), 4), "std": round(float(np.std(accs)), 4),
                                  "fit_seconds": round(float(np.mean(times)), 3), "params": params,
-                                 "qubits": int(X.shape[1])}
+                                 "qubits": int(X.shape[1]), "folds": [round(a, 4) for a in accs], "n": int(len(y))}
         print(f"{out['slug']:<22} {name:<16} {np.mean(accs):.3f} ± {np.std(accs):.3f}  ({np.mean(times):.2f}s/fold)", flush=True)
     scores = [d["accuracy"] for d in out["datasets"].values()]
     out["overall"] = round(float(np.mean(scores)), 4)

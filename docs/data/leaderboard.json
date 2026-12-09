@@ -21,7 +21,7 @@
   "breast_cancer",
   "quantum_teacher"
  ],
- "generated_at": "2026-12-07",
+ "generated_at": "2026-12-09",
  "entries": [
   {
    "slug": "quantum-kernel",
@@ -37,40 +37,80 @@
     "moons": {
      "accuracy": 0.895,
      "std": 0.0748,
-     "fit_seconds": 0.436,
+     "fit_seconds": 0.602,
      "params": 73,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      0.95,
+      0.925,
+      0.95,
+      0.75,
+      0.9
+     ],
+     "n": 200
     },
     "circles": {
      "accuracy": 0.96,
      "std": 0.0255,
-     "fit_seconds": 0.407,
+     "fit_seconds": 0.515,
      "params": 78,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      0.95,
+      0.975,
+      0.925,
+      1.0,
+      0.95
+     ],
+     "n": 200
     },
     "iris_hard": {
      "accuracy": 0.93,
      "std": 0.051,
-     "fit_seconds": 0.652,
+     "fit_seconds": 0.852,
      "params": 53,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.95,
+      0.95,
+      0.9,
+      1.0,
+      0.85
+     ],
+     "n": 100
     },
     "breast_cancer": {
      "accuracy": 0.912,
      "std": 0.0325,
-     "fit_seconds": 1.949,
+     "fit_seconds": 3.447,
      "params": 91,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.96,
+      0.94,
+      0.88,
+      0.88,
+      0.9
+     ],
+     "n": 250
     },
     "quantum_teacher": {
      "accuracy": 0.765,
      "std": 0.0644,
-     "fit_seconds": 1.287,
+     "fit_seconds": 2.399,
      "params": 139,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.825,
+      0.675,
+      0.8,
+      0.7,
+      0.825
+     ],
+     "n": 200
     }
    },
-   "evaluated_at": "2026-12-02T16:53:49Z",
+   "evaluated_at": "2026-12-09T12:23:48Z",
    "sha256": "1953f8063192f67c8c3b654130e743526522a6e7a9f8dcc2d9213e17f441efef"
   },
   {
@@ -88,40 +128,80 @@
     "moons": {
      "accuracy": 0.99,
      "std": 0.0122,
-     "fit_seconds": 0.06,
+     "fit_seconds": 0.05,
      "params": 41,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      0.975,
+      1.0,
+      1.0,
+      1.0,
+      0.975
+     ],
+     "n": 200
     },
     "circles": {
      "accuracy": 1.0,
      "std": 0.0,
-     "fit_seconds": 0.056,
+     "fit_seconds": 0.053,
      "params": 75,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "n": 200
     },
     "iris_hard": {
      "accuracy": 0.93,
      "std": 0.04,
-     "fit_seconds": 0.04,
+     "fit_seconds": 0.055,
      "params": 44,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.95,
+      0.95,
+      0.95,
+      0.95,
+      0.85
+     ],
+     "n": 100
     },
     "breast_cancer": {
      "accuracy": 0.952,
      "std": 0.0204,
-     "fit_seconds": 0.055,
+     "fit_seconds": 0.069,
      "params": 74,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.98,
+      0.96,
+      0.92,
+      0.94,
+      0.96
+     ],
+     "n": 250
     },
     "quantum_teacher": {
      "accuracy": 0.585,
      "std": 0.0539,
-     "fit_seconds": 0.07,
+     "fit_seconds": 0.06,
      "params": 145,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.5,
+      0.6,
+      0.65,
+      0.625,
+      0.55
+     ],
+     "n": 200
     }
    },
-   "evaluated_at": "2026-12-07T09:33:55Z",
+   "evaluated_at": "2026-12-09T12:24:57Z",
    "sha256": "143824bc8d46894b47e3072f75fd1e9115ef2040f8f9fc252494b7eaa2edd3af"
   },
   {
@@ -140,38 +220,78 @@
      "std": 0.0292,
      "fit_seconds": 0.001,
      "params": 45,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      0.925,
+      0.925,
+      1.0,
+      0.95,
+      0.975
+     ],
+     "n": 200
     },
     "circles": {
      "accuracy": 1.0,
      "std": 0.0,
      "fit_seconds": 0.001,
      "params": 38,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "n": 200
     },
     "iris_hard": {
      "accuracy": 0.94,
      "std": 0.0374,
      "fit_seconds": 0.001,
      "params": 25,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.9,
+      0.95,
+      0.95,
+      1.0,
+      0.9
+     ],
+     "n": 100
     },
     "breast_cancer": {
      "accuracy": 0.948,
      "std": 0.0204,
      "fit_seconds": 0.001,
      "params": 59,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.98,
+      0.96,
+      0.94,
+      0.92,
+      0.94
+     ],
+     "n": 250
     },
     "quantum_teacher": {
      "accuracy": 0.6,
      "std": 0.0707,
      "fit_seconds": 0.001,
      "params": 142,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.525,
+      0.55,
+      0.725,
+      0.575,
+      0.625
+     ],
+     "n": 200
     }
    },
-   "evaluated_at": "2026-12-02T16:53:19Z",
+   "evaluated_at": "2026-12-09T12:25:01Z",
    "sha256": "4723fa7f77df5b2a54a1b404852eaff1e60b5fe3760de96f7a18bd88d1a273fe"
   },
   {
@@ -189,40 +309,80 @@
     "moons": {
      "accuracy": 0.985,
      "std": 0.02,
-     "fit_seconds": 0.063,
+     "fit_seconds": 0.093,
      "params": 91,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      0.975,
+      1.0,
+      1.0,
+      0.95,
+      1.0
+     ],
+     "n": 200
     },
     "circles": {
      "accuracy": 0.99,
      "std": 0.0122,
-     "fit_seconds": 0.065,
+     "fit_seconds": 0.079,
      "params": 50,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      1.0,
+      0.975,
+      1.0,
+      1.0,
+      0.975
+     ],
+     "n": 200
     },
     "iris_hard": {
      "accuracy": 0.91,
      "std": 0.049,
-     "fit_seconds": 0.047,
+     "fit_seconds": 0.089,
      "params": 73,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.9,
+      0.85,
+      0.9,
+      1.0,
+      0.9
+     ],
+     "n": 100
     },
     "breast_cancer": {
      "accuracy": 0.892,
      "std": 0.0349,
-     "fit_seconds": 0.064,
+     "fit_seconds": 0.07,
      "params": 131,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.92,
+      0.92,
+      0.84,
+      0.86,
+      0.92
+     ],
+     "n": 250
     },
     "quantum_teacher": {
      "accuracy": 0.655,
      "std": 0.0696,
-     "fit_seconds": 0.063,
+     "fit_seconds": 0.069,
      "params": 154,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.65,
+      0.575,
+      0.775,
+      0.6,
+      0.675
+     ],
+     "n": 200
     }
    },
-   "evaluated_at": "2026-12-07T09:33:33Z",
+   "evaluated_at": "2026-12-09T12:23:43Z",
    "sha256": "03a00375581689c0a5c862cca359a134bfa8ab71450b59d97118f22b4371de4d"
   },
   {
@@ -239,40 +399,80 @@
     "moons": {
      "accuracy": 0.96,
      "std": 0.03,
-     "fit_seconds": 0.889,
+     "fit_seconds": 1.403,
      "params": 25,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      0.975,
+      0.975,
+      1.0,
+      0.925,
+      0.925
+     ],
+     "n": 200
     },
     "circles": {
      "accuracy": 0.97,
      "std": 0.0485,
-     "fit_seconds": 1.73,
+     "fit_seconds": 2.296,
      "params": 25,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      0.975,
+      1.0,
+      0.875,
+      1.0,
+      1.0
+     ],
+     "n": 200
     },
     "iris_hard": {
      "accuracy": 0.95,
      "std": 0.0548,
-     "fit_seconds": 1.254,
+     "fit_seconds": 1.859,
      "params": 49,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      1.0,
+      0.95,
+      1.0,
+      0.95,
+      0.85
+     ],
+     "n": 100
     },
     "breast_cancer": {
      "accuracy": 0.936,
      "std": 0.0344,
-     "fit_seconds": 1.346,
+     "fit_seconds": 2.337,
      "params": 49,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.98,
+      0.96,
+      0.92,
+      0.88,
+      0.94
+     ],
+     "n": 250
     },
     "quantum_teacher": {
      "accuracy": 0.545,
      "std": 0.0765,
-     "fit_seconds": 0.937,
+     "fit_seconds": 1.304,
      "params": 49,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.45,
+      0.675,
+      0.5,
+      0.575,
+      0.525
+     ],
+     "n": 200
     }
    },
-   "evaluated_at": "2026-12-02T16:53:19Z",
+   "evaluated_at": "2026-12-09T12:22:50Z",
    "sha256": "a473d84e02e01073c3f15c462ecc5c7ab8549274bb80e4f349f90409eb36995c"
   },
   {
@@ -289,40 +489,80 @@
     "moons": {
      "accuracy": 0.865,
      "std": 0.0436,
-     "fit_seconds": 1.735,
+     "fit_seconds": 2.316,
      "params": 25,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      0.85,
+      0.825,
+      0.95,
+      0.85,
+      0.85
+     ],
+     "n": 200
     },
     "circles": {
      "accuracy": 1.0,
      "std": 0.0,
-     "fit_seconds": 1.621,
+     "fit_seconds": 2.023,
      "params": 25,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "n": 200
     },
     "iris_hard": {
      "accuracy": 0.95,
      "std": 0.0447,
-     "fit_seconds": 3.245,
+     "fit_seconds": 3.971,
      "params": 49,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.9,
+      0.95,
+      1.0,
+      1.0,
+      0.9
+     ],
+     "n": 100
     },
     "breast_cancer": {
      "accuracy": 0.928,
      "std": 0.0371,
-     "fit_seconds": 4.026,
+     "fit_seconds": 4.43,
      "params": 49,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.96,
+      0.98,
+      0.88,
+      0.9,
+      0.92
+     ],
+     "n": 250
     },
     "quantum_teacher": {
      "accuracy": 0.56,
      "std": 0.1079,
-     "fit_seconds": 3.923,
+     "fit_seconds": 4.157,
      "params": 49,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.45,
+      0.675,
+      0.7,
+      0.45,
+      0.525
+     ],
+     "n": 200
     }
    },
-   "evaluated_at": "2026-12-02T16:55:21Z",
+   "evaluated_at": "2026-12-09T12:25:04Z",
    "sha256": "3dac9b54b3738d57717c724e12b6420098722b7620b870b67096b24b7ee26130"
   },
   {
@@ -340,40 +580,80 @@
     "moons": {
      "accuracy": 0.98,
      "std": 0.0187,
-     "fit_seconds": 0.062,
+     "fit_seconds": 0.059,
      "params": 44,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      0.975,
+      1.0,
+      0.975,
+      0.95,
+      1.0
+     ],
+     "n": 200
     },
     "circles": {
      "accuracy": 0.975,
      "std": 0.0224,
-     "fit_seconds": 0.055,
+     "fit_seconds": 0.066,
      "params": 58,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      1.0,
+      0.975,
+      1.0,
+      0.95,
+      0.95
+     ],
+     "n": 200
     },
     "iris_hard": {
      "accuracy": 0.87,
      "std": 0.0678,
-     "fit_seconds": 0.05,
+     "fit_seconds": 0.068,
      "params": 41,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.9,
+      0.85,
+      0.75,
+      0.95,
+      0.9
+     ],
+     "n": 100
     },
     "breast_cancer": {
      "accuracy": 0.876,
      "std": 0.032,
-     "fit_seconds": 0.092,
+     "fit_seconds": 0.087,
      "params": 104,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.9,
+      0.9,
+      0.86,
+      0.82,
+      0.9
+     ],
+     "n": 250
     },
     "quantum_teacher": {
      "accuracy": 0.59,
      "std": 0.0735,
-     "fit_seconds": 0.067,
+     "fit_seconds": 0.063,
      "params": 151,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.5,
+      0.525,
+      0.675,
+      0.575,
+      0.675
+     ],
+     "n": 200
     }
    },
-   "evaluated_at": "2026-12-07T09:33:31Z",
+   "evaluated_at": "2026-12-09T12:23:38Z",
    "sha256": "74da8562706169d176a188b8bb229dff22b3d8ac61b9626724709d05a05559e3"
   },
   {
@@ -390,40 +670,80 @@
     "moons": {
      "accuracy": 0.86,
      "std": 0.0464,
-     "fit_seconds": 1.06,
+     "fit_seconds": 1.326,
      "params": 19,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      0.85,
+      0.825,
+      0.95,
+      0.825,
+      0.85
+     ],
+     "n": 200
     },
     "circles": {
      "accuracy": 0.995,
      "std": 0.01,
-     "fit_seconds": 1.063,
+     "fit_seconds": 1.367,
      "params": 19,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      1.0,
+      1.0,
+      0.975,
+      1.0,
+      1.0
+     ],
+     "n": 200
     },
     "iris_hard": {
      "accuracy": 0.95,
      "std": 0.0447,
-     "fit_seconds": 2.813,
+     "fit_seconds": 2.978,
      "params": 37,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.9,
+      0.95,
+      1.0,
+      1.0,
+      0.9
+     ],
+     "n": 100
     },
     "breast_cancer": {
      "accuracy": 0.92,
      "std": 0.0335,
-     "fit_seconds": 2.71,
+     "fit_seconds": 3.231,
      "params": 37,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.94,
+      0.96,
+      0.88,
+      0.88,
+      0.94
+     ],
+     "n": 250
     },
     "quantum_teacher": {
      "accuracy": 0.56,
      "std": 0.0374,
-     "fit_seconds": 2.472,
+     "fit_seconds": 3.022,
      "params": 37,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.55,
+      0.55,
+      0.6,
+      0.5,
+      0.6
+     ],
+     "n": 200
     }
    },
-   "evaluated_at": "2026-12-02T16:54:30Z",
+   "evaluated_at": "2026-12-09T12:26:31Z",
    "sha256": "09207bd2a18a91be973a85a0d2ed19baa39e1af14b511fb8eb0a305d50b4ee64"
   },
   {
@@ -440,40 +760,80 @@
     "moons": {
      "accuracy": 0.86,
      "std": 0.0464,
-     "fit_seconds": 0.002,
+     "fit_seconds": 0.015,
      "params": 3,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      0.85,
+      0.825,
+      0.95,
+      0.825,
+      0.85
+     ],
+     "n": 200
     },
     "circles": {
      "accuracy": 0.38,
      "std": 0.0534,
-     "fit_seconds": 0.001,
+     "fit_seconds": 0.002,
      "params": 3,
-     "qubits": 2
+     "qubits": 2,
+     "folds": [
+      0.375,
+      0.425,
+      0.45,
+      0.35,
+      0.3
+     ],
+     "n": 200
     },
     "iris_hard": {
      "accuracy": 0.95,
      "std": 0.0447,
-     "fit_seconds": 0.002,
+     "fit_seconds": 0.003,
      "params": 5,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.9,
+      0.95,
+      1.0,
+      1.0,
+      0.9
+     ],
+     "n": 100
     },
     "breast_cancer": {
      "accuracy": 0.948,
      "std": 0.016,
-     "fit_seconds": 0.002,
+     "fit_seconds": 0.003,
      "params": 5,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.96,
+      0.96,
+      0.92,
+      0.94,
+      0.96
+     ],
+     "n": 250
     },
     "quantum_teacher": {
      "accuracy": 0.565,
      "std": 0.0515,
-     "fit_seconds": 0.002,
+     "fit_seconds": 0.003,
      "params": 5,
-     "qubits": 4
+     "qubits": 4,
+     "folds": [
+      0.5,
+      0.575,
+      0.65,
+      0.575,
+      0.525
+     ],
+     "n": 200
     }
    },
-   "evaluated_at": "2026-12-02T16:53:19Z",
+   "evaluated_at": "2026-12-09T12:22:46Z",
    "sha256": "52caede65df97718b18c7f049385083153205decae217ab17f7000ca7fac7b63"
   }
  ],

@@ -139,6 +139,37 @@ table.lb a { color: inherit; }
 .lbd b { display: block; font: 700 17px var(--display); margin-top: 4px; font-variant-numeric: tabular-nums; }
 .lbd i { font-style: normal; } .lbd i.c { color: var(--classic); } .lbd i.q { color: var(--quantum); }
 .lbd.q { border-color: var(--quantum); } .lbd.c { border-color: var(--classic); }
+.lbd { font: inherit; font-size: 13px; background: none; text-align: left; cursor: pointer; width: 100%; }
+.lbd:hover { color: var(--ink); }
+.lbd[aria-selected="true"] { background: var(--bg-2); color: var(--ink); box-shadow: inset 0 -3px 0 var(--ink); }
+.lbd:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lbv { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 12px; margin: 0 0 22px; }
+.lbv-title { margin: 0 0 6px; }
+.lbv-desc, .lbv-verdict { font-size: 15.5px; line-height: 1.55; max-width: 80ch; margin: 0 0 10px; }
+.lbv-key { font-size: 13.5px; color: var(--ink-2); margin: 16px 0 2px; }
+.lbv-row { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 52px; align-items: center; gap: 0 14px; min-height: 30px; }
+.lbv-name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lbv-val { font-size: 14px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.lbv-track { position: relative; height: 26px; }
+.lbv-track u { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.lbv-track s { position: absolute; top: 12px; height: 2px; opacity: 0.5; }
+.lbv-track b { position: absolute; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; opacity: 0.85; box-shadow: 0 0 0 2px var(--bg); }
+.lbv-track b::before { content: ""; position: absolute; inset: -6px; }
+.lbv-track em { position: absolute; top: 2px; height: 22px; width: 3px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; }
+.lbv-track em::before { content: ""; position: absolute; inset: 0 -5px; }
+.lbv-track .c, .dot.c { background: var(--classic); } .lbv-track .q, .dot.q { background: var(--quantum); } .lbv-track .h, .dot.h { background: #8CC8B4; }
+.lbv-axis { min-height: 20px; } .lbv-axis .lbv-track { height: 20px; }
+.lbv-axis i { position: absolute; transform: translateX(-50%); font-size: 12px; font-style: normal; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.lbv-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--ink-2); margin: 10px 0 8px; }
+.lbv-table summary { cursor: pointer; font-size: 14.5px; color: var(--ink-2); padding: 4px 0; }
+.lbv-table tbody th { font-size: 14px; font-weight: 400; color: var(--ink); }
+@media (max-width: 640px) {
+  .lbv { padding: 14px 14px 10px; }
+  .lbv-row { grid-template-columns: minmax(0, 1fr) 44px; gap: 0 10px; }
+  .lbv-name { grid-column: 1 / -1; margin-top: 6px; }
+  .lbv-axis > span { display: none; }
+}
 
 /* ---------- Draw your data */
 .draw { margin: 56px 0 20px; padding: 28px; border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(180deg, #151129 0%, var(--bg) 100%); }
@@ -847,8 +878,9 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # real pr
       <p>Read the overall score carefully: it includes <i>quantum_teacher</i>, a dataset built by a quantum circuit. That is why the quantum kernel leads overall (0.892) while classical models win or tie on every one of the four ordinary datasets.</p>
       <p><b>New in v1.1: the projected kernel enters.</b> The 2-qubit projected kernel, the model that won the locality experiment above, takes fourth place overall (0.886) and scores 0.985 on <i>moons</i>. But it chooses its settings by cross-validation, and the original RBF SVM did not. So v1.1 also adds an RBF SVM tuned with exactly the same budget: it reaches 0.990 on <i>moons</i> and 0.891 overall. Tuned against tuned, the classical kernel still wins or ties on the four ordinary datasets. With 2 features, the projected kernel is in fact a clever trigonometric feature map that any laptop computes.</p>
     </div>
-    <p class="small" style="color:var(--ink-2);margin:6px 0 0">Best classical · best quantum, per dataset</p>
+    <p class="small" style="color:var(--ink-2);margin:6px 0 0">Best classical · best quantum, per dataset. Pick one to see every model fold by fold.</p>
     <div id="lbDuel"></div>
+    <div id="lbView" class="lbv" role="tabpanel" tabindex="0"></div>
     <div class="lb-scroll" id="lbTable" data-src="data/leaderboard.json"><p class="note">Loading…</p></div>
     <p class="note" id="lbMeta"></p>
     <h3>Submit in four steps</h3>

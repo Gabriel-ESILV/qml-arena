@@ -7,11 +7,31 @@
   const T = EN ? { model: "Model", by: "by", overall: "Overall", fam: { quantum: "quantum", classical: "classical", hybrid: "hybrid" },
                    ds: { moons: "Moons", circles: "Circles", iris_hard: "Iris (hard)", breast_cancer: "Breast cancer", quantum_teacher: "Quantum data" },
                    fail: "The leaderboard loads from the published site. Open it on GitHub Pages, or see LEADERBOARD.md in the repository.",
-                   upd: (v, p, d, n) => `QML-Bench v${v} · protocol v${p} · ${n} models · updated ${d}`, isNew: "new", waiting: (s) => `Waiting for evaluation: ${s}` }
+                   upd: (v, p, d, n) => `QML-Bench v${v} · protocol v${p} · ${n} models · updated ${d}`, isNew: "new", waiting: (s) => `Waiting for evaluation: ${s}`,
+                   tabs: "Datasets: open the detail", foldsLbl: "Each dot is one of the 5 test folds; the bar is the mean.",
+                   desc: { moons: "Two interleaved half-moons with noise. The boundary is curved but smooth.",
+                           circles: "One ring inside another. No straight line separates them, which is why the linear model fails.",
+                           iris_hard: "Versicolor versus virginica, the two Iris species that overlap. Real measurements of flowers.",
+                           breast_cancer: "Tumour diagnosis: 30 measurements compressed to 4 principal components. Real medical data.",
+                           quantum_teacher: "Labels produced by a random quantum circuit. The only dataset where the literature expects a quantum advantage: it is the control." },
+                   size: (n, k) => `${n} examples · ${k} features, so ${k} qubits`,
+                   verdict: (q, c, w, l, t, gap, lo, hi) => `Everyone gets the same folds, so the two best models can be compared fold by fold: best quantum <b>${q}</b> against best classical <b>${c}</b>. Quantum ahead: ${w} · classical ahead: ${l} · level: ${t}.` + (w + l ? ` Average gap, quantum minus classical: ${gap} (from ${lo} to ${hi} depending on the fold).` : ""),
+                   read: { q: "The quantum lead holds on every fold.", c: "The classical lead holds on every fold.", tie: "Identical on every fold: a true tie.", leanQ: "The quantum model is usually ahead, but not on every fold: a lean, not a sure win.", leanC: "The classical model is usually ahead, but not on every fold: a lean, not a sure win.", mix: "The order changes from one fold to another: with 5 folds, read it as a tie." },
+                   fold: (k, v) => `Fold ${k}: ${v}`, foldH: (k) => `Fold ${k}`, mean: "mean", table: "Show the numbers fold by fold" }
                : { model: "Modèle", by: "par", overall: "Global", fam: { quantum: "quantique", classical: "classique", hybrid: "hybride" },
                    ds: { moons: "Lunes", circles: "Cercles", iris_hard: "Iris (difficile)", breast_cancer: "Cancer du sein", quantum_teacher: "Données quantiques" },
                    fail: "Le classement se charge depuis le site publié. Ouvrez-le sur GitHub Pages, ou consultez LEADERBOARD.md dans le dépôt.",
-                   upd: (v, p, d, n) => `QML-Bench v${v} · protocole v${p} · ${n} modèles · mis à jour le ${d}`, isNew: "nouveau", waiting: (s) => `En attente d'évaluation : ${s}` };
+                   upd: (v, p, d, n) => `QML-Bench v${v} · protocole v${p} · ${n} modèles · mis à jour le ${d}`, isNew: "nouveau", waiting: (s) => `En attente d'évaluation : ${s}`,
+                   tabs: "Jeux de données : ouvrir le détail", foldsLbl: "Chaque point est l'un des 5 plis de test ; la barre est la moyenne.",
+                   desc: { moons: "Deux demi-lunes imbriquées, avec du bruit. La frontière est courbe mais régulière.",
+                           circles: "Un anneau dans un autre. Aucune droite ne les sépare, d'où l'échec du modèle linéaire.",
+                           iris_hard: "Versicolor contre virginica, les deux espèces d'Iris qui se chevauchent. De vraies mesures de fleurs.",
+                           breast_cancer: "Diagnostic de tumeurs : 30 mesures compressées en 4 composantes principales. De vraies données médicales.",
+                           quantum_teacher: "Étiquettes produites par un circuit quantique aléatoire. Le seul jeu où la littérature attend un avantage quantique : c'est le témoin." },
+                   size: (n, k) => `${n} exemples · ${k} variables, donc ${k} qubits`,
+                   verdict: (q, c, w, l, t, gap, lo, hi) => `Tout le monde a les mêmes plis, donc les deux meilleurs modèles se comparent pli par pli : meilleur quantique <b>${q}</b> contre meilleur classique <b>${c}</b>. Quantique devant : ${w} · classique devant : ${l} · égalité : ${t}.` + (w + l ? ` Écart moyen, quantique moins classique : ${gap} (de ${lo} à ${hi} selon le pli).` : ""),
+                   read: { q: "L'avance quantique tient sur tous les plis.", c: "L'avance classique tient sur tous les plis.", tie: "Identiques sur chaque pli : une vraie égalité.", leanQ: "Le modèle quantique est le plus souvent devant, pas sur tous les plis : une tendance, pas une victoire nette.", leanC: "Le modèle classique est le plus souvent devant, pas sur tous les plis : une tendance, pas une victoire nette.", mix: "L'ordre change d'un pli à l'autre : avec 5 plis, lisez-le comme une égalité." },
+                   fold: (k, v) => `Pli ${k} : ${v}`, foldH: (k) => `Pli ${k}`, mean: "moyenne", table: "Voir les chiffres pli par pli" };
   const f3 = (v) => v.toLocaleString(LOC, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const url = box.dataset.src;
@@ -30,10 +50,86 @@
     }).join("");
     box.innerHTML = `<table class="lb"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
     document.getElementById("lbMeta").textContent = T.upd(data.version || "1.0", data.protocol, data.generated_at, data.entries.length) + (data.stale.length ? ` · ${T.waiting(data.stale.join(", "))}` : "");
-    // best quantum vs best classical, per dataset
-    document.getElementById("lbDuel").innerHTML = ds.map((d) => {
+    // best quantum vs best classical, per dataset: each tile is a tab that opens the dataset view
+    const duel = document.getElementById("lbDuel");
+    duel.setAttribute("role", "tablist"); duel.setAttribute("aria-label", T.tabs);
+    duel.innerHTML = ds.map((d, i) => {
       const b = data.best[d] || {}, q = b.quantum ?? 0, c = b.classical ?? 0, w = Math.abs(q - c) < 0.01 ? "tie" : q > c ? "q" : "c";
-      return `<div class="lbd ${w}"><span>${T.ds[d] || d}</span><b><i class="c">${f3(c)}</i> · <i class="q">${f3(q)}</i></b></div>`;
+      return `<button type="button" role="tab" id="lbt-${d}" aria-controls="lbView" aria-selected="false" tabindex="${i ? -1 : 0}" class="lbd ${w}" data-ds="${d}"><span>${T.ds[d] || d}</span><b><i class="c">${f3(c)}</i> · <i class="q">${f3(q)}</i></b></button>`;
     }).join("");
+    const view = document.getElementById("lbView");
+    if (view) setupView(data, ds, duel, view);
   }).catch(() => { box.innerHTML = `<p class="note">${T.fail}</p>`; });
+
+  function setupView(data, ds, duel, view) {
+    const tabs = [...duel.querySelectorAll("[role=tab]")];
+    const sgn = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + f3(Math.abs(v));
+    const famCls = (f) => (f === "quantum" ? "q" : f === "classical" ? "c" : "h");
+    function render(d) {
+      const rows = data.entries.filter((e) => e.datasets[d]).map((e) => ({ e, r: e.datasets[d] }))
+        .sort((a, b) => b.r.accuracy - a.r.accuracy || a.r.std - b.r.std);
+      const all = rows.flatMap(({ r }) => r.folds || [r.accuracy]);
+      const lo = Math.max(0, Math.floor((Math.min(...all) - 0.02) * 10) / 10), span = 1 - lo;
+      const x = (v) => (((v - lo) / span) * 100).toFixed(2) + "%";
+      const step = span > 0.45 ? 0.2 : 0.1, ticks = [];
+      for (let t = 1; t >= lo - 1e-9; t -= step) ticks.unshift(Math.round(t * 100) / 100);
+      const first = rows[0].r;
+      let html = `<h3 class="lbv-title">${T.ds[d] || d}</h3><p class="lbv-desc">${T.desc[d] || ""} <span class="muted">${first.n ? T.size(first.n, first.qubits) : ""}</span></p>`;
+      // paired comparison of the best quantum and the best classical model, fold by fold
+      const bestOf = (fam) => rows.find(({ e }) => e.meta.family === fam);
+      const bq = bestOf("quantum"), bc = bestOf("classical");
+      if (bq && bc && bq.r.folds && bc.r.folds) {
+        const diff = bq.r.folds.map((v, k) => v - bc.r.folds[k]);
+        const wins = diff.filter((v) => v > 1e-9).length, losses = diff.filter((v) => v < -1e-9).length;
+        const mean = diff.reduce((a, b) => a + b, 0) / diff.length;
+        const level = diff.length - wins - losses;
+        const read = wins === diff.length ? T.read.q : losses === diff.length ? T.read.c : level === diff.length ? T.read.tie : wins >= diff.length - 1 && losses <= 1 ? T.read.leanQ : losses >= diff.length - 1 && wins <= 1 ? T.read.leanC : T.read.mix;
+        html += `<p class="lbv-verdict">${T.verdict(esc(bq.e.meta.name), esc(bc.e.meta.name), wins, losses, level, sgn(mean), sgn(Math.min(...diff)), sgn(Math.max(...diff)))} ${read}</p>`;
+      }
+      html += `<p class="lbv-key">${T.foldsLbl}</p><div class="lbv-plot" role="img" aria-label="${esc(T.ds[d] || d)}: ${rows.map(({ e, r }) => `${esc(e.meta.name)} ${f3(r.accuracy)}`).join(", ")}">`;
+      html += `<div class="lbv-row lbv-axis"><span></span><div class="lbv-track">${ticks.map((t) => `<i style="left:${x(t)}">${t.toLocaleString(LOC, { minimumFractionDigits: 1 })}</i>`).join("")}</div><span></span></div>`;
+      html += rows.map(({ e, r }) => {
+        const k = famCls(e.meta.family), f = r.folds || [], a = Math.min(...f, r.accuracy), b = Math.max(...f, r.accuracy);
+        return `<div class="lbv-row"><span class="lbv-name"><i class="dot ${k}" title="${T.fam[e.meta.family]}"></i>${esc(e.meta.name)}</span>`
+          + `<div class="lbv-track">${ticks.map((t) => `<u style="left:${x(t)}"></u>`).join("")}`
+          + `<s class="${k}" style="left:${x(a)};width:calc(${x(b)} - ${x(a)})"></s>`
+          + f.map((v, j) => `<b class="${k}" style="left:${x(v)};top:${5 + j * 2}px" data-tip="${esc(e.meta.name)} · ${T.fold(j + 1, f3(v))}"></b>`).join("")
+          + `<em style="left:${x(r.accuracy)}" data-tip="${esc(e.meta.name)} · ${T.mean} ${f3(r.accuracy)} ± ${f3(r.std)}"></em></div>`
+          + `<span class="lbv-val">${f3(r.accuracy)}</span></div>`;
+      }).join("") + `</div>`;
+      html += `<p class="lbv-legend"><span><i class="dot c"></i>${T.fam.classical}</span><span><i class="dot q"></i>${T.fam.quantum}</span>${rows.some(({ e }) => e.meta.family === "hybrid") ? `<span><i class="dot h"></i>${T.fam.hybrid}</span>` : ""}</p>`;
+      html += `<details class="lbv-table"><summary>${T.table}</summary><div class="lb-scroll"><table class="lb"><thead><tr><th scope="col">${T.model}</th>${[1, 2, 3, 4, 5].map((k) => `<th scope="col" class="num">${T.foldH(k)}</th>`).join("")}<th scope="col" class="num">${T.mean}</th></tr></thead><tbody>`
+        + rows.map(({ e, r }) => `<tr><th scope="row">${esc(e.meta.name)}</th>${(r.folds || []).map((v) => `<td class="num">${f3(v)}</td>`).join("")}<td class="num hl">${f3(r.accuracy)}</td></tr>`).join("")
+        + `</tbody></table></div></details>`;
+      view.innerHTML = html;
+      view.setAttribute("aria-labelledby", "lbt-" + d);
+    }
+    function select(d, focus, link) {
+      tabs.forEach((t) => { const on = t.dataset.ds === d; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+      render(d);
+      if (link) try { history.replaceState(null, "", "#bench-" + d); } catch (_) {}
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t.dataset.ds, false, true));
+      t.addEventListener("keydown", (ev) => {
+        const n = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
+        const j = n ? (i + n + tabs.length) % tabs.length : ev.key === "Home" ? 0 : ev.key === "End" ? tabs.length - 1 : -1;
+        if (j < 0) return;
+        ev.preventDefault(); select(tabs[j].dataset.ds, true, true);
+      });
+    });
+    // shareable link: #bench-<dataset> opens that dataset and scrolls to it
+    const fromHash = () => { const m = /^#bench-([a-z_]+)$/.exec(location.hash); return m && ds.includes(m[1]) ? m[1] : null; };
+    const h = fromHash();
+    select(h || ds[ds.length - 1], false, false);
+    if (h) requestAnimationFrame(() => duel.scrollIntoView({ block: "start" }));
+    window.addEventListener("hashchange", () => { const k = fromHash(); if (k) select(k, false, false); });
+    // tooltips on the fold dots and the mean bar
+    const tip = document.getElementById("tip");
+    if (tip) {
+      view.addEventListener("pointerover", (ev) => { const el = ev.target.closest("[data-tip]"); if (!el) return; tip.textContent = el.dataset.tip; tip.style.display = "block"; });
+      view.addEventListener("pointermove", (ev) => { if (tip.style.display === "block") { tip.style.left = Math.min(ev.clientX + 14, innerWidth - 290) + "px"; tip.style.top = ev.clientY + 14 + "px"; } });
+      view.addEventListener("pointerout", (ev) => { if (ev.target.closest("[data-tip]")) tip.style.display = "none"; });
+    }
+  }
 })();
