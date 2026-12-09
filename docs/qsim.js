@@ -93,26 +93,42 @@
       return Math.max(-1, Math.min(1, e));
     }
     predict(x, noise = 0, shots = Infinity) { this.evals++; return this.measure(circuit(this.P, this.L, x), noise, shots) + this.bias; }
-    /* Un pas d'Adam sur l'erreur quadratique, gradients par parameter-shift (2 circuits par porte). */
+    /* One Adam step on the squared error, gradients by parameter shift (2 circuits per gate). */
     step(X, Y, noise = 0, shots = Infinity, lr = 0.08) {
-      const L = this.L, nG = L * 6, nP = L * 8, g = new Float64Array(nP + 1), n = X.length;
-      let loss = 0, correct = 0;
-      for (let k = 0; k < n; k++) {
-        const x = X[k], t = Y[k];
-        const f = this.measure(circuit(this.P, L, x), noise, shots) + this.bias;
-        this.evals++;
-        const r = f - t; loss += r * r; if ((f > 0) === (t > 0)) correct++;
-        const dLdM = (2 * r) / n;                // M = sortie mesurée (bruit et mesures finies compris)
-        g[nP] += dLdM;
-        for (let gi = 0; gi < nG; gi++) {
-          const ep = this.measure(circuit(this.P, L, x, gi, Math.PI / 2), noise, shots);
-          const em = this.measure(circuit(this.P, L, x, gi, -Math.PI / 2), noise, shots);
-          this.evals += 2;
-          const d = 0.5 * (ep - em) * dLdM;
-          const lq = (gi / 3) | 0, kk = gi % 3, o = lq * 4, q = lq % 2;
-          if (kk === 0) { g[o] += d * x[q]; g[o + 1] += d; } else g[o + 1 + kk] += d;
-        }
+      this._begin(X.length);
+      for (let k = 0; k < X.length; k++) this._point(X[k], Y[k], noise, shots);
+      return this._apply(lr);
+    }
+    /* The same step, spread over several calls: points are processed until budgetMs is spent; the
+       parameters change only once every point is in, so the gradient is exactly the full-batch one.
+       Returns null while the step is not finished. */
+    stepChunk(X, Y, noise = 0, shots = Infinity, lr = 0.08, budgetMs = 10) {
+      if (!this._acc || this._acc.n !== X.length) this._begin(X.length);
+      const t = performance.now();
+      do { this._point(X[this._acc.k], Y[this._acc.k], noise, shots); }
+      while (this._acc.k < X.length && performance.now() - t < budgetMs);
+      return this._acc.k < X.length ? null : this._apply(lr);
+    }
+    _begin(n) { this._acc = { n, k: 0, g: new Float64Array(this.L * 8 + 1), loss: 0, correct: 0 }; }
+    _point(x, t, noise, shots) {
+      const L = this.L, nG = L * 6, nP = L * 8, A = this._acc, g = A.g, n = A.n;
+      const f = this.measure(circuit(this.P, L, x), noise, shots) + this.bias;
+      this.evals++;
+      const r = f - t; A.loss += r * r; if ((f > 0) === (t > 0)) A.correct++;
+      const dLdM = (2 * r) / n;                  // M = measured output (noise and finite shots included)
+      g[nP] += dLdM;
+      for (let gi = 0; gi < nG; gi++) {
+        const ep = this.measure(circuit(this.P, L, x, gi, Math.PI / 2), noise, shots);
+        const em = this.measure(circuit(this.P, L, x, gi, -Math.PI / 2), noise, shots);
+        this.evals += 2;
+        const d = 0.5 * (ep - em) * dLdM;
+        const lq = (gi / 3) | 0, kk = gi % 3, o = lq * 4, q = lq % 2;
+        if (kk === 0) { g[o] += d * x[q]; g[o + 1] += d; } else g[o + 1 + kk] += d;
       }
+      A.k++;
+    }
+    _apply(lr) {
+      const nP = this.L * 8, A = this._acc, g = A.g;
       this.t++;
       const b1 = 0.9, b2 = 0.999, eps = 1e-8;
       for (let i = 0; i <= nP; i++) {
@@ -122,7 +138,8 @@
         const u = (lr * mh) / (Math.sqrt(vh) + eps);
         if (i === nP) this.bias -= u; else this.P[i] -= u;
       }
-      return { loss: loss / n, acc: correct / n };
+      this._acc = null;
+      return { loss: A.loss / A.n, acc: A.correct / A.n };
     }
     trace(x) { const tr = []; circuit(this.P, this.L, x, -1, 0, tr); return tr; }
   }

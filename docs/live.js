@@ -27,16 +27,26 @@
   }
   const toData = (u, v) => [u * 2 - 1, 1 - v * 2];                   // [0,1]² écran → [-1,1]²
   const toIn = (p) => [p[0] * Math.PI * 0.9, p[1] * Math.PI * 0.9];
-  function drawMap() {
-    const shots = SHOTS[S.shotsIdx];
-    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
-      const p = toData((i + 0.5) / G, (j + 0.5) / G);
-      const f = model.predict(toIn(p), S.noise, shots);
-      const v = Math.max(-1, Math.min(1, f * 1.25)), a = Math.abs(v) * 0.82, c = v > 0 ? GOLD : VIOLET, k = (j * G + i) * 4;
-      img.data[k] = BG[0] + (c[0] - BG[0]) * a; img.data[k + 1] = BG[1] + (c[1] - BG[1]) * a;
-      img.data[k + 2] = BG[2] + (c[2] - BG[2]) * a; img.data[k + 3] = 255;
-    }
-    octx.putImageData(img, 0, 0);
+  /* The map is computed a few rows per frame, within a time budget, so a slow phone never freezes:
+     a complete pass is copied to the off-screen canvas, and every frame only repaints from it. */
+  let mapRow = 0;
+  function mapRows(budgetMs) {
+    const shots = SHOTS[S.shotsIdx], t = performance.now();
+    do {
+      const j = mapRow;
+      for (let i = 0; i < G; i++) {
+        const p = toData((i + 0.5) / G, (j + 0.5) / G);
+        const f = model.predict(toIn(p), S.noise, shots);
+        const v = Math.max(-1, Math.min(1, f * 1.25)), a = Math.abs(v) * 0.82, c = v > 0 ? GOLD : VIOLET, k = (j * G + i) * 4;
+        img.data[k] = BG[0] + (c[0] - BG[0]) * a; img.data[k + 1] = BG[1] + (c[1] - BG[1]) * a;
+        img.data[k + 2] = BG[2] + (c[2] - BG[2]) * a; img.data[k + 3] = 255;
+      }
+      mapRow = (mapRow + 1) % G;
+      if (mapRow === 0) { octx.putImageData(img, 0, 0); if (budgetMs === Infinity) return; }
+    } while (performance.now() - t < budgetMs);
+  }
+  function drawMap(full) {
+    if (full) { mapRow = 0; mapRows(Infinity); } else mapRows(8);
     const W = cv.width;
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
     ctx.drawImage(off, 0, 0, W, W);
@@ -116,12 +126,13 @@
     $("stRate").textContent = rate ? `${(rate / 1e6).toLocaleString(LOC, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} ${T.rate}` : "";
   }
   function frame(force) {
+    // a training step is spread over frames (10 ms each) on slow devices; on a fast one it fits in one
     if (S.running && S.visible) {
-      const r = model.step(data.X, data.Y, S.noise, SHOTS[S.shotsIdx], 0.018);
-      S.epoch++; S.acc = r.acc; S.loss = r.loss;
+      const r = model.stepChunk(data.X, data.Y, S.noise, SHOTS[S.shotsIdx], 0.018, 10);
+      if (r) { S.epoch++; S.acc = r.acc; S.loss = r.loss; }
     }
-    if (S.running || force) {
-      drawMap(); drawBloch(); stats();
+    if ((S.running && S.visible) || force) {          // nothing is computed while the lab is off-screen
+      drawMap(force === true); drawBloch(); stats();
       const now = performance.now();
       if (now - t0 > 700) { rate = ((model.evals - evals0) * 1000) / (now - t0); t0 = now; evals0 = model.evals; }
     }
