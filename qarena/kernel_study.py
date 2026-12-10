@@ -121,14 +121,24 @@ class ProjectedKernel:
     def _f(self, X):
         return rdm_features(iqp_states(X), X.shape[1], self.order)
 
-    def fit(self, X, y):
-        F = self._f(X)
+    def _search(self, F, y):
         g0 = 1.0 / F.shape[1]
-        self.clf_ = GridSearchCV(SVC(kernel="rbf"), {"C": [1, 10], "gamma": [g0 * k for k in (0.5, 2, 8, 32)]}, cv=3).fit(F, y)
+        return GridSearchCV(SVC(kernel="rbf"), {"C": [1, 10], "gamma": [g0 * k for k in (0.5, 2, 8, 32)]}, cv=3).fit(F, y)
+
+    def fit(self, X, y):
+        self.F_train_, self.y_train_ = self._f(X), np.asarray(y)
+        self.clf_ = self._search(self.F_train_, y)
         return self
 
     def predict(self, X):
         return self.clf_.predict(self._f(X))
+
+    def predict_shots(self, X, shots, rng):
+        """Every Pauli expectation value, training and test, estimated from `shots` measurements;
+        the settings search is redone on the measured features, as it would be on a processor."""
+        from .shots import sample_expval
+        clf = self._search(sample_expval(self.F_train_, shots, rng), self.y_train_)
+        return clf.predict(sample_expval(self._f(X), shots, rng))
 
 
 # ---------------------------------------------------------------- teacher at any size

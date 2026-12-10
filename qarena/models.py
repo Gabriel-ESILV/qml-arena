@@ -77,6 +77,12 @@ class _VariationalBase(BaseEstimator, ClassifierMixin):
     def predict(self, X, **kw):
         return (self.decision_function(X, **kw) > 0).astype(int)
 
+    def predict_shots(self, X, shots, rng):
+        """Trained on a simulator, deployed on a processor: ⟨Z0⟩ estimated from `shots` measurements."""
+        from .shots import sample_expval
+        z = self.decision_function(X, noise=0.0) - float(self.bias_)
+        return (sample_expval(z, shots, rng) + float(self.bias_) > 0).astype(int)
+
     @property
     def n_params(self):
         return int(np.prod(self._weight_shape())) + 1
@@ -145,8 +151,9 @@ class QuantumKernelSVM(BaseEstimator, ClassifierMixin):
         X = np.asarray(X, dtype=float)
         self.n_qubits_ = X.shape[1]
         t0 = time.perf_counter()
-        self.X_train_ = X
-        self.svc_ = SVC(kernel="precomputed", C=self.C).fit(self.kernel(X, X, noise=0.0), y)
+        self.X_train_, self.y_train_ = X, np.asarray(y)
+        self.K_train_ = self.kernel(X, X, noise=0.0)
+        self.svc_ = SVC(kernel="precomputed", C=self.C).fit(self.K_train_, y)
         self.fit_time_ = time.perf_counter() - t0
         self.classes_ = self.svc_.classes_
         return self
@@ -156,6 +163,12 @@ class QuantumKernelSVM(BaseEstimator, ClassifierMixin):
 
     def predict(self, X, noise=None, shots=None):
         return self.svc_.predict(self.kernel(np.asarray(X, float), self.X_train_, noise, shots))
+
+    def predict_shots(self, X, shots, rng):
+        """Every kernel entry, training and test, estimated from `shots` measurements of the all-zero outcome."""
+        from .shots import sample_gram, sample_prob
+        svc = SVC(kernel="precomputed", C=self.C).fit(sample_gram(self.K_train_, shots, rng), self.y_train_)
+        return svc.predict(sample_prob(self.kernel(np.asarray(X, float), self.X_train_, noise=0.0), shots, rng))
 
     @property
     def n_params(self):

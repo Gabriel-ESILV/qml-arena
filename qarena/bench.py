@@ -35,13 +35,16 @@ import time
 import numpy as np
 from sklearn.model_selection import StratifiedKFold
 
+from .shots import SHOTS
+
 from .datasets import DATASETS
 
 PROTOCOL = "1.1"
 # Leaderboard release. Minor versions add baselines or datasets-free features without changing the protocol,
 # so every score stays comparable; a protocol change bumps PROTOCOL and re-evaluates everything.
-VERSION = "1.2"
+VERSION = "1.3"
 CHANGELOG = [
+    ("1.3", "2026-12-11", "Shots track: quantum models are also scored with every quantity a processor would measure (kernel entries, Pauli expectations, the output ⟨Z⟩) estimated from 1,024 shots instead of computed exactly. Same folds, same fitted models; classical models measure nothing, so their score is unchanged."),
     ("1.2", "2026-12-10", "Protocol v1.1: the 5-fold cross-validation is repeated 5 times with different shuffles (25 folds per dataset, repeat 0 = the v1.0 folds), so differences of one or two points can be told apart from the luck of one split."),
     ("1.1", "2026-12-07", "Three new baselines: projected quantum kernels on 1-qubit and on 1- and 2-qubit reduced states (Huang et al. 2021), and a tuned RBF SVM with the same tuning budget, so tuned quantum and tuned classical kernels are compared fairly."),
     ("1.0", "2026-12-02", "Six baselines: quantum kernel (IQP), VQC, data re-uploading, RBF SVM, matched MLP, logistic regression."),
@@ -90,8 +93,8 @@ def evaluate(folder, quick=False, datasets=None):
         X, y = DATASETS[name]()
         if quick:
             X, y = X[:60], y[:60]
-        accs, times, params = [], [], None
-        for tr, te in splits(y, quick):
+        accs, saccs, times, params = [], [], [], None
+        for j, (tr, te) in enumerate(splits(y, quick)):
             model = mod.make_model(X.shape[1])
             t0 = time.perf_counter()
             model.fit(X[tr], y[tr])
@@ -100,6 +103,9 @@ def evaluate(folder, quick=False, datasets=None):
                 raise TimeoutError(f"{name}: one fold took {dt:.0f}s (limit {FOLD_TIMEOUT}s)")
             times.append(dt)
             accs.append(float((np.asarray(model.predict(X[te])) == y[te]).mean()))
+            if hasattr(model, "predict_shots"):     # shots track: same fitted model, measured like on a processor
+                rng = np.random.default_rng([SEED, list(DATASETS).index(name), j])
+                saccs.append(float((np.asarray(model.predict_shots(X[te], SHOTS, rng)) == y[te]).mean()))
             if hasattr(mod, "n_params"):
                 params = mod.n_params(model)
         out["datasets"][name] = {"accuracy": round(float(np.mean(accs)), 4), "std": round(float(np.std(accs)), 4),
@@ -107,9 +113,15 @@ def evaluate(folder, quick=False, datasets=None):
                                  "qubits": int(X.shape[1]), "n": int(len(y)), "repeats": 1 if quick else REPEATS,
                                  "folds": [round(a, 4) for a in accs],
                                  "repeat_std": round(float(np.std(np.mean(np.reshape(accs, (-1, 3 if quick else FOLDS)), axis=1))), 4)}
-        print(f"{out['slug']:<22} {name:<16} {np.mean(accs):.3f} ± {np.std(accs):.3f}  ({np.mean(times):.2f}s/fold)", flush=True)
+        if saccs:
+            out.setdefault("shots", {"shots": SHOTS, "datasets": {}})["datasets"][name] = {
+                "accuracy": round(float(np.mean(saccs)), 4), "std": round(float(np.std(saccs)), 4), "folds": [round(a, 4) for a in saccs]}
+        print(f"{out['slug']:<22} {name:<16} {np.mean(accs):.3f} ± {np.std(accs):.3f}  ({np.mean(times):.2f}s/fold)"
+              + (f"   {SHOTS} shots: {np.mean(saccs):.3f}" if saccs else ""), flush=True)
     scores = [d["accuracy"] for d in out["datasets"].values()]
     out["overall"] = round(float(np.mean(scores)), 4)
+    if "shots" in out:
+        out["shots"]["overall"] = round(float(np.mean([d["accuracy"] for d in out["shots"]["datasets"].values()])), 4)
     with open(os.path.join(folder, "results.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2, ensure_ascii=False)
     return out
@@ -137,7 +149,7 @@ def leaderboard(out_json=os.path.join(ROOT, "docs", "data", "leaderboard.json"),
         if is_stale(folder):
             stale.append(os.path.basename(folder)); continue
         r = json.load(open(os.path.join(folder, "results.json"), encoding="utf-8"))
-        entries.append({k: r[k] for k in ("slug", "meta", "overall", "datasets", "evaluated_at", "sha256")})
+        entries.append({k: r[k] for k in ("slug", "meta", "overall", "datasets", "evaluated_at", "sha256", "shots") if k in r})
     entries.sort(key=lambda e: -e["overall"])
     names = list(DATASETS)
     best = {}
@@ -146,7 +158,7 @@ def leaderboard(out_json=os.path.join(ROOT, "docs", "data", "leaderboard.json"),
             sc = [e["datasets"][ds]["accuracy"] for e in entries if e["meta"]["family"] == fam and ds in e["datasets"]]
             if sc:
                 best.setdefault(ds, {})[fam] = max(sc)
-    data = {"version": VERSION, "changelog": [{"version": v, "date": d, "note": n} for v, d, n in CHANGELOG], "protocol": PROTOCOL, "folds": FOLDS, "repeats": REPEATS, "datasets": names, "generated_at": time.strftime("%Y-%m-%d"),
+    data = {"version": VERSION, "changelog": [{"version": v, "date": d, "note": n} for v, d, n in CHANGELOG], "protocol": PROTOCOL, "folds": FOLDS, "repeats": REPEATS, "shots": SHOTS, "datasets": names, "generated_at": time.strftime("%Y-%m-%d"),
             "entries": entries, "best": best, "stale": stale}
     os.makedirs(os.path.dirname(out_json), exist_ok=True)
     json.dump(data, open(out_json, "w", encoding="utf-8"), indent=1, ensure_ascii=False)

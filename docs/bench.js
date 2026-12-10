@@ -17,7 +17,11 @@
                    size: (n, k) => `${n} examples · ${k} features, so ${k} qubits`,
                    verdict: (q, c, w, l, t, gap, lo, hi) => `Everyone gets the same folds, so the two best models can be compared fold by fold: best quantum <b>${q}</b> against best classical <b>${c}</b>. Quantum ahead: ${w} · classical ahead: ${l} · level: ${t}.` + (w + l ? ` Average gap, quantum minus classical: ${gap} (from ${lo} to ${hi} depending on the fold).` : ""),
                    read: { q: "The quantum lead holds on every fold.", c: "The classical lead holds on every fold.", tie: "Identical on every fold: a true tie.", leanQ: "The quantum model is ahead on most folds where they differ, not all: a clear lean, not a sure win.", leanC: "The classical model is ahead on most folds where they differ, not all: a clear lean, not a sure win.", mix: "Neither side leads consistently from one fold to the next: read it as a tie." },
-                   fold: (k, v) => `Fold ${k}: ${v}`, foldH: (k) => `Fold ${k}`, repH: (k) => `Shuffle ${k}`, spread: "spread across shuffles", mean: "mean", table: "Show the numbers fold by fold", tableR: "Show the numbers shuffle by shuffle" }
+                   fold: (k, v) => `Fold ${k}: ${v}`, foldH: (k) => `Fold ${k}`, repH: (k) => `Shuffle ${k}`, spread: "spread across shuffles", mean: "mean", table: "Show the numbers fold by fold", tableR: "Show the numbers shuffle by shuffle",
+                   modeLbl: "How the quantum models are read", exact: "Perfect simulator", shotsBtn: (n) => `${n.toLocaleString("en-US")} shots`,
+                   exactNote: "Quantum models read with exact probabilities, as only a simulator can.",
+                   shotsNote: (n) => `On a real processor nothing comes out exact: every kernel entry, every Pauli expectation and every output ⟨Z⟩ is estimated from ${n.toLocaleString("en-US")} measurements. Same folds, same trained models. Classical models measure nothing, so their scores do not move.`,
+                   notMeasured: (s) => `Not measured in this track (no shots support declared): ${s}.` }
                : { model: "Modèle", by: "par", overall: "Global", fam: { quantum: "quantique", classical: "classique", hybrid: "hybride" },
                    ds: { moons: "Lunes", circles: "Cercles", iris_hard: "Iris (difficile)", breast_cancer: "Cancer du sein", quantum_teacher: "Données quantiques" },
                    fail: "Le classement se charge depuis le site publié. Ouvrez-le sur GitHub Pages, ou consultez LEADERBOARD.md dans le dépôt.",
@@ -31,41 +35,83 @@
                    size: (n, k) => `${n} exemples · ${k} variables, donc ${k} qubits`,
                    verdict: (q, c, w, l, t, gap, lo, hi) => `Tout le monde a les mêmes plis, donc les deux meilleurs modèles se comparent pli par pli : meilleur quantique <b>${q}</b> contre meilleur classique <b>${c}</b>. Quantique devant : ${w} · classique devant : ${l} · égalité : ${t}.` + (w + l ? ` Écart moyen, quantique moins classique : ${gap} (de ${lo} à ${hi} selon le pli).` : ""),
                    read: { q: "L'avance quantique tient sur tous les plis.", c: "L'avance classique tient sur tous les plis.", tie: "Identiques sur chaque pli : une vraie égalité.", leanQ: "Le modèle quantique est devant sur la plupart des plis où ils diffèrent, pas sur tous : une tendance nette, pas une victoire certaine.", leanC: "Le modèle classique est devant sur la plupart des plis où ils diffèrent, pas sur tous : une tendance nette, pas une victoire certaine.", mix: "Aucun des deux ne mène de façon régulière d'un pli à l'autre : lisez-le comme une égalité." },
-                   fold: (k, v) => `Pli ${k} : ${v}`, foldH: (k) => `Pli ${k}`, repH: (k) => `Mélange ${k}`, spread: "écart entre mélanges", mean: "moyenne", table: "Voir les chiffres pli par pli", tableR: "Voir les chiffres mélange par mélange" };
+                   fold: (k, v) => `Pli ${k} : ${v}`, foldH: (k) => `Pli ${k}`, repH: (k) => `Mélange ${k}`, spread: "écart entre mélanges", mean: "moyenne", table: "Voir les chiffres pli par pli", tableR: "Voir les chiffres mélange par mélange",
+                   modeLbl: "Lecture des modèles quantiques", exact: "Simulateur parfait", shotsBtn: (n) => `${String(n).replace(/\B(?=(\d{3})+$)/g, "\u202f")} mesures`,
+                   exactNote: "Modèles quantiques lus avec des probabilités exactes, ce que seul un simulateur permet.",
+                   shotsNote: (n) => `Sur un vrai processeur, rien ne sort exact : chaque case du noyau, chaque valeur moyenne de Pauli et chaque sortie ⟨Z⟩ est estimée à partir de ${String(n).replace(/\B(?=(\d{3})+$)/g, "\u202f")} mesures. Mêmes plis, mêmes modèles entraînés. Les modèles classiques ne mesurent rien : leurs scores ne bougent pas.`,
+                   notMeasured: (s) => `Non mesurés dans cette piste (pas de prise en charge des mesures déclarée) : ${s}.` };
   const f3 = (v) => v.toLocaleString(LOC, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const url = box.dataset.src;
-  fetch(url).then((r) => (r.ok ? r.json() : Promise.reject())).then((data) => {
-    const ds = data.datasets, top = {};
-    ds.forEach((d) => { top[d] = Math.max(...data.entries.map((e) => (e.datasets[d] ? e.datasets[d].accuracy : 0))); });
-    const head = `<tr><th>#</th><th>${T.model}</th>${ds.map((d) => `<th class="num">${T.ds[d] || d}</th>`).join("")}<th class="num">${T.overall}</th></tr>`;
-    const rows = data.entries.map((e, i) => {
-      const fam = e.meta.family;
-      const cells = ds.map((d) => {
-        const r = e.datasets[d]; if (!r) return `<td class="num">—</td>`;
-        return `<td class="num${r.accuracy === top[d] ? " best" : ""}" title="± ${f3(r.std)}">${f3(r.accuracy)}</td>`;
-      }).join("");
-      const name = e.meta.url ? `<a href="${esc(e.meta.url)}">${esc(e.meta.name)}</a>` : esc(e.meta.name);
-      return `<tr><td>${i + 1}</td><td><span class="pill ${fam === "quantum" ? "q" : fam === "classical" ? "c" : "h"}">${T.fam[fam]}</span> <b>${name}</b>${e.meta.since && e.meta.since === data.version ? ` <span class="lb-new">${T.isNew} v${esc(data.version)}</span>` : ""}<span class="lb-by">${T.by} ${esc(e.meta.author)}</span></td>${cells}<td class="num hl">${f3(e.overall)}</td></tr>`;
-    }).join("");
-    box.innerHTML = `<table class="lb"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
-    document.getElementById("lbMeta").textContent = T.upd(data.version || "1.0", data.protocol, data.generated_at, data.entries.length) + (data.stale.length ? ` · ${T.waiting(data.stale.join(", "))}` : "");
-    // best quantum vs best classical, per dataset: each tile is a tab that opens the dataset view
-    const duel = document.getElementById("lbDuel");
+  fetch(url).then((r) => (r.ok ? r.json() : Promise.reject())).then((raw) => {
+    const ds = raw.datasets;
+    // two readings of the same evaluation: exact simulator, or every quantum quantity measured with N shots
+    const derive = (mode) => {
+      if (mode !== "shots") return raw;
+      const entries = raw.entries.filter((e) => e.meta.family === "classical" || e.shots).map((e) => e.meta.family === "classical" ? e : {
+        ...e, overall: e.shots.overall,
+        datasets: Object.fromEntries(Object.entries(e.datasets).map(([d, r]) => [d, { ...r, ...(e.shots.datasets[d] || {}) }])) });
+      entries.sort((a, b) => b.overall - a.overall);
+      const best = {};
+      ds.forEach((d) => ["quantum", "classical", "hybrid"].forEach((f) => {
+        const sc = entries.filter((e) => e.meta.family === f && e.datasets[d]).map((e) => e.datasets[d].accuracy);
+        if (sc.length) (best[d] = best[d] || {})[f] = Math.max(...sc);
+      }));
+      return { ...raw, entries, best, missing: raw.entries.filter((e) => !entries.includes(e) && !e.shots && e.meta.family !== "classical").map((e) => e.meta.name) };
+    };
+    let data = raw;
+    const duel = document.getElementById("lbDuel"), view = document.getElementById("lbView");
+    // mode switch, only when the evaluation has a shots track
+    let note = null;
+    if (raw.entries.some((e) => e.shots)) {
+      const sw = document.createElement("div");
+      sw.className = "lb-mode"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", T.modeLbl);
+      sw.innerHTML = `<button type="button" data-mode="exact" aria-pressed="true">${T.exact}</button><button type="button" data-mode="shots" aria-pressed="false">${T.shotsBtn(raw.shots || 1024)}</button>`;
+      note = document.createElement("p"); note.className = "lb-mode-note"; note.id = "lbModeNote";
+      duel.parentNode.insertBefore(sw, duel.previousElementSibling); sw.after(note);
+      sw.addEventListener("click", (ev) => {
+        const b = ev.target.closest("button[data-mode]"); if (!b) return;
+        sw.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        data = derive(b.dataset.mode); paint(b.dataset.mode);
+      });
+    }
     duel.setAttribute("role", "tablist"); duel.setAttribute("aria-label", T.tabs);
-    duel.innerHTML = ds.map((d, i) => {
-      const b = data.best[d] || {}, q = b.quantum ?? 0, c = b.classical ?? 0, w = Math.abs(q - c) < 0.01 ? "tie" : q > c ? "q" : "c";
-      return `<button type="button" role="tab" id="lbt-${d}" aria-controls="lbView" aria-selected="false" tabindex="${i ? -1 : 0}" class="lbd ${w}" data-ds="${d}"><span>${T.ds[d] || d}</span><b><i class="c">${f3(c)}</i> · <i class="q">${f3(q)}</i></b></button>`;
-    }).join("");
-    const view = document.getElementById("lbView");
-    if (view) setupView(data, ds, duel, view);
+    duel.innerHTML = ds.map((d, i) => `<button type="button" role="tab" id="lbt-${d}" aria-controls="lbView" aria-selected="false" tabindex="${i ? -1 : 0}" class="lbd" data-ds="${d}"></button>`).join("");
+    const ctl = view ? setupView(() => data, ds, duel, view) : null;
+    function paint(mode) {
+      const top = {};
+      ds.forEach((d) => { top[d] = Math.max(...data.entries.map((e) => (e.datasets[d] ? e.datasets[d].accuracy : 0))); });
+      const head = `<tr><th>#</th><th>${T.model}</th>${ds.map((d) => `<th class="num">${T.ds[d] || d}</th>`).join("")}<th class="num">${T.overall}</th></tr>`;
+      const rows = data.entries.map((e, i) => {
+        const fam = e.meta.family;
+        const cells = ds.map((d) => {
+          const r = e.datasets[d]; if (!r) return `<td class="num">—</td>`;
+          return `<td class="num${r.accuracy === top[d] ? " best" : ""}" title="± ${f3(r.std)}">${f3(r.accuracy)}</td>`;
+        }).join("");
+        const name = e.meta.url ? `<a href="${esc(e.meta.url)}">${esc(e.meta.name)}</a>` : esc(e.meta.name);
+        return `<tr><td>${i + 1}</td><td><span class="pill ${fam === "quantum" ? "q" : fam === "classical" ? "c" : "h"}">${T.fam[fam]}</span> <b>${name}</b>${e.meta.since && e.meta.since === data.version ? ` <span class="lb-new">${T.isNew} v${esc(data.version)}</span>` : ""}<span class="lb-by">${T.by} ${esc(e.meta.author)}</span></td>${cells}<td class="num hl">${f3(e.overall)}</td></tr>`;
+      }).join("");
+      box.innerHTML = `<table class="lb"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+      document.getElementById("lbMeta").textContent = T.upd(raw.version || "1.0", raw.protocol, raw.generated_at, raw.entries.length) + (raw.stale.length ? ` · ${T.waiting(raw.stale.join(", "))}` : "");
+      if (note) note.innerHTML = mode === "shots" ? T.shotsNote(raw.shots || 1024) + (data.missing && data.missing.length ? " " + T.notMeasured(data.missing.map(esc).join(", ")) : "") : T.exactNote;
+      // best quantum vs best classical, per dataset: each tile is a tab that opens the dataset view
+      duel.querySelectorAll("[role=tab]").forEach((t) => {
+        const d = t.dataset.ds, b = data.best[d] || {}, q = b.quantum ?? 0, c = b.classical ?? 0, w = Math.abs(q - c) < 0.01 ? "tie" : q > c ? "q" : "c";
+        t.className = "lbd " + w;
+        t.innerHTML = `<span>${T.ds[d] || d}</span><b><i class="c">${f3(c)}</i> · <i class="q">${f3(q)}</i></b>`;
+      });
+      if (ctl) ctl.refresh();
+    }
+    paint("exact");
   }).catch(() => { box.innerHTML = `<p class="note">${T.fail}</p>`; });
 
-  function setupView(data, ds, duel, view) {
+  function setupView(getData, ds, duel, view) {
+    let current = null;
     const tabs = [...duel.querySelectorAll("[role=tab]")];
     const sgn = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + f3(Math.abs(v));
     const famCls = (f) => (f === "quantum" ? "q" : f === "classical" ? "c" : "h");
     function render(d) {
+      const data = getData(); current = d;
       const rows = data.entries.filter((e) => e.datasets[d]).map((e) => ({ e, r: e.datasets[d] }))
         .sort((a, b) => b.r.accuracy - a.r.accuracy || a.r.std - b.r.std);
       const all = rows.flatMap(({ r }) => r.folds || [r.accuracy]);
@@ -134,5 +180,6 @@
       view.addEventListener("pointermove", (ev) => { if (tip.style.display === "block") { tip.style.left = Math.min(ev.clientX + 14, innerWidth - 290) + "px"; tip.style.top = ev.clientY + 14 + "px"; } });
       view.addEventListener("pointerout", (ev) => { if (ev.target.closest("[data-tip]")) tip.style.display = "none"; });
     }
+    return { refresh: () => current && render(current) };
   }
 })();

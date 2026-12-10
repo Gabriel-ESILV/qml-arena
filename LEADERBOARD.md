@@ -1,4 +1,4 @@
-# QML-Bench v1.2 leaderboard (protocol v1.1)
+# QML-Bench v1.3 leaderboard (protocol v1.1)
 
 Stratified 5-fold cross-validation repeated 5 times (25 folds), same folds for every model. Mean test accuracy. Submit your own model: see [submissions/README.md](submissions/README.md).
 
@@ -16,6 +16,7 @@ Stratified 5-fold cross-validation repeated 5 times (25 folds), same folds for e
 
 ## Versions
 
+- **v1.3** (2026-12-11): Shots track: quantum models are also scored with every quantity a processor would measure (kernel entries, Pauli expectations, the output ⟨Z⟩) estimated from 1,024 shots instead of computed exactly. Same folds, same fitted models; classical models measure nothing, so their score is unchanged.
 - **v1.2** (2026-12-10): Protocol v1.1: the 5-fold cross-validation is repeated 5 times with different shuffles (25 folds per dataset, repeat 0 = the v1.0 folds), so differences of one or two points can be told apart from the luck of one split.
 - **v1.1** (2026-12-07): Three new baselines: projected quantum kernels on 1-qubit and on 1- and 2-qubit reduced states (Huang et al. 2021), and a tuned RBF SVM with the same tuning budget, so tuned quantum and tuned classical kernels are compared fairly.
 - **v1.0** (2026-12-02): Six baselines: quantum kernel (IQP), VQC, data re-uploading, RBF SVM, matched MLP, logistic regression.

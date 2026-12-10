@@ -143,6 +143,11 @@ table.lb a { color: inherit; }
 .lbd:hover { color: var(--ink); }
 .lbd[aria-selected="true"] { background: var(--bg-2); color: var(--ink); box-shadow: inset 0 -3px 0 var(--ink); }
 .lbd:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lb-mode { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin: 14px 0 0; gap: 2px; }
+.lb-mode button { font: inherit; font-size: 14px; color: var(--ink-2); background: none; border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.lb-mode button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.lb-mode button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lb-mode-note { font-size: 14px; color: var(--ink-2); max-width: 80ch; margin: 8px 0 4px; }
 .lbv { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 12px; margin: 0 0 22px; }
 .lbv-title { margin: 0 0 6px; }
 .lbv-desc, .lbv-verdict { font-size: 15.5px; line-height: 1.55; max-width: 80ch; margin: 0 0 10px; }
@@ -879,6 +884,7 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # real pr
       <p>Read the overall score carefully: it includes <i>quantum_teacher</i>, a dataset built by a quantum circuit. That is why the quantum kernel leads overall (0.889) while classical models win or tie on every one of the four ordinary datasets.</p>
       <p><b>The projected kernel (since v1.1).</b> The 2-qubit projected kernel, the model that won the locality experiment above, is second overall (0.888) and scores 0.984 on <i>moons</i>. It chooses its settings by cross-validation, so v1.1 also added an RBF SVM tuned with exactly the same budget: 0.988 on <i>moons</i>, 0.886 overall. Tuned against tuned, the classical kernel still wins or ties on the four ordinary datasets. With 2 features, the projected kernel is in fact a clever trigonometric feature map that any laptop computes.</p>
       <p><b>New in v1.2: 25 folds instead of 5.</b> Each 5-fold split is now repeated with 5 different shuffles, so a gap of one point can be told apart from the luck of one split (the first shuffle is exactly the old split). The first three overall are within 0.003 of each other: read it as a three-way tie. Fold by fold, the quantum lead on <i>quantum_teacher</i> holds on all 25 folds (+0.199 on average). On <i>breast_cancer</i>, the classical side is ahead on 18 of the 20 folds where the two differ. On <i>moons</i> and <i>iris</i>, the order changes from one fold to the next.</p>
+      <p><b>New in v1.3: measured like on a processor.</b> A simulator reads exact probabilities; a processor only estimates them from a finite number of shots. Switch the reading above to 1,024 shots: at 2 to 4 qubits almost nothing moves (at most 0.024, the 1-qubit projected kernel on <i>iris</i>), and the quantum lead on <i>quantum_teacher</i> survives intact (0.771). The reason: here kernel values and outputs stay well above the measurement error, about 1/√1,024 ≈ 0.03. Part V shows what happens when they shrink with more qubits: the same error then swallows the signal.</p>
     </div>
     <p class="small" style="color:var(--ink-2);margin:6px 0 0">Best classical · best quantum, per dataset. Pick one to see every model fold by fold.</p>
     <div id="lbDuel"></div>

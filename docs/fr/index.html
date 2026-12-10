@@ -143,6 +143,11 @@ table.lb a { color: inherit; }
 .lbd:hover { color: var(--ink); }
 .lbd[aria-selected="true"] { background: var(--bg-2); color: var(--ink); box-shadow: inset 0 -3px 0 var(--ink); }
 .lbd:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lb-mode { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin: 14px 0 0; gap: 2px; }
+.lb-mode button { font: inherit; font-size: 14px; color: var(--ink-2); background: none; border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.lb-mode button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.lb-mode button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lb-mode-note { font-size: 14px; color: var(--ink-2); max-width: 80ch; margin: 8px 0 4px; }
 .lbv { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 12px; margin: 0 0 22px; }
 .lbv-title { margin: 0 0 6px; }
 .lbv-desc, .lbv-verdict { font-size: 15.5px; line-height: 1.55; max-width: 80ch; margin: 0 0 10px; }
@@ -879,6 +884,7 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # vrai pr
       <p>Lisez le score global avec attention : il inclut <i>quantum_teacher</i>, un jeu de données fabriqué par un circuit quantique. C'est pour cela que le noyau quantique mène au global (0,889), alors que les modèles classiques gagnent ou égalisent sur chacun des quatre jeux ordinaires.</p>
       <p><b>Le noyau projeté (depuis la v1.1).</b> Le noyau projeté à 2 qubits, celui qui a gagné l'expérience sur la localité plus haut, est deuxième au global (0,888) et atteint 0,984 sur <i>moons</i>. Il choisit ses réglages par validation croisée, donc la v1.1 a aussi ajouté un SVM RBF réglé avec exactement le même budget : 0,988 sur <i>moons</i>, 0,886 au global. À réglage égal, le noyau classique gagne ou égalise toujours sur les quatre jeux ordinaires. Avec 2 variables, le noyau projeté n'est en fait qu'une astucieuse transformation trigonométrique, que n'importe quel ordinateur portable calcule.</p>
       <p><b>Nouveau en v1.2 : 25 plis au lieu de 5.</b> Chaque découpage en 5 plis est maintenant répété avec 5 mélanges différents, ce qui permet de distinguer un écart d'un point de la chance d'un seul découpage (le premier mélange est exactement l'ancien découpage). Les trois premiers au global se tiennent en 0,003 : lisez-le comme une égalité à trois. Pli par pli, l'avance quantique sur <i>quantum_teacher</i> tient sur les 25 plis (+0,199 en moyenne). Sur <i>breast_cancer</i>, le classique est devant sur 18 des 20 plis où les deux diffèrent. Sur <i>moons</i> et <i>iris</i>, l'ordre change d'un pli à l'autre.</p>
+      <p><b>Nouveau en v1.3 : mesuré comme sur un processeur.</b> Un simulateur lit des probabilités exactes ; un processeur ne fait que les estimer à partir d'un nombre fini de mesures. Passez la lecture ci-dessus à 1&#8239;024 mesures : de 2 à 4 qubits, presque rien ne bouge (au plus 0,024, le noyau projeté à 1 qubit sur <i>iris</i>), et l'avance quantique sur <i>quantum_teacher</i> survit intacte (0,771). La raison : ici, les valeurs du noyau et les sorties restent bien au-dessus de l'erreur de mesure, environ 1/√1&#8239;024 ≈ 0,03. La partie V montre ce qui se passe quand elles rétrécissent avec plus de qubits : la même erreur avale alors le signal.</p>
     </div>
     <p class="small" style="color:var(--ink-2);margin:6px 0 0">Meilleur classique · meilleur quantique, par jeu de données. Choisissez-en un pour voir chaque modèle pli par pli.</p>
     <div id="lbDuel"></div>
