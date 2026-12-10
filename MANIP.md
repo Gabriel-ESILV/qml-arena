@@ -55,7 +55,7 @@ python -m qarena.plots                    # regenerate the figures
 
 ```powershell
 python -m qarena.bench check                               # import every submission, no training
-python -m qarena.bench evaluate submissions/rbf-svm-tuned  # protocol v1.0: 5 folds, same folds for everyone
+python -m qarena.bench evaluate submissions/rbf-svm-tuned  # protocol v1.1: 5 × 5 folds, same for everyone
 python -m qarena.bench leaderboard                         # rebuild LEADERBOARD.md and the site's table
 ```
 

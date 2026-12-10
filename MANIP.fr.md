@@ -55,7 +55,7 @@ python -m qarena.plots                    # régénère les figures
 
 ```powershell
 python -m qarena.bench check                               # importe chaque soumission, sans entraînement
-python -m qarena.bench evaluate submissions/rbf-svm-tuned  # protocole v1.0 : 5 plis, les mêmes pour tous
+python -m qarena.bench evaluate submissions/rbf-svm-tuned  # protocole v1.1 : 5 × 5 plis, les mêmes pour tous
 python -m qarena.bench leaderboard                         # reconstruit LEADERBOARD.md et le tableau du site
 ```
 

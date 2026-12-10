@@ -17,20 +17,21 @@ QML-Bench is an open leaderboard: quantum, classical or hybrid models, evaluated
 
 ## Leaderboard versions
 
+- **v1.2** (2026-12-10): protocol v1.1. The 5-fold cross-validation is repeated 5 times with different shuffles: 25 folds per dataset instead of 5, so a gap of one or two points can be told apart from the luck of one split. Repeat 0 is exactly the v1.0 split. Every baseline was re-evaluated; `results.json` now keeps the 25 fold scores.
 - **v1.1** (2026-12-07): three new baselines, the projected quantum kernels on 1-qubit and on 1- and 2-qubit reduced states (Huang et al. 2021), and an RBF SVM tuned with the same budget (inner 3-fold CV on C and gamma), so tuned quantum and tuned classical kernels are compared fairly. Protocol unchanged: every score stays comparable.
 - **v1.0** (2026-12-02): six baselines.
 
 A minor version adds baselines; a new protocol version re-evaluates everything.
 
-## Protocol v1.0
+## Protocol v1.1
 
 | | |
 |---|---|
 | Datasets | `moons`, `circles` (2 features), `iris_hard`, `breast_cancer`, `quantum_teacher` (4 features); features scaled to [0, π], one feature per qubit |
-| Evaluation | stratified 5-fold cross-validation, `shuffle=True`, `random_state=0`: identical folds for everybody |
+| Evaluation | stratified 5-fold cross-validation repeated 5 times: repeat *r* uses `shuffle=True`, `random_state=r` (repeat 0 = the v1.0 folds). 25 folds, identical for everybody |
 | Model | a fresh model from `make_model()` for every fold; the test fold is never seen during `fit` |
-| Score | mean test accuracy per dataset; overall = mean over the five datasets |
-| Limits | at most 10 minutes of training per fold on a GitHub runner (2 CPUs); simulators only (real hardware runs are welcome as a separate note in the PR) |
+| Score | mean test accuracy over the 25 folds per dataset; overall = mean over the five datasets. `results.json` also keeps every fold score and the spread between the 5 repeats |
+| Limits | at most 10 minutes of training per fold (and 2 hours for the whole run) on a GitHub runner (2 CPUs); simulators only (real hardware runs are welcome as a separate note in the PR) |
 | Integrity | `results.json` stores the SHA-256 of `submission.py`; changing the code invalidates the score until the CI re-evaluates it |
 
 ## Fair play

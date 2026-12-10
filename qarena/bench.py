@@ -9,11 +9,12 @@ Anyone can submit a model with a pull request. A submission is a folder
         ...
     def n_params(model) -> int | None:  # optional: trainable parameters after fit
 
-Protocol v1.0 (frozen; changing it bumps the version and re-evaluates everything):
+Protocol v1.1 (frozen; changing it bumps the version and re-evaluates everything):
   - the five datasets of qarena.datasets, features scaled to [0, π], one feature per qubit;
-  - stratified 5-fold cross-validation, shuffle=True, random_state=0 (same folds for everybody);
+  - stratified 5-fold cross-validation repeated 5 times: repeat r uses shuffle=True, random_state=r,
+    so repeat 0 is exactly the v1.0 split and every model sees the same 25 folds;
   - a fresh model from make_model() for every fold; the test fold is never seen during fit;
-  - score = mean test accuracy per dataset; overall = mean over the five datasets;
+  - score = mean test accuracy over the 25 folds; overall = mean over the five datasets;
   - at most FOLD_TIMEOUT seconds of training per fold (enforced in CI by the job timeout);
   - results.json stores the SHA-256 of submission.py: results are only valid for that exact code.
 
@@ -36,15 +37,17 @@ from sklearn.model_selection import StratifiedKFold
 
 from .datasets import DATASETS
 
-PROTOCOL = "1.0"
+PROTOCOL = "1.1"
 # Leaderboard release. Minor versions add baselines or datasets-free features without changing the protocol,
 # so every score stays comparable; a protocol change bumps PROTOCOL and re-evaluates everything.
-VERSION = "1.1"
+VERSION = "1.2"
 CHANGELOG = [
+    ("1.2", "2026-12-10", "Protocol v1.1: the 5-fold cross-validation is repeated 5 times with different shuffles (25 folds per dataset, repeat 0 = the v1.0 folds), so differences of one or two points can be told apart from the luck of one split."),
     ("1.1", "2026-12-07", "Three new baselines: projected quantum kernels on 1-qubit and on 1- and 2-qubit reduced states (Huang et al. 2021), and a tuned RBF SVM with the same tuning budget, so tuned quantum and tuned classical kernels are compared fairly."),
     ("1.0", "2026-12-02", "Six baselines: quantum kernel (IQP), VQC, data re-uploading, RBF SVM, matched MLP, logistic regression."),
 ]
 FOLDS = 5
+REPEATS = 5
 SEED = 0
 FOLD_TIMEOUT = 600
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -71,8 +74,14 @@ def load(folder):
     return mod, meta, path
 
 
+def splits(y, quick=False):
+    """The protocol's folds: REPEATS shuffles of a stratified 5-fold split (repeat 0 = protocol v1.0)."""
+    for r in range(1 if quick else REPEATS):
+        yield from StratifiedKFold(3 if quick else FOLDS, shuffle=True, random_state=SEED + r).split(np.zeros(len(y)), y)
+
+
 def evaluate(folder, quick=False, datasets=None):
-    """Run protocol v1.0 on one submission and write results.json next to it."""
+    """Run the protocol on one submission and write results.json next to it."""
     mod, meta, path = load(folder)
     out = {"slug": os.path.basename(os.path.normpath(folder)), "meta": meta, "protocol": PROTOCOL,
            "sha256": _sha(path), "quick": bool(quick), "python": platform.python_version(),
@@ -81,9 +90,8 @@ def evaluate(folder, quick=False, datasets=None):
         X, y = DATASETS[name]()
         if quick:
             X, y = X[:60], y[:60]
-        skf = StratifiedKFold(3 if quick else FOLDS, shuffle=True, random_state=SEED)
         accs, times, params = [], [], None
-        for tr, te in skf.split(X, y):
+        for tr, te in splits(y, quick):
             model = mod.make_model(X.shape[1])
             t0 = time.perf_counter()
             model.fit(X[tr], y[tr])
@@ -96,7 +104,9 @@ def evaluate(folder, quick=False, datasets=None):
                 params = mod.n_params(model)
         out["datasets"][name] = {"accuracy": round(float(np.mean(accs)), 4), "std": round(float(np.std(accs)), 4),
                                  "fit_seconds": round(float(np.mean(times)), 3), "params": params,
-                                 "qubits": int(X.shape[1]), "folds": [round(a, 4) for a in accs], "n": int(len(y))}
+                                 "qubits": int(X.shape[1]), "n": int(len(y)), "repeats": 1 if quick else REPEATS,
+                                 "folds": [round(a, 4) for a in accs],
+                                 "repeat_std": round(float(np.std(np.mean(np.reshape(accs, (-1, 3 if quick else FOLDS)), axis=1))), 4)}
         print(f"{out['slug']:<22} {name:<16} {np.mean(accs):.3f} ± {np.std(accs):.3f}  ({np.mean(times):.2f}s/fold)", flush=True)
     scores = [d["accuracy"] for d in out["datasets"].values()]
     out["overall"] = round(float(np.mean(scores)), 4)
@@ -136,12 +146,12 @@ def leaderboard(out_json=os.path.join(ROOT, "docs", "data", "leaderboard.json"),
             sc = [e["datasets"][ds]["accuracy"] for e in entries if e["meta"]["family"] == fam and ds in e["datasets"]]
             if sc:
                 best.setdefault(ds, {})[fam] = max(sc)
-    data = {"version": VERSION, "changelog": [{"version": v, "date": d, "note": n} for v, d, n in CHANGELOG], "protocol": PROTOCOL, "folds": FOLDS, "datasets": names, "generated_at": time.strftime("%Y-%m-%d"),
+    data = {"version": VERSION, "changelog": [{"version": v, "date": d, "note": n} for v, d, n in CHANGELOG], "protocol": PROTOCOL, "folds": FOLDS, "repeats": REPEATS, "datasets": names, "generated_at": time.strftime("%Y-%m-%d"),
             "entries": entries, "best": best, "stale": stale}
     os.makedirs(os.path.dirname(out_json), exist_ok=True)
     json.dump(data, open(out_json, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     lines = [f"# QML-Bench v{VERSION} leaderboard (protocol v{PROTOCOL})", "",
-             "Stratified 5-fold cross-validation, same folds for every model. Mean test accuracy. "
+             "Stratified 5-fold cross-validation repeated 5 times (25 folds), same folds for every model. Mean test accuracy. "
              "Submit your own model: see [submissions/README.md](submissions/README.md).", "",
              "| # | Model | Family | Author | " + " | ".join(names) + " | Overall |",
              "|---|---|---|---|" + "---|" * len(names) + "---|"]

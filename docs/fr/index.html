@@ -154,6 +154,7 @@ table.lb a { color: inherit; }
 .lbv-track u { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
 .lbv-track s { position: absolute; top: 12px; height: 2px; opacity: 0.5; }
 .lbv-track b { position: absolute; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; opacity: 0.85; box-shadow: 0 0 0 2px var(--bg); }
+.lbv-plot.many .lbv-track b { width: 8px; height: 8px; margin-left: -4px; opacity: 0.6; box-shadow: 0 0 0 1.5px var(--bg); }
 .lbv-track b::before { content: ""; position: absolute; inset: -6px; }
 .lbv-track em { position: absolute; top: 2px; height: 22px; width: 3px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; }
 .lbv-track em::before { content: ""; position: absolute; inset: 0 -5px; }
@@ -875,8 +876,9 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # vrai pr
     <h2>QML-Bench : votre modèle quantique gagne ? Prouvez-le.</h2>
     <div class="col">
       <p>Tout ce qui précède compare six modèles choisis par moi. QML-Bench ouvre l'arène : n'importe qui peut soumettre un modèle, quantique, classique ou hybride, par une pull request. Un robot l'évalue avec exactement le même protocole et les mêmes plis que les modèles de référence, et publie le score ici. Aucun chiffre auto-déclaré.</p>
-      <p>Lisez le score global avec attention : il inclut <i>quantum_teacher</i>, un jeu de données fabriqué par un circuit quantique. C'est pour cela que le noyau quantique mène au global (0,892), alors que les modèles classiques gagnent ou égalisent sur chacun des quatre jeux ordinaires.</p>
-      <p><b>Nouveau en v1.1 : le noyau projeté entre en lice.</b> Le noyau projeté à 2 qubits, celui qui a gagné l'expérience sur la localité plus haut, prend la quatrième place au global (0,886) et atteint 0,985 sur <i>moons</i>. Mais il choisit ses réglages par validation croisée, ce que le SVM RBF d'origine ne faisait pas. La v1.1 ajoute donc aussi un SVM RBF réglé avec exactement le même budget : il atteint 0,990 sur <i>moons</i> et 0,891 au global. À réglage égal, le noyau classique gagne ou égalise toujours sur les quatre jeux ordinaires. Avec 2 variables, le noyau projeté n'est en fait qu'une astucieuse transformation trigonométrique, que n'importe quel ordinateur portable calcule.</p>
+      <p>Lisez le score global avec attention : il inclut <i>quantum_teacher</i>, un jeu de données fabriqué par un circuit quantique. C'est pour cela que le noyau quantique mène au global (0,889), alors que les modèles classiques gagnent ou égalisent sur chacun des quatre jeux ordinaires.</p>
+      <p><b>Le noyau projeté (depuis la v1.1).</b> Le noyau projeté à 2 qubits, celui qui a gagné l'expérience sur la localité plus haut, est deuxième au global (0,888) et atteint 0,984 sur <i>moons</i>. Il choisit ses réglages par validation croisée, donc la v1.1 a aussi ajouté un SVM RBF réglé avec exactement le même budget : 0,988 sur <i>moons</i>, 0,886 au global. À réglage égal, le noyau classique gagne ou égalise toujours sur les quatre jeux ordinaires. Avec 2 variables, le noyau projeté n'est en fait qu'une astucieuse transformation trigonométrique, que n'importe quel ordinateur portable calcule.</p>
+      <p><b>Nouveau en v1.2 : 25 plis au lieu de 5.</b> Chaque découpage en 5 plis est maintenant répété avec 5 mélanges différents, ce qui permet de distinguer un écart d'un point de la chance d'un seul découpage (le premier mélange est exactement l'ancien découpage). Les trois premiers au global se tiennent en 0,003 : lisez-le comme une égalité à trois. Pli par pli, l'avance quantique sur <i>quantum_teacher</i> tient sur les 25 plis (+0,199 en moyenne). Sur <i>breast_cancer</i>, le classique est devant sur 18 des 20 plis où les deux diffèrent. Sur <i>moons</i> et <i>iris</i>, l'ordre change d'un pli à l'autre.</p>
     </div>
     <p class="small" style="color:var(--ink-2);margin:6px 0 0">Meilleur classique · meilleur quantique, par jeu de données. Choisissez-en un pour voir chaque modèle pli par pli.</p>
     <div id="lbDuel"></div>
@@ -886,7 +888,7 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # vrai pr
     <h3>Soumettre en quatre étapes</h3>
     <pre><code>git clone https://github.com/&lt;vous&gt;/qml-arena &amp;&amp; cd qml-arena
 cp -r submissions/_template submissions/mon-modele      # modifiez META et make_model()
-python -m qarena.bench evaluate submissions/mon-modele  # protocole 5 plis, mêmes plis pour tous
+python -m qarena.bench evaluate submissions/mon-modele  # protocole 5 × 5 plis, mêmes plis pour tous
 # ouvrez une pull request : la CI l'évalue et le robot l'ajoute à ce tableau</code></pre>
     <p><a href="https://github.com/Gabriel-ESILV/qml-arena/blob/main/submissions/README.md">Règles et protocole (en anglais)</a> · <a href="https://github.com/Gabriel-ESILV/qml-arena/blob/main/LEADERBOARD.md">LEADERBOARD.md</a></p>
   </div>

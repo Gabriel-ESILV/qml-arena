@@ -154,6 +154,7 @@ table.lb a { color: inherit; }
 .lbv-track u { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
 .lbv-track s { position: absolute; top: 12px; height: 2px; opacity: 0.5; }
 .lbv-track b { position: absolute; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; opacity: 0.85; box-shadow: 0 0 0 2px var(--bg); }
+.lbv-plot.many .lbv-track b { width: 8px; height: 8px; margin-left: -4px; opacity: 0.6; box-shadow: 0 0 0 1.5px var(--bg); }
 .lbv-track b::before { content: ""; position: absolute; inset: -6px; }
 .lbv-track em { position: absolute; top: 2px; height: 22px; width: 3px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; }
 .lbv-track em::before { content: ""; position: absolute; inset: 0 -5px; }
@@ -875,8 +876,9 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # real pr
     <h2>QML-Bench: think your quantum model wins? Prove it.</h2>
     <div class="col">
       <p>Everything above compares six models chosen by me. QML-Bench opens the arena: anyone can submit a model, quantum, classical or hybrid, with a pull request. A bot evaluates it with exactly the same protocol and the same folds as the baselines, and publishes the score here. No self-reported numbers.</p>
-      <p>Read the overall score carefully: it includes <i>quantum_teacher</i>, a dataset built by a quantum circuit. That is why the quantum kernel leads overall (0.892) while classical models win or tie on every one of the four ordinary datasets.</p>
-      <p><b>New in v1.1: the projected kernel enters.</b> The 2-qubit projected kernel, the model that won the locality experiment above, takes fourth place overall (0.886) and scores 0.985 on <i>moons</i>. But it chooses its settings by cross-validation, and the original RBF SVM did not. So v1.1 also adds an RBF SVM tuned with exactly the same budget: it reaches 0.990 on <i>moons</i> and 0.891 overall. Tuned against tuned, the classical kernel still wins or ties on the four ordinary datasets. With 2 features, the projected kernel is in fact a clever trigonometric feature map that any laptop computes.</p>
+      <p>Read the overall score carefully: it includes <i>quantum_teacher</i>, a dataset built by a quantum circuit. That is why the quantum kernel leads overall (0.889) while classical models win or tie on every one of the four ordinary datasets.</p>
+      <p><b>The projected kernel (since v1.1).</b> The 2-qubit projected kernel, the model that won the locality experiment above, is second overall (0.888) and scores 0.984 on <i>moons</i>. It chooses its settings by cross-validation, so v1.1 also added an RBF SVM tuned with exactly the same budget: 0.988 on <i>moons</i>, 0.886 overall. Tuned against tuned, the classical kernel still wins or ties on the four ordinary datasets. With 2 features, the projected kernel is in fact a clever trigonometric feature map that any laptop computes.</p>
+      <p><b>New in v1.2: 25 folds instead of 5.</b> Each 5-fold split is now repeated with 5 different shuffles, so a gap of one point can be told apart from the luck of one split (the first shuffle is exactly the old split). The first three overall are within 0.003 of each other: read it as a three-way tie. Fold by fold, the quantum lead on <i>quantum_teacher</i> holds on all 25 folds (+0.199 on average). On <i>breast_cancer</i>, the classical side is ahead on 18 of the 20 folds where the two differ. On <i>moons</i> and <i>iris</i>, the order changes from one fold to the next.</p>
     </div>
     <p class="small" style="color:var(--ink-2);margin:6px 0 0">Best classical · best quantum, per dataset. Pick one to see every model fold by fold.</p>
     <div id="lbDuel"></div>
@@ -886,7 +888,7 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # real pr
     <h3>Submit in four steps</h3>
     <pre><code>git clone https://github.com/&lt;you&gt;/qml-arena &amp;&amp; cd qml-arena
 cp -r submissions/_template submissions/my-model      # edit META and make_model()
-python -m qarena.bench evaluate submissions/my-model  # 5-fold protocol, same folds as everyone
+python -m qarena.bench evaluate submissions/my-model  # 5 × 5-fold protocol, same folds as everyone
 # open a pull request: the CI evaluates it and the bot adds it to this table</code></pre>
     <p><a href="https://github.com/Gabriel-ESILV/qml-arena/blob/main/submissions/README.md">Rules and protocol</a> · <a href="https://github.com/Gabriel-ESILV/qml-arena/blob/main/LEADERBOARD.md">LEADERBOARD.md</a></p>
   </div>

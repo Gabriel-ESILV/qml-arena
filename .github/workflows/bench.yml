@@ -1,6 +1,6 @@
 name: QML-Bench
 
-# Every pull request that adds or changes a submission is evaluated with protocol v1.0;
+# Every pull request that adds or changes a submission is evaluated with the current protocol (5 × 5 folds);
 # the scores appear in the job summary. On main, the leaderboard is rebuilt and published.
 on:
   pull_request:

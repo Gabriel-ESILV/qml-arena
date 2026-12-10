@@ -72,7 +72,24 @@ def test_published_folds_match_the_means():
     data = json.load(open(os.path.join(os.path.dirname(__file__), "..", "docs", "data", "leaderboard.json"), encoding="utf-8"))
     for e in data["entries"]:
         for name, r in e["datasets"].items():
-            assert len(r["folds"]) == data["folds"], (e["slug"], name)
+            assert len(r["folds"]) == data["folds"] * data["repeats"], (e["slug"], name)
+            reps = np.reshape(r["folds"], (data["repeats"], data["folds"]))
+            assert abs(np.std(reps.mean(axis=1)) - r["repeat_std"]) < 1e-3, (e["slug"], name)
             assert abs(np.mean(r["folds"]) - r["accuracy"]) < 1e-3, (e["slug"], name)
             assert abs(np.std(r["folds"]) - r["std"]) < 1e-3, (e["slug"], name)
             assert r["n"] > 0
+
+
+def test_first_repeat_is_the_v1_0_split():
+    """Protocol v1.1 repeats the split 5 times; repeat 0 must stay the v1.0 folds so old scores remain comparable."""
+    import numpy as np
+    from sklearn.model_selection import StratifiedKFold
+    from qarena.bench import splits, FOLDS, REPEATS
+    from qarena.datasets import moons
+    X, y = moons()
+    new = [te for _, te in splits(y)]
+    old = [te for _, te in StratifiedKFold(FOLDS, shuffle=True, random_state=0).split(X, y)]
+    assert len(new) == FOLDS * REPEATS
+    assert all(np.array_equal(a, b) for a, b in zip(new[:FOLDS], old))
+    for r in range(REPEATS):   # each repeat is a full partition of the data
+        assert sorted(np.concatenate(new[r * FOLDS:(r + 1) * FOLDS]).tolist()) == list(range(len(y)))
