@@ -650,7 +650,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <figcaption><b>Figure 10.</b> Test accuracy versus number of training examples, quantum data regenerated at each size, 400 fresh test points, 3 repetitions. At 4 qubits the quantum kernel climbs to 0.94 (tuned RBF SVM: 0.75). At 6 qubits it still leads, but needs at least 16 times more examples to reach 70 %. At 8 and 10 qubits, 1,600 examples are not enough: it barely leaves chance. Hover a point for details.</figcaption>
     </figure>
     <div class="col">
-      <p><b>Why: kernel concentration.</b> As qubits grow, two different inputs become almost orthogonal quantum states. The average similarity between two points falls from 0.089 at 4 qubits to 0.0027 at 12, and its variance is divided by about 10 every two qubits. The kernel matrix looks more and more like the identity, and the number of examples needed to see any structure grows at the same pace, as Thanasilp et al. predicted in 2022. Shrinking the inputs (the “bandwidth” remedy) reduces the concentration but also moves the kernel away from the data's own structure: here it did not help.</p>
+      <p><b>Why: kernel concentration.</b> As qubits grow, two different inputs become almost orthogonal quantum states. The average similarity between two points falls from 0.089 at 4 qubits to 0.0027 at 12, and its variance falls 4 to 12 times every two qubits. The kernel matrix looks more and more like the identity, and the number of examples needed to see any structure grows at the same pace, as Thanasilp et al. predicted in 2022. Shrinking the inputs (the “bandwidth” remedy) reduces the concentration but also moves the kernel away from the data's own structure: here it did not help.</p>
+    <figure class="plate">
+      <svg id="figWall" viewBox="0 0 720 350" role="img" aria-label="Average fidelity-kernel value between two inputs versus number of qubits, log scale, 4 to 24 qubits. It falls from 0.083 at 4 qubits to 0.0027 at 12, then slowly to 0.00059 at 24, 43 times above the exponential trend of 4 to 12 qubits and about 10,000 times above 1/2 to the n. The same circuit with random phases follows 1/2 to the n."></svg>
+      <div class="legend" id="legWall"></div>
+      <figcaption><b>Figure 10b.</b> The wall measured to 24 qubits: average similarity |⟨φ(x)|φ(x′)⟩|² over all pairs of inputs, exact state vectors up to 2<sup>24</sup> amplitudes (200 inputs up to 12 qubits, 14 at 24). Median and variance on hover. Same results with other draws. <code>python -m qarena.wall</code>, about 8 minutes.</figcaption>
+    </figure>
+      <p><b>Measured further, up to 24 qubits.</b> Extending the 4–12 qubit trend predicts an average similarity of 1.4 × 10⁻⁵ at 24 qubits. Measured, it is 5.9 × 10⁻⁴: <b>43 times higher</b>. After 12 qubits the fall slows down: from 12 to 24 qubits the average is divided by 4.6 and the variance by 136, where random states would divide the average by 4,096. Over this range it behaves more like a power of the number of qubits (about n⁻²) than like an exponential. The cause is the embedding: in the IQP phase, the pair terms add up to ((Σ x<sub>j</sub>s<sub>j</sub>)² − Σ x<sub>j</sub>²)/2, so each basis state's phase depends on a single number, Σ x<sub>j</sub>s<sub>j</sub>. That is too little freedom for two states to look random to each other: the same circuit with random phases does fall as 1/2<sup>n</sup> (violet). The wall is real, as Figure 10 shows at 8 and 10 qubits, but for this embedding it is a slope, not a cliff. That says nothing about more expressive embeddings, for which the exponential result of Thanasilp et al. applies.</p>
+
       <p><b>What it means.</b> Being matched to the data is not enough: an advantage that needs exponentially many examples is not usable. And the advantage at 4 qubits is genuine: a classical model given the same Fourier structure as the embedding, without simulating the circuit, reached only 0.59 against 0.765. Next step: projected quantum kernels (Huang et al. 2021), designed precisely to avoid this concentration.</p>
     </div>
     <h3 id="kmatrix">See it: the quantum kernel forgets distances</h3>
@@ -976,7 +983,7 @@ const tr = (s) => MODEL_EN[s] || s;
 const tip = document.getElementById("tip");
 const showTip = (html, ev) => { tip.innerHTML = html; tip.style.display = "block"; const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14; if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14; tip.style.left = x + "px"; tip.style.top = y + "px"; };
 const hideTip = () => (tip.style.display = "none");
-const legend = (id, items) => { document.getElementById(id).innerHTML = items.map(([c, l, k]) => `<span><i class="${k || "line"}" style="background:${c}"></i>${l}</span>`).join(""); };
+const legend = (id, items) => { document.getElementById(id).innerHTML = items.map(([c, l, k]) => `<span><i class="${k || "line"}" style="background:${c};border-color:${c}"></i>${l}</span>`).join(""); };
 
 /* Axes génériques */
 // figures are drawn when the browser is idle, one per task, instead of all at once during the load
@@ -1209,6 +1216,36 @@ idle(function figKC() {
     if (quant) { const l = pts[pts.length - 1]; el("text", { x: a.x(lx(l[1])) + 8, y: a.y(l[3]) + 4, "font-size": 12.5, "font-weight": 600, fill: cols[q] }, svg, `${q} q`); }
   }));
   legend("legKC", [...Q.map((q) => [cols[q], `${q} qubits`, "line"]), [C.ink2, KCT.qk, "line"], [C.ink2, KCT.rbf, "dash"]]);
+});
+
+const WT = { xl: "Qubits", yl: "Average similarity between two inputs (log scale)", q: "qubits", data: "IQP embedding, site data", rand: "Same circuit, random phases", fit: "Trend of 4–12 qubits, extended", haar: "Random states: 1/2ⁿ", mean: "mean", median: "median", var: "variance", inputs: "inputs", lblData: "measured", lblFit: "extrapolated from 4–12" };
+/* ---------------- Figure 10b : the wall measured to 24 qubits */
+idle(function figWall() {
+  const svg = document.getElementById("figWall"); if (!svg) return;
+  const W = [[4, 0.08258, 0.05924, 0.006605, 200, 0.06521], [6, 0.02443, 0.01756, 0.0005553, 200, 0.01524], [8, 0.008932, 0.006834, 6.458e-05, 200, 0.003721], [10, 0.004771, 0.004024, 1.245e-05, 200, 0.0009684], [12, 0.002721, 0.002434, 2.663e-06, 200, 0.0002426], [14, 0.001848, 0.001735, 5.705e-07, 150, 5.959e-05], [16, 0.001424, 0.001311, 3.311e-07, 100, 1.456e-05], [18, 0.001165, 0.00111, 1.428e-07, 60, 4.003e-06], [20, 0.000916, 0.0008784, 7.417e-08, 40, 9.325e-07], [22, 0.0007153, 0.0006601, 3.546e-08, 24, null], [24, 0.0005876, 0.0005361, 1.955e-08, 14, null]];   // qubits, mean, median, variance, inputs, random-phase mean (python -m qarena.wall)
+  const fitA = -0.42294, fitB = -1.05163;   // exponential fitted on 4–12 qubits
+  const l = (v) => Math.log10(v);
+  const a = frame(svg, { L: 70, R: 700, T: 14, B: 300, x0: 3, x1: 25, y0: -8, y1: 0, xt: [4, 8, 12, 16, 20, 24], yt: [-8, -6, -4, -2, 0], fx: (v) => `${v}`, fy: (v) => v === 0 ? "1" : `10${String(v).replace("-", "⁻").replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d])}`, xl: WT.xl, yl: WT.yl });
+  const line = (pts, o) => el("polyline", Object.assign({ points: pts.map(([x, y]) => `${a.x(x)},${a.y(l(y))}`).join(" "), fill: "none" }, o), svg);
+  const ns = []; for (let n = 4; n <= 24; n += 1) ns.push(n);
+  line(ns.map((n) => [n, 2 ** -n]), { stroke: C.ideal, "stroke-dasharray": "4 4", "stroke-width": 1.5 });
+  line(ns.filter((n) => n >= 12).map((n) => [n, Math.exp(fitA * n + fitB)]), { stroke: C.quantum, "stroke-dasharray": "2 5", "stroke-width": 1.8, opacity: 0.8 });
+  line(W.map((r) => [r[0], r[1]]), { stroke: C.quantum, "stroke-width": 2.6 });
+  const ctrl = W.filter((r) => r[5]);
+  line(ctrl.map((r) => [r[0], r[5]]), { stroke: C.violet, "stroke-width": 1.6 });
+  const dot = (x, y, c, html) => {
+    el("circle", { cx: a.x(x), cy: a.y(l(y)), r: 4, fill: c, stroke: C.bg, "stroke-width": 1.5 }, svg);
+    const h = el("circle", { cx: a.x(x), cy: a.y(l(y)), r: 11, fill: "transparent" }, svg);
+    h.addEventListener("mousemove", (e) => showTip(html, e)); h.addEventListener("mouseleave", hideTip);
+  };
+  const sci = (v) => v.toExponential(1).replace("e-", " × 10⁻").replace(/⁻(\d+)/, (m, d) => "⁻" + [...d].map((c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]).join(""));
+  W.forEach((r) => dot(r[0], r[1], C.quantum, `<b>${r[0]} ${WT.q} · ${WT.data}</b><br>${WT.mean} ${sci(r[1])} · ${WT.median} ${sci(r[2])}<br>${WT.var} ${sci(r[3])}<br>${r[4]} ${WT.inputs}, 1/2<sup>n</sup> = ${sci(2 ** -r[0])}`));
+  ctrl.forEach((r) => dot(r[0], r[5], C.violet, `<b>${r[0]} ${WT.q} · ${WT.rand}</b><br>${WT.mean} ${sci(r[5])}<br>1/2<sup>n</sup> = ${sci(2 ** -r[0])}`));
+  const last = W[W.length - 1];
+  el("text", { x: a.x(24) - 6, y: a.y(l(last[1])) - 12, "text-anchor": "end", "font-size": 12.5, "font-weight": 600, fill: C.quantum }, svg, WT.lblData);
+  el("text", { x: a.x(24) - 6, y: a.y(l(Math.exp(fitA * 24 + fitB))) + 18, "text-anchor": "end", "font-size": 12, fill: C.quantum, opacity: 0.85 }, svg, WT.lblFit);
+  el("text", { x: a.x(21), y: a.y(l(2 ** -21)) + 18, "text-anchor": "middle", "font-size": 12, fill: C.ink2 }, svg, "1/2ⁿ");
+  legend("legWall", [[C.quantum, WT.data, "line"], [C.quantum, WT.fit, "dash"], [C.violet, WT.rand, "line"], [C.ideal, WT.haar, "dash"]]);
 });
 
 const PKT = { xl: "Qubits", yl: "Test accuracy (1,600 examples)", ex: "examples", m: { qk: "Fidelity quantum kernel", p1: "Projected kernel, 1-qubit", p2: "Projected kernel, 2-qubit", rbf: "Tuned RBF SVM" } };

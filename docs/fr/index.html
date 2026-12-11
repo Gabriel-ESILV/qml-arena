@@ -650,7 +650,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <figcaption><b>Figure 10.</b> Précision en test selon le nombre d'exemples d'entraînement, données quantiques régénérées à chaque taille, 400 points de test neufs, 3 répétitions. À 4 qubits, le noyau quantique monte à 0,94 (SVM RBF réglé : 0,75). À 6 qubits, il reste devant, mais il lui faut au moins 16 fois plus d'exemples pour atteindre 70 %. À 8 et 10 qubits, 1 600 exemples ne suffisent pas : il sort à peine du hasard. Survolez un point pour le détail.</figcaption>
     </figure>
     <div class="col">
-      <p><b>Pourquoi : la concentration du noyau.</b> Quand le nombre de qubits augmente, deux entrées différentes deviennent des états quantiques presque orthogonaux. La similarité moyenne entre deux points tombe de 0,089 à 4 qubits à 0,0027 à 12, et sa variance est divisée par environ 10 tous les deux qubits. La matrice du noyau ressemble de plus en plus à l'identité, et le nombre d'exemples nécessaire pour y voir une structure grimpe au même rythme, comme l'avaient prédit Thanasilp et al. en 2022. Réduire l'échelle des entrées (le remède dit de « bande passante ») diminue la concentration mais éloigne aussi le noyau de la structure des données : ici, cela n'a pas aidé.</p>
+      <p><b>Pourquoi : la concentration du noyau.</b> Quand le nombre de qubits augmente, deux entrées différentes deviennent des états quantiques presque orthogonaux. La similarité moyenne entre deux points tombe de 0,089 à 4 qubits à 0,0027 à 12, et sa variance est divisée par 4 à 12 tous les deux qubits. La matrice du noyau ressemble de plus en plus à l'identité, et le nombre d'exemples nécessaire pour y voir une structure grimpe au même rythme, comme l'avaient prédit Thanasilp et al. en 2022. Réduire l'échelle des entrées (le remède dit de « bande passante ») diminue la concentration mais éloigne aussi le noyau de la structure des données : ici, cela n'a pas aidé.</p>
+    <figure class="plate">
+      <svg id="figWall" viewBox="0 0 720 350" role="img" aria-label="Valeur moyenne du noyau de fidélité entre deux entrées en fonction du nombre de qubits, échelle logarithmique, de 4 à 24 qubits. Elle passe de 0,083 à 4 qubits à 0,0027 à 12, puis lentement à 0,00059 à 24, 43 fois au-dessus de la tendance exponentielle de 4 à 12 qubits et environ 10 000 fois au-dessus de 1 sur 2 puissance n. Le même circuit avec des phases aléatoires suit 1 sur 2 puissance n."></svg>
+      <div class="legend" id="legWall"></div>
+      <figcaption><b>Figure 10b.</b> Le mur mesuré jusqu'à 24 qubits : similarité moyenne |⟨φ(x)|φ(x′)⟩|² sur toutes les paires d'entrées, vecteurs d'état exacts jusqu'à 2<sup>24</sup> amplitudes (200 entrées jusqu'à 12 qubits, 14 à 24). Médiane et variance au survol. Mêmes résultats avec d'autres tirages. <code>python -m qarena.wall</code>, environ 8 minutes.</figcaption>
+    </figure>
+      <p><b>Mesuré plus loin, jusqu'à 24 qubits.</b> Prolonger la tendance de 4 à 12 qubits prédit une similarité moyenne de 1,4 × 10⁻⁵ à 24 qubits. Mesurée, elle vaut 5,9 × 10⁻⁴ : <b>43 fois plus</b>. Après 12 qubits, la chute ralentit : de 12 à 24 qubits, la moyenne est divisée par 4,6 et la variance par 136, là où des états aléatoires diviseraient la moyenne par 4 096. Sur cette plage, elle se comporte plutôt comme une puissance du nombre de qubits (environ n⁻²) que comme une exponentielle. La cause est l'encodage : dans la phase IQP, les termes de paires valent ((Σ x<sub>j</sub>s<sub>j</sub>)² − Σ x<sub>j</sub>²)/2, donc la phase de chaque état de base ne dépend que d'un seul nombre, Σ x<sub>j</sub>s<sub>j</sub>. C'est trop peu de liberté pour que deux états paraissent aléatoires l'un pour l'autre : le même circuit avec des phases aléatoires tombe bien en 1/2<sup>n</sup> (violet). Le mur est réel, la figure 10 le montre à 8 et 10 qubits, mais pour cet encodage c'est une pente, pas une falaise. Cela ne dit rien des encodages plus expressifs, pour lesquels le résultat exponentiel de Thanasilp et al. s'applique.</p>
+
       <p><b>Ce que ça veut dire.</b> Être adapté aux données ne suffit pas : un avantage qui demande un nombre exponentiel d'exemples n'est pas utilisable. Et l'avantage à 4 qubits est bien réel : un modèle classique doté de la même structure de Fourier que l'encodage, sans simuler le circuit, n'atteint que 0,59 contre 0,765. Prochaine étape : les noyaux quantiques projetés (Huang et al. 2021), conçus justement pour éviter cette concentration.</p>
     </div>
     <h3 id="kmatrix">À voir : le noyau quantique oublie les distances</h3>
@@ -974,7 +981,7 @@ const fr = (v, d = 2) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, m
 const tip = document.getElementById("tip");
 const showTip = (html, ev) => { tip.innerHTML = html; tip.style.display = "block"; const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14; if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14; tip.style.left = x + "px"; tip.style.top = y + "px"; };
 const hideTip = () => (tip.style.display = "none");
-const legend = (id, items) => { document.getElementById(id).innerHTML = items.map(([c, l, k]) => `<span><i class="${k || "line"}" style="background:${c}"></i>${l}</span>`).join(""); };
+const legend = (id, items) => { document.getElementById(id).innerHTML = items.map(([c, l, k]) => `<span><i class="${k || "line"}" style="background:${c};border-color:${c}"></i>${l}</span>`).join(""); };
 
 /* Axes génériques */
 // figures are drawn when the browser is idle, one per task, instead of all at once during the load
@@ -1207,6 +1214,36 @@ idle(function figKC() {
     if (quant) { const l = pts[pts.length - 1]; el("text", { x: a.x(lx(l[1])) + 8, y: a.y(l[3]) + 4, "font-size": 12.5, "font-weight": 600, fill: cols[q] }, svg, `${q} q`); }
   }));
   legend("legKC", [...Q.map((q) => [cols[q], `${q} qubits`, "line"]), [C.ink2, KCT.qk, "line"], [C.ink2, KCT.rbf, "dash"]]);
+});
+
+const WT = { xl: "Qubits", yl: "Similarité moyenne entre deux entrées (échelle log)", q: "qubits", data: "Encodage IQP, données du site", rand: "Même circuit, phases aléatoires", fit: "Tendance de 4 à 12 qubits, prolongée", haar: "États aléatoires : 1/2ⁿ", mean: "moyenne", median: "médiane", var: "variance", inputs: "entrées", lblData: "mesuré", lblFit: "extrapolé de 4 à 12" };
+/* ---------------- Figure 10b : the wall measured to 24 qubits */
+idle(function figWall() {
+  const svg = document.getElementById("figWall"); if (!svg) return;
+  const W = [[4, 0.08258, 0.05924, 0.006605, 200, 0.06521], [6, 0.02443, 0.01756, 0.0005553, 200, 0.01524], [8, 0.008932, 0.006834, 6.458e-05, 200, 0.003721], [10, 0.004771, 0.004024, 1.245e-05, 200, 0.0009684], [12, 0.002721, 0.002434, 2.663e-06, 200, 0.0002426], [14, 0.001848, 0.001735, 5.705e-07, 150, 5.959e-05], [16, 0.001424, 0.001311, 3.311e-07, 100, 1.456e-05], [18, 0.001165, 0.00111, 1.428e-07, 60, 4.003e-06], [20, 0.000916, 0.0008784, 7.417e-08, 40, 9.325e-07], [22, 0.0007153, 0.0006601, 3.546e-08, 24, null], [24, 0.0005876, 0.0005361, 1.955e-08, 14, null]];   // qubits, mean, median, variance, inputs, random-phase mean (python -m qarena.wall)
+  const fitA = -0.42294, fitB = -1.05163;   // exponential fitted on 4–12 qubits
+  const l = (v) => Math.log10(v);
+  const a = frame(svg, { L: 70, R: 700, T: 14, B: 300, x0: 3, x1: 25, y0: -8, y1: 0, xt: [4, 8, 12, 16, 20, 24], yt: [-8, -6, -4, -2, 0], fx: (v) => `${v}`, fy: (v) => v === 0 ? "1" : `10${String(v).replace("-", "⁻").replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d])}`, xl: WT.xl, yl: WT.yl });
+  const line = (pts, o) => el("polyline", Object.assign({ points: pts.map(([x, y]) => `${a.x(x)},${a.y(l(y))}`).join(" "), fill: "none" }, o), svg);
+  const ns = []; for (let n = 4; n <= 24; n += 1) ns.push(n);
+  line(ns.map((n) => [n, 2 ** -n]), { stroke: C.ideal, "stroke-dasharray": "4 4", "stroke-width": 1.5 });
+  line(ns.filter((n) => n >= 12).map((n) => [n, Math.exp(fitA * n + fitB)]), { stroke: C.quantum, "stroke-dasharray": "2 5", "stroke-width": 1.8, opacity: 0.8 });
+  line(W.map((r) => [r[0], r[1]]), { stroke: C.quantum, "stroke-width": 2.6 });
+  const ctrl = W.filter((r) => r[5]);
+  line(ctrl.map((r) => [r[0], r[5]]), { stroke: C.violet, "stroke-width": 1.6 });
+  const dot = (x, y, c, html) => {
+    el("circle", { cx: a.x(x), cy: a.y(l(y)), r: 4, fill: c, stroke: C.bg, "stroke-width": 1.5 }, svg);
+    const h = el("circle", { cx: a.x(x), cy: a.y(l(y)), r: 11, fill: "transparent" }, svg);
+    h.addEventListener("mousemove", (e) => showTip(html, e)); h.addEventListener("mouseleave", hideTip);
+  };
+  const sci = (v) => v.toExponential(1).replace("e-", " × 10⁻").replace(/⁻(\d+)/, (m, d) => "⁻" + [...d].map((c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]).join(""));
+  W.forEach((r) => dot(r[0], r[1], C.quantum, `<b>${r[0]} ${WT.q} · ${WT.data}</b><br>${WT.mean} ${sci(r[1])} · ${WT.median} ${sci(r[2])}<br>${WT.var} ${sci(r[3])}<br>${r[4]} ${WT.inputs}, 1/2<sup>n</sup> = ${sci(2 ** -r[0])}`));
+  ctrl.forEach((r) => dot(r[0], r[5], C.violet, `<b>${r[0]} ${WT.q} · ${WT.rand}</b><br>${WT.mean} ${sci(r[5])}<br>1/2<sup>n</sup> = ${sci(2 ** -r[0])}`));
+  const last = W[W.length - 1];
+  el("text", { x: a.x(24) - 6, y: a.y(l(last[1])) - 12, "text-anchor": "end", "font-size": 12.5, "font-weight": 600, fill: C.quantum }, svg, WT.lblData);
+  el("text", { x: a.x(24) - 6, y: a.y(l(Math.exp(fitA * 24 + fitB))) + 18, "text-anchor": "end", "font-size": 12, fill: C.quantum, opacity: 0.85 }, svg, WT.lblFit);
+  el("text", { x: a.x(21), y: a.y(l(2 ** -21)) + 18, "text-anchor": "middle", "font-size": 12, fill: C.ink2 }, svg, "1/2ⁿ");
+  legend("legWall", [[C.quantum, WT.data, "line"], [C.quantum, WT.fit, "dash"], [C.violet, WT.rand, "line"], [C.ideal, WT.haar, "dash"]]);
 });
 
 const PKT = { xl: "Qubits", yl: "Précision en test (1 600 exemples)", ex: "exemples", m: { qk: "Noyau quantique de fidélité", p1: "Noyau projeté, 1 qubit", p2: "Noyau projeté, 2 qubits", rbf: "SVM RBF réglé" } };

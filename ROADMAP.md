@@ -10,6 +10,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 |---|---|
 | 2026-11-27 | Arena (6 models × 5 datasets), noise and shot studies, ZNE, barren plateaus to 16 qubits, **20 patients classified on ibm_kingston** (156 qubits) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
+| 2026-12-11 | **The wall measured to 24 qubits** (`qarena/wall.py`, Figure 10b). Exact IQP state vectors up to 2²⁴ amplitudes, one vector Σx_j s_j giving the whole phase (276 pair terms at 24 qubits avoided); checked identical to the site's implementation. Mean fidelity-kernel value: 0.083 (4) → 0.0027 (12) → 0.00059 (24), 43× above the 4–12 exponential trend, ~10⁴× above 1/2ⁿ; variance ÷136 from 12 to 24. Robust to the median, other draws and more inputs. Control: same circuit with random phases follows 1/2ⁿ. Cause: the phase depends on one collective number. Text corrected (variance ÷4–12 per 2 qubits up to 12, not ÷10). Fits in 8 minutes on 2 cores: no overnight run needed |
 | 2026-12-11 | **Share previews.** 1200×630 images in the site's own style (EN and FR) and Open Graph / Twitter tags on every published page, so a link pasted on LinkedIn, WhatsApp, Discord or X shows a title, a description and the image. `tools/share_meta.py` re-applies the tags after a page is regenerated; a test fails if a page loses them or the image is not 1200×630 |
 | 2026-12-11 | **Glossary.** 18 terms (qubit, shots, fidelity / projected kernel, barren plateau, ZNE, fold…) defined in plain words in a Glossary section (EN/FR, readable without JavaScript, one anchor per term). `glossary.js` underlines the first use of each term in every part (3 at most in the opening) and shows the definition on hover, tap or keyboard focus (Escape closes; a second tap closes on touch). Test: same terms in both languages, every pattern valid in JavaScript and found in its page |
 | 2026-12-01 | Live demos: “Draw your data” fight (6 models in JS, checked against PennyLane/scikit-learn), 3D loss landscape to 18 qubits. New result: **noise-induced barren plateaus** (variance ÷ (1 − 4p/3)⁻⁶ per layer, same on 4 and 6 qubits) |
@@ -38,7 +39,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 - [ ] `MANIP.md` in English.
 
 ### Mar–May — Bigger and more visual
-- [ ] 20–30 qubits with faster simulators (PennyLane lightning / qiskit-aer MPS) for the arena and the landscape.
+- [ ] 20–30 qubits with faster simulators (PennyLane lightning / qiskit-aer MPS) for the arena and the landscape. *Kernel concentration done to 24 qubits (2026-12-11).*
 - [x] Live demo of the locality rule: pick the label's locality, watch which kernel wins (2026-12-06).
 - [ ] Live demo of the kernel matrix building up (quantum vs RBF), concentration visible as qubits grow.
 - [ ] QML-Bench v1.1: larger datasets, a “hardware track”.
