@@ -143,6 +143,17 @@ table.lb a { color: inherit; }
 .lbd:hover { color: var(--ink); }
 .lbd[aria-selected="true"] { background: var(--bg-2); color: var(--ink); box-shadow: inset 0 -3px 0 var(--ink); }
 .lbd:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+a.gl { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--quantum); text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: help; }
+a.gl:hover, a.gl:focus-visible { text-decoration-style: solid; }
+a.gl:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+.gl-tip { position: absolute; z-index: 60; background: var(--bg-2); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; font-size: 14.5px; line-height: 1.5; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+.gl-tip b { color: var(--quantum); }
+.gl-tip a { font-size: 13.5px; color: var(--ink-2); }
+.gloss-intro { max-width: 70ch; color: var(--ink-2); }
+dl.gloss { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 18px 32px; margin: 22px 0 0; }
+dl.gloss dt { font-weight: 700; color: var(--ink); scroll-margin-top: 90px; }
+dl.gloss dt:target { color: var(--quantum); }
+dl.gloss dd { margin: 4px 0 0; color: var(--ink-2); line-height: 1.55; }
 .lb-mode { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin: 14px 0 0; gap: 2px; }
 .lb-mode button { font: inherit; font-size: 14px; color: var(--ink-2); background: none; border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
 .lb-mode button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
@@ -900,12 +911,39 @@ python -m qarena.bench evaluate submissions/my-model  # 5 × 5-fold protocol, sa
   </div>
 </section>
 
+<section class="part" id="glossary">
+  <div class="wrap">
+    <h2>Glossary</h2>
+    <p class="gloss-intro">The jargon of the page, in plain words. In the text, the first use of each term in a part is underlined: hover, tap or focus it to read the definition.</p>
+    <dl class="gloss">
+      <div><dt id="gl-plateau" data-match="(?&lt;![\p{L}\p{N}_])barren plateaus?(?![\p{L}\p{N}_])">Barren plateau</dt><dd>A flat training landscape: with many qubits, the gradient of a random circuit becomes exponentially small, and training no longer finds a direction.</dd></div>
+      <div><dt id="gl-reuploading" data-match="(?&lt;![\p{L}\p{N}_])re-uploading(?![\p{L}\p{N}_])">Data re-uploading</dt><dd>Writing the input into the circuit several times, between trainable layers. It lets even a single qubit draw curved boundaries.</dd></div>
+      <div><dt id="gl-noise" data-match="(?&lt;![\p{L}\p{N}_])depolariz\w*(?![\p{L}\p{N}_])">Depolarizing noise</dt><dd>The usual model of a processor&#x27;s errors: after each gate, a small chance that a qubit&#x27;s state is replaced by pure randomness.</dd></div>
+      <div><dt id="gl-entanglement" data-match="(?&lt;![\p{L}\p{N}_])entangle(?:ment|d|s)?(?![\p{L}\p{N}_])">Entanglement</dt><dd>A link between qubits that cannot be described qubit by qubit. It is what makes the state space grow exponentially with the number of qubits.</dd></div>
+      <div><dt id="gl-expval" data-match="(?&lt;![\p{L}\p{N}_])expectation values?(?![\p{L}\p{N}_])|⟨Z⟩">Expectation value ⟨Z⟩</dt><dd>The average of a measurement over many shots: +1 if the qubit always gives 0, −1 if it always gives 1. It is the output of the variational models.</dd></div>
+      <div><dt id="gl-fidelity" data-match="(?&lt;![\p{L}\p{N}_])fidelity kernels?(?![\p{L}\p{N}_])">Fidelity kernel</dt><dd>The quantum kernel that compares two encoded states as a whole. Strong on paper, but its values fade toward 0 as qubits are added.</dd></div>
+      <div><dt id="gl-fold" data-match="(?&lt;![\p{L}\p{N}_])cross-validation(?![\p{L}\p{N}_])|(?&lt;![\p{L}\p{N}_])folds?(?![\p{L}\p{N}_])">Fold, cross-validation</dt><dd>The data are cut into 5 parts; each part serves once as the test set (a fold) while the others train the model. The score is the average over the folds.</dd></div>
+      <div><dt id="gl-iqp" data-match="(?&lt;![\p{L}\p{N}_])IQP(?![\p{L}\p{N}_])">IQP encoding</dt><dd>A way to write data into qubits: rotations set by each feature, then interactions set by products of features. The quantum kernels here use it.</dd></div>
+      <div><dt id="gl-kernel" data-match="(?&lt;![\p{L}\p{N}_])kernels?(?![\p{L}\p{N}_])">Kernel</dt><dd>A similarity score between two examples. A support vector machine only needs these scores; a quantum kernel computes them with a circuit.</dd></div>
+      <div><dt id="gl-concentration" data-match="(?&lt;![\p{L}\p{N}_])concentration(?![\p{L}\p{N}_])">Kernel concentration</dt><dd>With more qubits, all the values of a fidelity kernel crowd around the same number, so the examples can no longer be told apart.</dd></div>
+      <div><dt id="gl-paramshift" data-match="(?&lt;![\p{L}\p{N}_])parameter[- ]shift(?![\p{L}\p{N}_])">Parameter shift</dt><dd>How to get an exact gradient on a quantum processor: run the circuit twice, with one angle shifted by +π/2 and −π/2, and take half the difference.</dd></div>
+      <div><dt id="gl-projected" data-match="(?&lt;![\p{L}\p{N}_])projected kernels?(?![\p{L}\p{N}_])">Projected kernel</dt><dd>A quantum kernel that only compares small pieces of the states, one or two qubits at a time. It resists the fading of the fidelity kernel.</dd></div>
+      <div><dt id="gl-qubit" data-match="(?&lt;![\p{L}\p{N}_])qubits?(?![\p{L}\p{N}_])">Qubit</dt><dd>The quantum version of a bit. Measured, it gives 0 or 1; before that, it holds a weighted mix of both, and circuits make these weights interfere.</dd></div>
+      <div><dt id="gl-rbf" data-match="(?&lt;![\p{L}\p{N}_])RBF(?![\p{L}\p{N}_])">RBF kernel</dt><dd>The standard classical kernel: a similarity that decreases with the distance between two points. The reference every quantum model has to beat.</dd></div>
+      <div><dt id="gl-shots" data-match="(?&lt;![\p{L}\p{N}_])shots?(?![\p{L}\p{N}_])">Shots</dt><dd>How many times a circuit is run and measured. A processor never returns a probability directly: it estimates it from the shots, with an error of about 1/√shots.</dd></div>
+      <div><dt id="gl-svm" data-match="(?&lt;![\p{L}\p{N}_])SVM(?![\p{L}\p{N}_])">SVM</dt><dd>Support vector machine: a classical classifier that draws the boundary with the widest margin between the classes, using only a kernel.</dd></div>
+      <div><dt id="gl-vqc" data-match="(?&lt;![\p{L}\p{N}_])variational (?:quantum )?(?:circuits?|classifiers?|models?)(?![\p{L}\p{N}_])|(?&lt;![\p{L}\p{N}_])VQC(?![\p{L}\p{N}_])">Variational circuit (VQC)</dt><dd>A circuit with adjustable angles, trained like a small neural network: the angles are tuned step by step to reduce the error.</dd></div>
+      <div><dt id="gl-zne" data-match="(?&lt;![\p{L}\p{N}_])ZNE(?![\p{L}\p{N}_])|(?&lt;![\p{L}\p{N}_])zero-noise extrapolation(?![\p{L}\p{N}_])">Zero-noise extrapolation (ZNE)</dt><dd>Run the circuit at several deliberately amplified noise levels, then extrapolate the result back to zero noise.</dd></div>
+    </dl>
+  </div>
+</section>
+
 </main>
 
 <footer>
   <div class="wrap">
     <span>Gabriel Mendes, Data &amp; AI engineering student at ESILV (Paris). MIT License.</span>
-    <span><a href="https://github.com/Gabriel-ESILV/qml-arena">Code and data</a> · <a href="https://gabriel-esilv.github.io/pqc-readiness/">pqc-readiness project</a></span>
+    <span><a href="#glossary">Glossary</a> · <a href="https://github.com/Gabriel-ESILV/qml-arena">Code and data</a> · <a href="https://gabriel-esilv.github.io/pqc-readiness/">pqc-readiness project</a></span>
   </div>
 </footer>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -1215,5 +1253,6 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 <script src="locality-core.js"></script>
 <script src="kmatrix.js"></script>
 <script src="share.js"></script>
+<script src="glossary.js"></script>
 </body>
 </html>

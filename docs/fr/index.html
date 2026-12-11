@@ -143,6 +143,17 @@ table.lb a { color: inherit; }
 .lbd:hover { color: var(--ink); }
 .lbd[aria-selected="true"] { background: var(--bg-2); color: var(--ink); box-shadow: inset 0 -3px 0 var(--ink); }
 .lbd:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+a.gl { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--quantum); text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: help; }
+a.gl:hover, a.gl:focus-visible { text-decoration-style: solid; }
+a.gl:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+.gl-tip { position: absolute; z-index: 60; background: var(--bg-2); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; font-size: 14.5px; line-height: 1.5; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+.gl-tip b { color: var(--quantum); }
+.gl-tip a { font-size: 13.5px; color: var(--ink-2); }
+.gloss-intro { max-width: 70ch; color: var(--ink-2); }
+dl.gloss { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 18px 32px; margin: 22px 0 0; }
+dl.gloss dt { font-weight: 700; color: var(--ink); scroll-margin-top: 90px; }
+dl.gloss dt:target { color: var(--quantum); }
+dl.gloss dd { margin: 4px 0 0; color: var(--ink-2); line-height: 1.55; }
 .lb-mode { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin: 14px 0 0; gap: 2px; }
 .lb-mode button { font: inherit; font-size: 14px; color: var(--ink-2); background: none; border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
 .lb-mode button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
@@ -900,12 +911,39 @@ python -m qarena.bench evaluate submissions/mon-modele  # protocole 5 × 5 plis,
   </div>
 </section>
 
+<section class="part" id="glossary">
+  <div class="wrap">
+    <h2>Glossaire</h2>
+    <p class="gloss-intro">Le jargon de la page, en mots simples. Dans le texte, la première apparition de chaque terme dans une partie est soulignée : survolez-la, touchez-la ou placez-y le focus pour lire la définition.</p>
+    <dl class="gloss">
+      <div><dt id="gl-plateau" data-match="(?&lt;![\p{L}\p{N}_])barren plateaus?(?![\p{L}\p{N}_])">Barren plateau</dt><dd>Un paysage d&#x27;entraînement plat : avec beaucoup de qubits, le gradient d&#x27;un circuit aléatoire devient exponentiellement petit, et l&#x27;entraînement ne trouve plus de direction.</dd></div>
+      <div><dt id="gl-noise" data-match="(?&lt;![\p{L}\p{N}_])dépolarisant\w*(?![\p{L}\p{N}_])">Bruit dépolarisant</dt><dd>Le modèle habituel des erreurs d&#x27;un processeur : après chaque porte, une petite chance que l&#x27;état d&#x27;un qubit soit remplacé par du pur hasard.</dd></div>
+      <div><dt id="gl-vqc" data-match="(?&lt;![\p{L}\p{N}_])(?:circuits?|modèles?|classifieurs?) variationnels?(?![\p{L}\p{N}_])|(?&lt;![\p{L}\p{N}_])VQC(?![\p{L}\p{N}_])">Circuit variationnel (VQC)</dt><dd>Un circuit dont les angles sont réglables, entraîné comme un petit réseau de neurones : les angles sont ajustés pas à pas pour réduire l&#x27;erreur.</dd></div>
+      <div><dt id="gl-concentration" data-match="(?&lt;![\p{L}\p{N}_])concentration(?![\p{L}\p{N}_])">Concentration du noyau</dt><dd>Avec plus de qubits, toutes les valeurs d&#x27;un noyau de fidélité se resserrent autour du même nombre : on ne distingue plus les exemples.</dd></div>
+      <div><dt id="gl-paramshift" data-match="(?&lt;![\p{L}\p{N}_])décalage de paramètre(?![\p{L}\p{N}_])|(?&lt;![\p{L}\p{N}_])parameter[- ]shift(?![\p{L}\p{N}_])">Décalage de paramètre</dt><dd>La façon d&#x27;obtenir un gradient exact sur un processeur quantique : lancer le circuit deux fois, un angle décalé de +π/2 puis −π/2, et prendre la demi-différence.</dd></div>
+      <div><dt id="gl-iqp" data-match="(?&lt;![\p{L}\p{N}_])IQP(?![\p{L}\p{N}_])">Encodage IQP</dt><dd>Une façon d&#x27;écrire des données dans des qubits : des rotations fixées par chaque variable, puis des interactions fixées par leurs produits. Les noyaux quantiques d&#x27;ici l&#x27;utilisent.</dd></div>
+      <div><dt id="gl-zne" data-match="(?&lt;![\p{L}\p{N}_])ZNE(?![\p{L}\p{N}_])">Extrapolation à bruit nul (ZNE)</dt><dd>Lancer le circuit à plusieurs niveaux de bruit volontairement amplifiés, puis extrapoler le résultat jusqu&#x27;à un bruit nul.</dd></div>
+      <div><dt id="gl-entanglement" data-match="(?&lt;![\p{L}\p{N}_])intri(?:cation|qu\w*)(?![\p{L}\p{N}_])">Intrication</dt><dd>Un lien entre qubits qu&#x27;on ne peut pas décrire qubit par qubit. C&#x27;est ce qui fait grandir l&#x27;espace des états exponentiellement avec le nombre de qubits.</dd></div>
+      <div><dt id="gl-kernel" data-match="(?&lt;![\p{L}\p{N}_])noyaux?(?![\p{L}\p{N}_])">Noyau</dt><dd>Un score de ressemblance entre deux exemples. Une machine à vecteurs de support n&#x27;a besoin que de ces scores ; un noyau quantique les calcule avec un circuit.</dd></div>
+      <div><dt id="gl-fidelity" data-match="(?&lt;![\p{L}\p{N}_])noyaux? de fidélité(?![\p{L}\p{N}_])">Noyau de fidélité</dt><dd>Le noyau quantique qui compare deux états encodés en entier. Puissant sur le papier, mais ses valeurs s&#x27;effacent vers 0 quand on ajoute des qubits.</dd></div>
+      <div><dt id="gl-projected" data-match="(?&lt;![\p{L}\p{N}_])noyaux? projetés?(?![\p{L}\p{N}_])">Noyau projeté</dt><dd>Un noyau quantique qui ne compare que de petits morceaux des états, un ou deux qubits à la fois. Il résiste à l&#x27;effacement du noyau de fidélité.</dd></div>
+      <div><dt id="gl-rbf" data-match="(?&lt;![\p{L}\p{N}_])RBF(?![\p{L}\p{N}_])">Noyau RBF</dt><dd>Le noyau classique standard : une ressemblance qui décroît avec la distance entre deux points. La référence que tout modèle quantique doit battre.</dd></div>
+      <div><dt id="gl-fold" data-match="(?&lt;![\p{L}\p{N}_])validation croisée(?![\p{L}\p{N}_])|(?&lt;![\p{L}\p{N}_])plis?(?![\p{L}\p{N}_])">Pli, validation croisée</dt><dd>Les données sont coupées en 5 parts ; chaque part sert une fois de jeu de test (un pli) pendant que les autres entraînent le modèle. Le score est la moyenne sur les plis.</dd></div>
+      <div><dt id="gl-qubit" data-match="(?&lt;![\p{L}\p{N}_])qubits?(?![\p{L}\p{N}_])">Qubit</dt><dd>La version quantique d&#x27;un bit. À la mesure, il donne 0 ou 1 ; avant, il porte un mélange pondéré des deux, et les circuits font interférer ces poids.</dd></div>
+      <div><dt id="gl-reuploading" data-match="(?&lt;![\p{L}\p{N}_])re-uploading(?![\p{L}\p{N}_])">Re-uploading</dt><dd>Écrire l&#x27;entrée plusieurs fois dans le circuit, entre des couches entraînables. Même un seul qubit peut alors tracer des frontières courbes.</dd></div>
+      <div><dt id="gl-shots" data-match="(?&lt;![\p{L}\p{N}_])shots?(?![\p{L}\p{N}_])|\d[\d   ]*\s?mesures(?![\p{L}\p{N}_])">Shots (mesures)</dt><dd>Le nombre de fois qu&#x27;un circuit est lancé puis mesuré. Un processeur ne donne jamais une probabilité directement : il l&#x27;estime à partir des mesures, avec une erreur d&#x27;environ 1/√(nombre de mesures).</dd></div>
+      <div><dt id="gl-svm" data-match="(?&lt;![\p{L}\p{N}_])SVM(?![\p{L}\p{N}_])">SVM</dt><dd>Machine à vecteurs de support : un classifieur classique qui trace la frontière avec la plus grande marge entre les classes, à partir d&#x27;un noyau seulement.</dd></div>
+      <div><dt id="gl-expval" data-match="(?&lt;![\p{L}\p{N}_])valeurs? moyennes?(?![\p{L}\p{N}_])|⟨Z⟩">Valeur moyenne ⟨Z⟩</dt><dd>La moyenne d&#x27;une mesure sur de nombreux tirs : +1 si le qubit donne toujours 0, −1 s&#x27;il donne toujours 1. C&#x27;est la sortie des modèles variationnels.</dd></div>
+    </dl>
+  </div>
+</section>
+
 </main>
 
 <footer>
   <div class="wrap">
     <span>Gabriel Mendes, élève-ingénieur Data &amp; IA à l'ESILV. Licence MIT.</span>
-    <span><a href="https://github.com/Gabriel-ESILV/qml-arena">Code et données</a> · <a href="https://gabriel-esilv.github.io/pqc-readiness/">Projet pqc-readiness</a></span>
+    <span><a href="#glossary">Glossaire</a> · <a href="https://github.com/Gabriel-ESILV/qml-arena">Code et données</a> · <a href="https://gabriel-esilv.github.io/pqc-readiness/">Projet pqc-readiness</a></span>
   </div>
 </footer>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -1213,5 +1251,6 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 <script src="../locality-core.js"></script>
 <script src="../kmatrix.js"></script>
 <script src="../share.js"></script>
+<script src="../glossary.js"></script>
 </body>
 </html>
