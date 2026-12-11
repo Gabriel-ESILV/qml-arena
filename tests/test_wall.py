@@ -18,3 +18,21 @@ def test_measure_small_and_random_phase_control():
     assert 0 < r["fidelity_var"] < r["fidelity_mean"] < 1 and r["pairs"] == 780
     assert abs(r["random_phase_mean"] * 2 ** 8 - 1) < 0.25       # random phases: mean fidelity ≈ 1/2^n
     assert r["fidelity_mean"] > r["random_phase_mean"]             # the IQP data phases concentrate less
+
+
+def test_weighted_phase_matches_the_direct_sum():
+    from qarena.wall import iqp_weighted_state, pair_weights, weighted_phase
+    n = 6
+    x = np.random.default_rng(0).uniform(0, np.pi, n)
+    w = pair_weights(n)
+    direct = []
+    for z in range(2 ** n):
+        s = [1 - 2 * ((z >> q) & 1) for q in range(n)]
+        direct.append(sum(x[j] * s[j] for j in range(n)) + sum(w[j, k] * x[j] * x[k] * s[j] * s[k] for j in range(n) for k in range(j + 1, n)))
+    assert np.abs(weighted_phase(x, w) - np.array(direct)).max() < 1e-12
+    assert np.abs(iqp_weighted_state(x, np.ones((n, n))) - iqp_state(x)).max() < 1e-12     # all weights 1 = the site's embedding
+
+
+def test_independent_weights_reach_random_level():
+    r = measure(10, 60)
+    assert abs(r["weighted_mean"] * 2 ** 10 - 1) < 0.3 and r["fidelity_mean"] > 3 * r["weighted_mean"]

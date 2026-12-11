@@ -9,11 +9,13 @@ over all pairs of distinct inputs:
   - fidelity kernel  k = |⟨φ(x)|φ(x')⟩|²: mean and variance (Thanasilp et al. 2022: both vanish exponentially);
   - projected kernel k = exp(−γ ‖b(x) − b(x')‖²) on the Bloch vectors b of every qubit (1-qubit reduced states),
     with γ = 2 / (3n), the middle of the grid the site's ProjectedKernel searches: mean and variance.
+Variant: the same circuit with an independent weight w_jk ~ U(0, 2) on each pair (fixed for all inputs), so the phase
+is no longer a function of one number; built qubit by qubit in O(2^n) as well.
 Reference: for Haar-random states the mean fidelity is 1 / 2^n. Control (up to 20 qubits): the same circuit with
 random phases in place of the data's phases, which does reach 1 / 2^n. The data's phase depends on the basis state
 only through one number, Σ_j x_j s_j (see above): too little freedom for two states to look random to each other.
 
-python -m qarena.wall  [--max-qubits 24]   (about 8 minutes on 2 cores; writes results/wall.json)
+python -m qarena.wall  [--max-qubits 24]   (about 12 minutes on 2 cores; writes results/wall.json)
 """
 import argparse
 import json
@@ -34,6 +36,33 @@ def lin_vector(x):
     for xj in x:
         v = np.concatenate([v + xj, v - xj])
     return v
+
+
+def pair_weights(n, seed=7):
+    """Independent pair weights w_jk ~ U(0, 2) (mean 1, like the site's embedding), fixed for all inputs."""
+    return np.random.default_rng([seed, n]).uniform(0, 2, (n, n))
+
+
+def weighted_phase(x, w):
+    """Σ_j x_j s_j + Σ_{j<k} w_jk x_j x_k s_j s_k for every basis state, built qubit by qubit:
+    adding qubit q multiplies its sign by x_q (1 + Σ_{j<q} w_jq x_j s_j), a linear vector over the qubits before it."""
+    P = np.zeros(1)
+    for q, xq in enumerate(x):
+        L = lin_vector([w[j, q] * x[j] for j in range(q)]) if q else np.zeros(1)
+        P = np.concatenate([P + xq * (1 + L), P - xq * (1 + L)])
+    return P
+
+
+def iqp_weighted_state(x, w, n_repeats=2):
+    """The same circuit as iqp_state, but each pair of qubits has its own weight: the phase is no longer a function of
+    the single number Σ_j x_j s_j."""
+    x = np.asarray(x, float)
+    phase = np.exp(-0.5j * weighted_phase(x, w))
+    psi = np.zeros(2 ** len(x), complex)
+    psi[0] = 1
+    for _ in range(n_repeats):
+        psi = _wht(psi[None])[0] * phase
+    return psi
 
 
 def iqp_state(x, n_repeats=2):
@@ -74,6 +103,15 @@ def measure(n, m, seed=0):
         for i in range(m):
             for j in range(i + 1, m):
                 K[i, j] = K[j, i] = abs(np.vdot(states[i], states[j])) ** 2
+    del states, S
+    # a more expressive variant: independent pair weights (same inputs, same circuit otherwise)
+    w = pair_weights(n)
+    WS = [iqp_weighted_state(x, w) for x in X]
+    KW = np.ones((m, m))
+    for i in range(m):
+        for j in range(i + 1, m):
+            KW[i, j] = KW[j, i] = abs(np.vdot(WS[i], WS[j])) ** 2
+    del WS
     B = np.array(B)
     D = ((B[:, None, :] - B[None, :, :]) ** 2).sum(-1)
     P = np.exp(-(2.0 / (3 * n)) * D)
@@ -94,6 +132,7 @@ def measure(n, m, seed=0):
     return {"qubits": n, "inputs": m, "pairs": m * (m - 1) // 2,
             "fidelity_mean": float(K[off].mean()), "fidelity_median": float(np.median(K[off])), "fidelity_var": float(K[off].var()),
             "random_phase_mean": ctrl,
+            "weighted_mean": float(KW[off].mean()), "weighted_median": float(np.median(KW[off])), "weighted_var": float(KW[off].var()),
             "projected_mean": float(P[off].mean()), "projected_var": float(P[off].var()),
             "haar_mean": 2.0 ** -n}
 
@@ -112,6 +151,7 @@ def main(argv=None):
         r["seconds"] = round(time.perf_counter() - t, 1)
         rows.append(r)
         print(f"{n:>2} qubits, {m:>3} inputs: fidelity mean {r['fidelity_mean']:.3e} var {r['fidelity_var']:.3e}"
+              f" | weighted mean {r['weighted_mean']:.3e}"
               f" | projected mean {r['projected_mean']:.3f} var {r['projected_var']:.3e} | 1/2^n {r['haar_mean']:.2e} ({r['seconds']}s)", flush=True)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     json.dump({"rows": rows, "gamma": "2/(3n)", "inputs": f"uniform in {list(SCALE)}"}, open(a.out, "w"), indent=1)
