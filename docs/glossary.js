@@ -13,7 +13,7 @@
   }).filter((t) => t.re)
     // longest patterns first, so "fidelity kernel" is matched before "kernel"
     .sort((a, b) => b.re.source.length - a.re.source.length);
-  const SKIP = "a, code, pre, h1, h2, h3, h4, button, svg, script, style, figcaption, table, label, select, textarea, .gl, .part-label, .tip, .lbv, #lbTable, nav";
+  const SKIP = "a, code, pre, h1, h2, h3, h4, button, svg, script, style, figcaption, table, label, select, textarea, .gl, .part-label, .tip, .lbv, #lbTable, nav, .legend";
 
   function firstMatch(root, re) {
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {

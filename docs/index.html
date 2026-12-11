@@ -657,6 +657,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <figcaption><b>Figure 10b.</b> The wall measured to 24 qubits: average similarity |⟨φ(x)|φ(x′)⟩|² over all pairs of inputs, exact state vectors up to 2<sup>24</sup> amplitudes (200 inputs up to 12 qubits, 14 at 24). Median and variance on hover. Same results with other draws. <code>python -m qarena.wall</code>, about 12 minutes.</figcaption>
     </figure>
       <p><b>Measured further, up to 24 qubits.</b> Extending the 4–12 qubit trend predicts an average similarity of 1.4 × 10⁻⁵ at 24 qubits. Measured, it is 5.9 × 10⁻⁴: <b>43 times higher</b>. After 12 qubits the fall slows down: from 12 to 24 qubits the average is divided by 4.6 and the variance by 136, where random states would divide the average by 4,096. Over this range it behaves more like a power of the number of qubits (about n⁻²) than like an exponential. The cause is the embedding: in the IQP phase, the pair terms add up to ((Σ x<sub>j</sub>s<sub>j</sub>)² − Σ x<sub>j</sub>²)/2, so each basis state's phase depends on a single number, Σ x<sub>j</sub>s<sub>j</sub>. That is too little freedom for two states to look random to each other: the same circuit with random phases does fall as 1/2<sup>n</sup> (violet). The wall is real, as Figure 10 shows at 8 and 10 qubits, but for this embedding it is a slope, not a cliff. To test that explanation, the same circuit with an independent weight on each pair of qubits (coral): the phase then depends on every bit separately, and the similarity falls exactly as 1/2<sup>n</sup>, from 4 to 24 qubits (6.1 × 10⁻⁸ at 24 qubits, for 6.0 × 10⁻⁸). So the slope belongs to the site's embedding, not to quantum kernels in general: a more expressive embedding does hit the exponential wall of Thanasilp et al.</p>
+    <figure class="plate">
+      <svg id="figShots" viewBox="0 0 720 350" role="img" aria-label="Shots needed per kernel entry for the measurement noise to equal the spread of the kernel values, versus qubits, log scale. Site embedding: 10 at 4 qubits, about 1,000 at 12, 30,000 at 24. Embedding with independent pair weights: 11, 3,900, then 25 million at 24, growing like 2 to the n. Dashed line: the 1,024 shots of the QML-Bench track."></svg>
+      <div class="legend" id="legShots"></div>
+      <figcaption><b>Figure 10c.</b> What the wall costs on a processor: shots per kernel entry for the measurement noise √(k(1−k)/S) to equal the spread of the values, S = E[k(1−k)]/Var(k), from Figure 10b's measurements. Checked by sampling from 8 to 20 qubits: at that number the measured kernel correlates 0.70 to 0.72 with the exact one, 0.95 to 0.96 at ten times (expected 0.71 and 0.95). <code>python -m qarena.wall --shots-check</code>.</figcaption>
+    </figure>
+      <p><b>What it would cost on a processor.</b> A processor estimates each kernel entry from S shots, with a noise of about √(k(1−k)/S). For that noise to merely equal the differences between entries, the site's embedding needs about 10 shots per entry at 4 qubits, 1,000 at 12 and 30,000 at 24 (Figure 10c). That is why the 1,024-shot track of the benchmark changes almost nothing at 4 qubits, and why 12 qubits is where it would start to hurt. With independent pair weights the cost follows 2<sup>n</sup>: 25 million shots per entry at 24 qubits, or about 5 × 10<sup>11</sup> for a 200-point kernel, before any noise of the processor itself. The concentrated values are not just hard to learn from: they are expensive to measure.</p>
+
 
       <p><b>What it means.</b> Being matched to the data is not enough: an advantage that needs exponentially many examples is not usable. And the advantage at 4 qubits is genuine: a classical model given the same Fourier structure as the embedding, without simulating the circuit, reached only 0.59 against 0.765. Next step: projected quantum kernels (Huang et al. 2021), designed precisely to avoid this concentration.</p>
     </div>
@@ -1248,6 +1255,31 @@ idle(function figWall() {
   el("text", { x: a.x(24) - 6, y: a.y(l(Math.exp(fitA * 24 + fitB))) + 18, "text-anchor": "end", "font-size": 12, fill: C.quantum, opacity: 0.85 }, svg, WT.lblFit);
   el("text", { x: a.x(21), y: a.y(l(2 ** -21)) + 18, "text-anchor": "middle", "font-size": 12, fill: C.ink2 }, svg, "1/2ⁿ");
   legend("legWall", [[C.quantum, WT.data, "line"], [C.quantum, WT.fit, "dash"], [C.cyan, WT.wt, "line"], [C.violet, WT.rand, "line"], [C.ideal, WT.haar, "dash"]]);
+});
+
+const SH = { xl: "Qubits", yl: "Shots per kernel entry (log scale)", q: "qubits", site: "IQP embedding of the site", wt: "IQP with its own weight on each pair", track: "1,024 shots (QML-Bench track)", per: "shots per entry for signal = noise:", kernel: "for a 200-point kernel (19,900 entries):", million: "million", tenk: "10,000", m1: "1 million", m100: "100 million", loc: "en-US", check: (a, b) => `sampling check: correlation with the exact kernel ${a} at this number, ${b} at ten times (expected 0.71 and 0.95)` };
+/* ---------------- Figure 10c : shots needed per kernel entry */
+idle(function figShots() {
+  const svg = document.getElementById("figShots"); if (!svg) return;
+  const S = [[4, 10.5, 10.8], [6, 41.9, 47.5], [8, 136.0, 201.0], [10, 380.0, 879.0], [12, 1020.0, 3940.0], [14, 3230.0, 14500.0], [16, 4290.0, 60100.0], [18, 8150.0, 251000.0], [20, 12300.0, 895000.0], [22, 20200.0, 4120000.0], [24, 30000.0, 24800000.0]];   // qubits, shots for signal = noise: site embedding, independent pair weights (from Figure 10b's mean and variance)
+  const CHK = {"8s": [0.7, 0.95], "8w": [0.69, 0.95], "12s": [0.71, 0.95], "12w": [0.71, 0.95], "16s": [0.71, 0.96], "16w": [0.71, 0.95], "20s": [0.72, 0.95], "20w": [0.71, 0.96]}; // sampling check: correlation measured/exact kernel at S* and 10 S* (python -m qarena.wall --shots-check)
+  const l = Math.log10;
+  const a = frame(svg, { L: 70, R: 700, T: 14, B: 300, x0: 3, x1: 25, y0: 0, y1: 8, xt: [4, 8, 12, 16, 20, 24], yt: [0, 2, 4, 6, 8], fx: (v) => `${v}`, fy: (v) => ({ 0: "1", 2: "100", 4: SH.tenk, 6: SH.m1, 8: SH.m100 })[v], xl: SH.xl, yl: SH.yl });
+  const line = (pts, o) => el("polyline", Object.assign({ points: pts.map(([x, y]) => `${a.x(x)},${a.y(l(y))}`).join(" "), fill: "none" }, o), svg);
+  el("line", { x1: a.x(3), x2: a.x(25), y1: a.y(l(1024)), y2: a.y(l(1024)), stroke: C.ideal, "stroke-dasharray": "4 4", "stroke-width": 1.5 }, svg);
+  el("text", { x: a.x(3.3), y: a.y(l(1024)) - 7, "font-size": 12, fill: C.ink2 }, svg, SH.track);
+  line(S.map((r) => [r[0], r[1]]), { stroke: C.quantum, "stroke-width": 2.6 });
+  line(S.map((r) => [r[0], r[2]]), { stroke: C.cyan, "stroke-width": 2 });
+  const big = (v) => v >= 1e6 ? `${fr(v / 1e6, 1)} ${SH.million}` : Math.round(v).toLocaleString(SH.loc);
+  const dot = (x, v, c, name, key) => {
+    el("circle", { cx: a.x(x), cy: a.y(l(v)), r: 4, fill: c, stroke: C.bg, "stroke-width": 1.5 }, svg);
+    const h = el("circle", { cx: a.x(x), cy: a.y(l(v)), r: 11, fill: "transparent" }, svg);
+    const ck = CHK[key];
+    const html = `<b>${x} ${SH.q} · ${name}</b><br>${SH.per} ${big(v)}<br>${SH.kernel} ${big(v * 19900)}` + (ck ? `<br>${SH.check(ck[0], ck[1])}` : "");
+    h.addEventListener("mousemove", (e) => showTip(html, e)); h.addEventListener("mouseleave", hideTip);
+  };
+  S.forEach((r) => { dot(r[0], r[1], C.quantum, SH.site, r[0] + "s"); dot(r[0], r[2], C.cyan, SH.wt, r[0] + "w"); });
+  legend("legShots", [[C.quantum, SH.site, "line"], [C.cyan, SH.wt, "line"], [C.ideal, SH.track, "dash"]]);
 });
 
 const PKT = { xl: "Qubits", yl: "Test accuracy (1,600 examples)", ex: "examples", m: { qk: "Fidelity quantum kernel", p1: "Projected kernel, 1-qubit", p2: "Projected kernel, 2-qubit", rbf: "Tuned RBF SVM" } };

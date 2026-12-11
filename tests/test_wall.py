@@ -36,3 +36,11 @@ def test_weighted_phase_matches_the_direct_sum():
 def test_independent_weights_reach_random_level():
     r = measure(10, 60)
     assert abs(r["weighted_mean"] * 2 ** 10 - 1) < 0.3 and r["fidelity_mean"] > 3 * r["weighted_mean"]
+
+
+def test_shots_needed_gives_signal_equal_to_noise():
+    """At S* shots per entry the measured kernel correlates 1/√2 with the exact one, at 10 S* √(10/11)."""
+    from qarena.wall import shots_check, shots_needed
+    assert abs(shots_needed(0.5, 0.01) - (0.5 - 0.01 - 0.25) / 0.01) < 1e-12
+    r = shots_check(8, 120)
+    assert abs(r["corr_x1"] - 0.707) < 0.05 and abs(r["corr_x10"] - 0.953) < 0.03

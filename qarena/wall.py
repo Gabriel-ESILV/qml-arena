@@ -15,7 +15,7 @@ Reference: for Haar-random states the mean fidelity is 1 / 2^n. Control (up to 2
 random phases in place of the data's phases, which does reach 1 / 2^n. The data's phase depends on the basis state
 only through one number, Σ_j x_j s_j (see above): too little freedom for two states to look random to each other.
 
-python -m qarena.wall  [--max-qubits 24]   (about 12 minutes on 2 cores; writes results/wall.json)
+python -m qarena.wall  [--max-qubits 24]  |  python -m qarena.wall --shots-check   (about 12 minutes on 2 cores; writes results/wall.json)
 """
 import argparse
 import json
@@ -137,11 +137,42 @@ def measure(n, m, seed=0):
             "haar_mean": 2.0 ** -n}
 
 
+def shots_needed(mean, var):
+    """Shots per kernel entry for a signal-to-noise ratio of 1: a value k measured with S shots has variance
+    k(1 − k)/S; equal to the spread Var(k) of the values when S = E[k(1 − k)] / Var(k) = (mean − var − mean²) / var."""
+    return (mean - var - mean * mean) / var
+
+
+def shots_check(n, m, weighted=False, seed=0, factors=(1, 10)):
+    """Validation by sampling: draw every kernel entry with S = factor x shots_needed shots and correlate the
+    measured entries with the exact ones. Expected: 1/√2 ≈ 0.71 at factor 1, √(10/11) ≈ 0.95 at factor 10."""
+    rng = np.random.default_rng([seed, n, 5])
+    X = rng.uniform(*SCALE, size=(m, n))
+    w = pair_weights(n) if weighted else None
+    S = np.array([iqp_weighted_state(x, w) if weighted else iqp_state(x) for x in X])
+    K = np.abs(S.conj() @ S.T) ** 2
+    k = K[np.triu_indices(m, 1)]
+    s_star = shots_needed(k.mean(), k.var())
+    out = {"qubits": n, "weighted": weighted, "inputs": m, "shots_needed": float(s_star)}
+    for f in factors:
+        shots = max(1, int(round(f * s_star)))
+        est = rng.binomial(shots, np.clip(k, 0, 1)) / shots
+        out[f"corr_x{f}"] = float(np.corrcoef(est, k)[0, 1])
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--max-qubits", type=int, default=24)
     ap.add_argument("--out", default="results/wall.json")
+    ap.add_argument("--shots-check", action="store_true", help="only validate shots_needed by sampling (results/wall_shots.json)")
     a = ap.parse_args(argv)
+    if a.shots_check:
+        rows = [shots_check(n, m, wt) for n, m in ((8, 120), (12, 120), (16, 80), (20, 40)) for wt in (False, True)]
+        for r in rows:
+            print(f"{r['qubits']:>2} qubits {'weighted' if r['weighted'] else 'site    '}: {r['shots_needed']:>10.0f} shots, correlation {r['corr_x1']:.2f} (x1), {r['corr_x10']:.2f} (x10)", flush=True)
+        json.dump({"rows": rows, "expected": {"x1": 0.7071, "x10": 0.9535}}, open(os.path.join(os.path.dirname(a.out) or ".", "wall_shots.json"), "w"), indent=1)
+        return rows
     rows = []
     for n, m in M.items():
         if n > a.max_qubits:

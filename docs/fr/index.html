@@ -657,6 +657,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <figcaption><b>Figure 10b.</b> Le mur mesuré jusqu'à 24 qubits : similarité moyenne |⟨φ(x)|φ(x′)⟩|² sur toutes les paires d'entrées, vecteurs d'état exacts jusqu'à 2<sup>24</sup> amplitudes (200 entrées jusqu'à 12 qubits, 14 à 24). Médiane et variance au survol. Mêmes résultats avec d'autres tirages. <code>python -m qarena.wall</code>, environ 12 minutes.</figcaption>
     </figure>
       <p><b>Mesuré plus loin, jusqu'à 24 qubits.</b> Prolonger la tendance de 4 à 12 qubits prédit une similarité moyenne de 1,4 × 10⁻⁵ à 24 qubits. Mesurée, elle vaut 5,9 × 10⁻⁴ : <b>43 fois plus</b>. Après 12 qubits, la chute ralentit : de 12 à 24 qubits, la moyenne est divisée par 4,6 et la variance par 136, là où des états aléatoires diviseraient la moyenne par 4 096. Sur cette plage, elle se comporte plutôt comme une puissance du nombre de qubits (environ n⁻²) que comme une exponentielle. La cause est l'encodage : dans la phase IQP, les termes de paires valent ((Σ x<sub>j</sub>s<sub>j</sub>)² − Σ x<sub>j</sub>²)/2, donc la phase de chaque état de base ne dépend que d'un seul nombre, Σ x<sub>j</sub>s<sub>j</sub>. C'est trop peu de liberté pour que deux états paraissent aléatoires l'un pour l'autre : le même circuit avec des phases aléatoires tombe bien en 1/2<sup>n</sup> (violet). Le mur est réel, la figure 10 le montre à 8 et 10 qubits, mais pour cet encodage c'est une pente, pas une falaise. Pour tester cette explication, le même circuit avec un poids indépendant sur chaque paire de qubits (corail) : la phase dépend alors de chaque bit séparément, et la similarité tombe exactement en 1/2<sup>n</sup>, de 4 à 24 qubits (6,1 × 10⁻⁸ à 24 qubits, pour 6,0 × 10⁻⁸). La pente appartient donc à l'encodage du site, pas aux noyaux quantiques en général : un encodage plus expressif heurte bien le mur exponentiel de Thanasilp et al.</p>
+    <figure class="plate">
+      <svg id="figShots" viewBox="0 0 720 350" role="img" aria-label="Nombre de mesures par case du noyau pour que le bruit de mesure égale l'écart entre les valeurs du noyau, en fonction du nombre de qubits, échelle logarithmique. Encodage du site : 10 à 4 qubits, environ 1 000 à 12, 30 000 à 24. Encodage avec des poids indépendants par paire : 11, 3 900, puis 25 millions à 24, en croissance comme 2 puissance n. Ligne pointillée : les 1 024 mesures de la piste QML-Bench."></svg>
+      <div class="legend" id="legShots"></div>
+      <figcaption><b>Figure 10c.</b> Ce que coûte le mur sur un processeur : mesures par case du noyau pour que le bruit de mesure √(k(1−k)/S) égale l'écart entre les valeurs, S = E[k(1−k)]/Var(k), d'après les mesures de la figure 10b. Vérifié par tirage de 8 à 20 qubits : à ce nombre, le noyau mesuré est corrélé à 0,70–0,72 avec le noyau exact, à 0,95–0,96 avec dix fois plus (attendu 0,71 et 0,95). <code>python -m qarena.wall --shots-check</code>.</figcaption>
+    </figure>
+      <p><b>Ce que ça coûterait sur un processeur.</b> Un processeur estime chaque case du noyau à partir de S mesures, avec un bruit d'environ √(k(1−k)/S). Pour que ce bruit égale simplement les écarts entre les cases, l'encodage du site demande environ 10 mesures par case à 4 qubits, 1 000 à 12 et 30 000 à 24 (figure 10c). C'est pour cela que la piste à 1 024 mesures du classement ne change presque rien à 4 qubits, et que c'est vers 12 qubits qu'elle commencerait à gêner. Avec des poids indépendants par paire, le coût suit 2<sup>n</sup> : 25 millions de mesures par case à 24 qubits, soit environ 5 × 10<sup>11</sup> pour un noyau de 200 points, avant même le bruit propre du processeur. Les valeurs concentrées ne sont pas seulement difficiles à apprendre : elles coûtent cher à mesurer.</p>
+
 
       <p><b>Ce que ça veut dire.</b> Être adapté aux données ne suffit pas : un avantage qui demande un nombre exponentiel d'exemples n'est pas utilisable. Et l'avantage à 4 qubits est bien réel : un modèle classique doté de la même structure de Fourier que l'encodage, sans simuler le circuit, n'atteint que 0,59 contre 0,765. Prochaine étape : les noyaux quantiques projetés (Huang et al. 2021), conçus justement pour éviter cette concentration.</p>
     </div>
@@ -1246,6 +1253,31 @@ idle(function figWall() {
   el("text", { x: a.x(24) - 6, y: a.y(l(Math.exp(fitA * 24 + fitB))) + 18, "text-anchor": "end", "font-size": 12, fill: C.quantum, opacity: 0.85 }, svg, WT.lblFit);
   el("text", { x: a.x(21), y: a.y(l(2 ** -21)) + 18, "text-anchor": "middle", "font-size": 12, fill: C.ink2 }, svg, "1/2ⁿ");
   legend("legWall", [[C.quantum, WT.data, "line"], [C.quantum, WT.fit, "dash"], [C.cyan, WT.wt, "line"], [C.violet, WT.rand, "line"], [C.ideal, WT.haar, "dash"]]);
+});
+
+const SH = { xl: "Qubits", yl: "Mesures par case du noyau (échelle log)", q: "qubits", site: "Encodage IQP du site", wt: "IQP avec un poids propre à chaque paire", track: "1 024 mesures (piste QML-Bench)", per: "mesures par case pour signal = bruit :", kernel: "pour un noyau de 200 points (19 900 cases) :", million: "millions", tenk: "10 000", m1: "1 million", m100: "100 millions", loc: "fr-FR", check: (a, b) => `vérification par tirage : corrélation avec le noyau exact ${String(a).replace(".", ",")} à ce nombre, ${String(b).replace(".", ",")} à dix fois plus (attendu 0,71 et 0,95)` };
+/* ---------------- Figure 10c : shots needed per kernel entry */
+idle(function figShots() {
+  const svg = document.getElementById("figShots"); if (!svg) return;
+  const S = [[4, 10.5, 10.8], [6, 41.9, 47.5], [8, 136.0, 201.0], [10, 380.0, 879.0], [12, 1020.0, 3940.0], [14, 3230.0, 14500.0], [16, 4290.0, 60100.0], [18, 8150.0, 251000.0], [20, 12300.0, 895000.0], [22, 20200.0, 4120000.0], [24, 30000.0, 24800000.0]];   // qubits, shots for signal = noise: site embedding, independent pair weights (from Figure 10b's mean and variance)
+  const CHK = {"8s": [0.7, 0.95], "8w": [0.69, 0.95], "12s": [0.71, 0.95], "12w": [0.71, 0.95], "16s": [0.71, 0.96], "16w": [0.71, 0.95], "20s": [0.72, 0.95], "20w": [0.71, 0.96]}; // sampling check: correlation measured/exact kernel at S* and 10 S* (python -m qarena.wall --shots-check)
+  const l = Math.log10;
+  const a = frame(svg, { L: 70, R: 700, T: 14, B: 300, x0: 3, x1: 25, y0: 0, y1: 8, xt: [4, 8, 12, 16, 20, 24], yt: [0, 2, 4, 6, 8], fx: (v) => `${v}`, fy: (v) => ({ 0: "1", 2: "100", 4: SH.tenk, 6: SH.m1, 8: SH.m100 })[v], xl: SH.xl, yl: SH.yl });
+  const line = (pts, o) => el("polyline", Object.assign({ points: pts.map(([x, y]) => `${a.x(x)},${a.y(l(y))}`).join(" "), fill: "none" }, o), svg);
+  el("line", { x1: a.x(3), x2: a.x(25), y1: a.y(l(1024)), y2: a.y(l(1024)), stroke: C.ideal, "stroke-dasharray": "4 4", "stroke-width": 1.5 }, svg);
+  el("text", { x: a.x(3.3), y: a.y(l(1024)) - 7, "font-size": 12, fill: C.ink2 }, svg, SH.track);
+  line(S.map((r) => [r[0], r[1]]), { stroke: C.quantum, "stroke-width": 2.6 });
+  line(S.map((r) => [r[0], r[2]]), { stroke: C.cyan, "stroke-width": 2 });
+  const big = (v) => v >= 1e6 ? `${fr(v / 1e6, 1)} ${SH.million}` : Math.round(v).toLocaleString(SH.loc);
+  const dot = (x, v, c, name, key) => {
+    el("circle", { cx: a.x(x), cy: a.y(l(v)), r: 4, fill: c, stroke: C.bg, "stroke-width": 1.5 }, svg);
+    const h = el("circle", { cx: a.x(x), cy: a.y(l(v)), r: 11, fill: "transparent" }, svg);
+    const ck = CHK[key];
+    const html = `<b>${x} ${SH.q} · ${name}</b><br>${SH.per} ${big(v)}<br>${SH.kernel} ${big(v * 19900)}` + (ck ? `<br>${SH.check(ck[0], ck[1])}` : "");
+    h.addEventListener("mousemove", (e) => showTip(html, e)); h.addEventListener("mouseleave", hideTip);
+  };
+  S.forEach((r) => { dot(r[0], r[1], C.quantum, SH.site, r[0] + "s"); dot(r[0], r[2], C.cyan, SH.wt, r[0] + "w"); });
+  legend("legShots", [[C.quantum, SH.site, "line"], [C.cyan, SH.wt, "line"], [C.ideal, SH.track, "dash"]]);
 });
 
 const PKT = { xl: "Qubits", yl: "Précision en test (1 600 exemples)", ex: "exemples", m: { qk: "Noyau quantique de fidélité", p1: "Noyau projeté, 1 qubit", p2: "Noyau projeté, 2 qubits", rbf: "SVM RBF réglé" } };
