@@ -43,7 +43,9 @@
   const f3 = (v) => v.toLocaleString(LOC, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const url = box.dataset.src;
-  fetch(url).then((r) => (r.ok ? r.json() : Promise.reject())).then((raw) => {
+  // Fetched and drawn only when the leaderboard comes near the screen (39 KB of folds and ~150 ms of work on a slow phone,
+  // for a section far down the page). Scroll anchoring keeps the reader in place if it renders above them.
+  const load = () => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject())).then((raw) => {
     const ds = raw.datasets;
     // two readings of the same evaluation: exact simulator, or every quantum quantity measured with N shots
     const derive = (mode) => {
@@ -104,6 +106,9 @@
     }
     paint("exact");
   }).catch(() => { box.innerHTML = `<p class="note">${T.fail}</p>`; });
+  if ("IntersectionObserver" in window)
+    new IntersectionObserver((es, ob) => { if (es.some((e) => e.isIntersecting)) { ob.disconnect(); load(); } }, { rootMargin: "1200px 0px" }).observe(box);
+  else load();
 
   function setupView(getData, ds, duel, view) {
     let current = null;
