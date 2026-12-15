@@ -305,6 +305,11 @@ dl.gloss dd { margin: 4px 0 0; color: var(--ink-2); line-height: 1.55; }
 .kmx-s { font-size: 13.5px; color: var(--ink-2); margin: 8px 0 0; }
 .kmx-msg { font: 700 16.5px/1.4 var(--text); margin: 14px 0 4px; min-height: 2.8em; }
 .kmx-tip { font-size: 13px; color: var(--ink-2); margin: 6px 0 0; }
+.kmx-top .kmx-emb { flex: 1 1 100%; margin: 0; }
+.kmx-wall { border-top: 1px solid #2A2440; margin-top: 14px; padding-top: 14px; }
+.kmx-wall h4 { margin: 0 0 8px; font-size: 15px; }
+.kmx-wall svg { width: 100%; height: auto; display: block; }
+.kmx-wall .legend { margin-top: 6px; font-size: 13.5px; gap: 8px 16px; }
 @media (max-width: 640px) { .kmx-grid { gap: 12px; } .kmx { padding: 14px; } }
 .share-btn { white-space: nowrap; }
 .actions:has(.share-btn) { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -656,7 +661,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <div class="legend" id="legWall"></div>
       <figcaption><b>Figure 10b.</b> The wall measured to 24 qubits: average similarity |⟨φ(x)|φ(x′)⟩|² over all pairs of inputs, exact state vectors up to 2<sup>24</sup> amplitudes (200 inputs up to 12 qubits, 14 at 24). Median and variance on hover. Same results with other draws. <code>python -m qarena.wall</code>, about 12 minutes.</figcaption>
     </figure>
-      <p><b>Measured further, up to 24 qubits.</b> Extending the 4–12 qubit trend predicts an average similarity of 1.4 × 10⁻⁵ at 24 qubits. Measured, it is 5.9 × 10⁻⁴: <b>43 times higher</b>. After 12 qubits the fall slows down: from 12 to 24 qubits the average is divided by 4.6 and the variance by 136, where random states would divide the average by 4,096. Over this range it behaves more like a power of the number of qubits (about n⁻²) than like an exponential. The cause is the embedding: in the IQP phase, the pair terms add up to ((Σ x<sub>j</sub>s<sub>j</sub>)² − Σ x<sub>j</sub>²)/2, so each basis state's phase depends on a single number, Σ x<sub>j</sub>s<sub>j</sub>. That is too little freedom for two states to look random to each other: the same circuit with random phases does fall as 1/2<sup>n</sup> (violet). The wall is real, as Figure 10 shows at 8 and 10 qubits, but for this embedding it is a slope, not a cliff. To test that explanation, the same circuit with an independent weight on each pair of qubits (coral): the phase then depends on every bit separately, and the similarity falls exactly as 1/2<sup>n</sup>, from 4 to 24 qubits (6.1 × 10⁻⁸ at 24 qubits, for 6.0 × 10⁻⁸). So the slope belongs to the site's embedding, not to quantum kernels in general: a more expressive embedding does hit the exponential wall of Thanasilp et al.</p>
+      <p><b>Measured further, up to 24 qubits.</b> Extending the 4–12 qubit trend predicts an average similarity of 1.4 × 10⁻⁵ at 24 qubits. Measured, it is 5.9 × 10⁻⁴: <b>43 times higher</b>. After 12 qubits the fall slows down: from 12 to 24 qubits the average is divided by 4.6 and the variance by 136, where random states would divide the average by 4,096. Over this range it behaves more like a power of the number of qubits (about n⁻²) than like an exponential. The cause is the embedding: in the IQP phase, the pair terms add up to ((Σ x<sub>j</sub>s<sub>j</sub>)² − Σ x<sub>j</sub>²)/2, so each basis state's phase depends on a single number, Σ x<sub>j</sub>s<sub>j</sub>. That is too little freedom for two states to look random to each other: the same circuit with random phases does fall as 1/2<sup>n</sup> (violet). The wall is real, as Figure 10 shows at 8 and 10 qubits, but for this embedding it is a slope, not a cliff. To test that explanation, the same circuit with an independent weight on each pair of qubits (coral): the phase then depends on every bit separately, and the similarity falls exactly as 1/2<sup>n</sup>, from 4 to 24 qubits (6.1 × 10⁻⁸ at 24 qubits, for 6.0 × 10⁻⁸). So the slope belongs to the site's embedding, not to quantum kernels in general: a more expressive embedding does hit the exponential wall of Thanasilp et al. <a href="#kmatrix">Try both embeddings live, 2 to 14 qubits</a>.</p>
     <figure class="plate">
       <svg id="figShots" viewBox="0 0 720 350" role="img" aria-label="Shots needed per kernel entry for the measurement noise to equal the spread of the kernel values, versus qubits, log scale. Site embedding: 10 at 4 qubits, about 1,000 at 12, 30,000 at 24. Embedding with independent pair weights: 11, 3,900, then 25 million at 24, growing like 2 to the n. Dashed line: the 1,024 shots of the QML-Bench track."></svg>
       <div class="legend" id="legShots"></div>
@@ -669,10 +674,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
     </div>
     <h3 id="kmatrix">See it: the quantum kernel forgets distances</h3>
     <div class="kmx" id="kmx" role="group" aria-label="Similarity matrices of 48 points">
-      <p class="small" style="margin-top:0;font-size:15.5px;color:#D9D2C3">The same 48 random points, compared two by two (one more coordinate per added qubit). Each pixel is the similarity of one pair: bright = alike, dark = unrelated. The diagonal is each point compared with itself. Add qubits and watch the left matrix go dark.</p>
+      <p class="small" style="margin-top:0;font-size:15.5px;color:#D9D2C3">The same 48 random points, compared two by two (one more coordinate per added qubit). Each pixel is the similarity of one pair: bright = alike, dark = unrelated. The diagonal is each point compared with itself. Add qubits and watch the left matrix go dark. Switch the embedding to see the two walls of Figure 10b: a slope for the site's, a cliff with its own weight on each pair.</p>
       <div class="kmx-top">
         <div class="ctl"><label for="kmxN">Qubits <output><b id="kmxNV">4</b> (2 → 14)</output></label><input type="range" id="kmxN" min="2" max="14" step="1" value="4"></div>
         <button type="button" class="ghost" id="kmxPlay"></button>
+        <div class="ctl kmx-emb"><span class="lab2">Quantum embedding</span>
+          <div class="seg" id="kmxEmb" role="group" aria-label="Quantum embedding">
+            <button type="button" data-e="site" aria-pressed="true">The site's</button>
+            <button type="button" data-e="wt" aria-pressed="false">Its own weight on each pair</button>
+          </div>
+        </div>
       </div>
       <div class="kmx-grid">
         <div><h4 id="kmxQt" style="color:#E3B04B"></h4><canvas id="kmxQ" aria-hidden="true"></canvas><p class="kmx-s" id="kmxQs"></p><svg id="kmxQh" aria-hidden="true"></svg></div>
@@ -680,6 +691,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       </div>
       <p class="kmx-tip" id="kmxTip" hidden></p>
       <p class="kmx-msg" id="kmxMsg" aria-live="polite"></p>
+      <div class="kmx-wall">
+        <h4 id="kmxWh"></h4>
+        <svg id="kmxW" viewBox="0 0 640 236" role="img" aria-label="Average similarity between two points versus number of qubits, 2 to 14, log scale, computed live for the site's embedding and for the same circuit with its own weight on each pair, against 1/2 to the n."></svg>
+        <div class="legend" id="kmxWl"></div>
+        <p class="kmx-s" id="kmxWs" aria-live="polite"></p>
+      </div>
     </div>
     <p class="lab-note">The quantum kernel measures the overlap of two quantum states. With n qubits each state lives in a space of 2<sup>n</sup> dimensions, so two different inputs end up almost orthogonal: the matrix tends towards the identity and the model can no longer generalise. The projected kernel first reduces each state to its qubits seen one at a time, then compares those: its matrix keeps its structure. Its bandwidth is set by the median heuristic. Hover or touch a pixel to read the value.</p>
     <h3>New result: projected kernels trade one problem for another</h3>
@@ -1337,6 +1354,7 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 <script src="bench.js"></script>
 <script src="locality.js"></script>
 <script src="locality-core.js"></script>
+<script src="wall-core.js"></script>
 <script src="kmatrix.js"></script>
 <script src="share.js"></script>
 <script src="glossary.js"></script>

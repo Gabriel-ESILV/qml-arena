@@ -305,6 +305,11 @@ dl.gloss dd { margin: 4px 0 0; color: var(--ink-2); line-height: 1.55; }
 .kmx-s { font-size: 13.5px; color: var(--ink-2); margin: 8px 0 0; }
 .kmx-msg { font: 700 16.5px/1.4 var(--text); margin: 14px 0 4px; min-height: 2.8em; }
 .kmx-tip { font-size: 13px; color: var(--ink-2); margin: 6px 0 0; }
+.kmx-top .kmx-emb { flex: 1 1 100%; margin: 0; }
+.kmx-wall { border-top: 1px solid #2A2440; margin-top: 14px; padding-top: 14px; }
+.kmx-wall h4 { margin: 0 0 8px; font-size: 15px; }
+.kmx-wall svg { width: 100%; height: auto; display: block; }
+.kmx-wall .legend { margin-top: 6px; font-size: 13.5px; gap: 8px 16px; }
 @media (max-width: 640px) { .kmx-grid { gap: 12px; } .kmx { padding: 14px; } }
 .share-btn { white-space: nowrap; }
 .actions:has(.share-btn) { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -656,7 +661,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <div class="legend" id="legWall"></div>
       <figcaption><b>Figure 10b.</b> Le mur mesuré jusqu'à 24 qubits : similarité moyenne |⟨φ(x)|φ(x′)⟩|² sur toutes les paires d'entrées, vecteurs d'état exacts jusqu'à 2<sup>24</sup> amplitudes (200 entrées jusqu'à 12 qubits, 14 à 24). Médiane et variance au survol. Mêmes résultats avec d'autres tirages. <code>python -m qarena.wall</code>, environ 12 minutes.</figcaption>
     </figure>
-      <p><b>Mesuré plus loin, jusqu'à 24 qubits.</b> Prolonger la tendance de 4 à 12 qubits prédit une similarité moyenne de 1,4 × 10⁻⁵ à 24 qubits. Mesurée, elle vaut 5,9 × 10⁻⁴ : <b>43 fois plus</b>. Après 12 qubits, la chute ralentit : de 12 à 24 qubits, la moyenne est divisée par 4,6 et la variance par 136, là où des états aléatoires diviseraient la moyenne par 4 096. Sur cette plage, elle se comporte plutôt comme une puissance du nombre de qubits (environ n⁻²) que comme une exponentielle. La cause est l'encodage : dans la phase IQP, les termes de paires valent ((Σ x<sub>j</sub>s<sub>j</sub>)² − Σ x<sub>j</sub>²)/2, donc la phase de chaque état de base ne dépend que d'un seul nombre, Σ x<sub>j</sub>s<sub>j</sub>. C'est trop peu de liberté pour que deux états paraissent aléatoires l'un pour l'autre : le même circuit avec des phases aléatoires tombe bien en 1/2<sup>n</sup> (violet). Le mur est réel, la figure 10 le montre à 8 et 10 qubits, mais pour cet encodage c'est une pente, pas une falaise. Pour tester cette explication, le même circuit avec un poids indépendant sur chaque paire de qubits (corail) : la phase dépend alors de chaque bit séparément, et la similarité tombe exactement en 1/2<sup>n</sup>, de 4 à 24 qubits (6,1 × 10⁻⁸ à 24 qubits, pour 6,0 × 10⁻⁸). La pente appartient donc à l'encodage du site, pas aux noyaux quantiques en général : un encodage plus expressif heurte bien le mur exponentiel de Thanasilp et al.</p>
+      <p><b>Mesuré plus loin, jusqu'à 24 qubits.</b> Prolonger la tendance de 4 à 12 qubits prédit une similarité moyenne de 1,4 × 10⁻⁵ à 24 qubits. Mesurée, elle vaut 5,9 × 10⁻⁴ : <b>43 fois plus</b>. Après 12 qubits, la chute ralentit : de 12 à 24 qubits, la moyenne est divisée par 4,6 et la variance par 136, là où des états aléatoires diviseraient la moyenne par 4 096. Sur cette plage, elle se comporte plutôt comme une puissance du nombre de qubits (environ n⁻²) que comme une exponentielle. La cause est l'encodage : dans la phase IQP, les termes de paires valent ((Σ x<sub>j</sub>s<sub>j</sub>)² − Σ x<sub>j</sub>²)/2, donc la phase de chaque état de base ne dépend que d'un seul nombre, Σ x<sub>j</sub>s<sub>j</sub>. C'est trop peu de liberté pour que deux états paraissent aléatoires l'un pour l'autre : le même circuit avec des phases aléatoires tombe bien en 1/2<sup>n</sup> (violet). Le mur est réel, la figure 10 le montre à 8 et 10 qubits, mais pour cet encodage c'est une pente, pas une falaise. Pour tester cette explication, le même circuit avec un poids indépendant sur chaque paire de qubits (corail) : la phase dépend alors de chaque bit séparément, et la similarité tombe exactement en 1/2<sup>n</sup>, de 4 à 24 qubits (6,1 × 10⁻⁸ à 24 qubits, pour 6,0 × 10⁻⁸). La pente appartient donc à l'encodage du site, pas aux noyaux quantiques en général : un encodage plus expressif heurte bien le mur exponentiel de Thanasilp et al. <a href="#kmatrix">Essayez les deux plongements en direct, de 2 à 14 qubits</a>.</p>
     <figure class="plate">
       <svg id="figShots" viewBox="0 0 720 350" role="img" aria-label="Nombre de mesures par case du noyau pour que le bruit de mesure égale l'écart entre les valeurs du noyau, en fonction du nombre de qubits, échelle logarithmique. Encodage du site : 10 à 4 qubits, environ 1 000 à 12, 30 000 à 24. Encodage avec des poids indépendants par paire : 11, 3 900, puis 25 millions à 24, en croissance comme 2 puissance n. Ligne pointillée : les 1 024 mesures de la piste QML-Bench."></svg>
       <div class="legend" id="legShots"></div>
@@ -669,10 +674,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
     </div>
     <h3 id="kmatrix">À voir : le noyau quantique oublie les distances</h3>
     <div class="kmx" id="kmx" role="group" aria-label="Matrices de similarité de 48 points">
-      <p class="small" style="margin-top:0;font-size:15.5px;color:#D9D2C3">Les mêmes 48 points aléatoires, comparés deux à deux (une coordonnée de plus par qubit ajouté). Chaque pixel est la similarité d'une paire : clair = semblables, sombre = sans rapport. La diagonale compare chaque point à lui-même. Ajoutez des qubits et regardez la matrice de gauche s'éteindre.</p>
+      <p class="small" style="margin-top:0;font-size:15.5px;color:#D9D2C3">Les mêmes 48 points aléatoires, comparés deux à deux (une coordonnée de plus par qubit ajouté). Chaque pixel est la similarité d'une paire : clair = semblables, sombre = sans rapport. La diagonale compare chaque point à lui-même. Ajoutez des qubits et regardez la matrice de gauche s'éteindre. Changez de plongement pour voir les deux murs de la figure 10b : une pente pour celui du site, une falaise avec un poids propre à chaque paire.</p>
       <div class="kmx-top">
         <div class="ctl"><label for="kmxN">Qubits <output><b id="kmxNV">4</b> (2 → 14)</output></label><input type="range" id="kmxN" min="2" max="14" step="1" value="4"></div>
         <button type="button" class="ghost" id="kmxPlay"></button>
+        <div class="ctl kmx-emb"><span class="lab2">Plongement quantique</span>
+          <div class="seg" id="kmxEmb" role="group" aria-label="Plongement quantique">
+            <button type="button" data-e="site" aria-pressed="true">Celui du site</button>
+            <button type="button" data-e="wt" aria-pressed="false">Un poids propre à chaque paire</button>
+          </div>
+        </div>
       </div>
       <div class="kmx-grid">
         <div><h4 id="kmxQt" style="color:#E3B04B"></h4><canvas id="kmxQ" aria-hidden="true"></canvas><p class="kmx-s" id="kmxQs"></p><svg id="kmxQh" aria-hidden="true"></svg></div>
@@ -680,6 +691,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       </div>
       <p class="kmx-tip" id="kmxTip" hidden></p>
       <p class="kmx-msg" id="kmxMsg" aria-live="polite"></p>
+      <div class="kmx-wall">
+        <h4 id="kmxWh"></h4>
+        <svg id="kmxW" viewBox="0 0 640 236" role="img" aria-label="Similarité moyenne entre deux points selon le nombre de qubits, de 2 à 14, échelle logarithmique, calculée en direct pour le plongement du site et pour le même circuit avec un poids propre à chaque paire, face à 1 sur 2 puissance n."></svg>
+        <div class="legend" id="kmxWl"></div>
+        <p class="kmx-s" id="kmxWs" aria-live="polite"></p>
+      </div>
     </div>
     <p class="lab-note">Le noyau quantique mesure le recouvrement de deux états quantiques. Avec n qubits, chaque état vit dans un espace de 2<sup>n</sup> dimensions : deux entrées différentes deviennent presque orthogonales, la matrice tend vers l'identité et le modèle ne peut plus généraliser. Le noyau projeté réduit d'abord chaque état à ses qubits vus un par un, puis compare ces réductions : sa matrice garde sa structure. Sa largeur de bande est fixée par l'heuristique de la médiane. Survolez ou touchez un pixel pour lire la valeur.</p>
     <h3>Nouveau résultat : les noyaux projetés échangent un problème contre un autre</h3>
@@ -1335,6 +1352,7 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 <script src="../bench.js"></script>
 <script src="../locality.js"></script>
 <script src="../locality-core.js"></script>
+<script src="../wall-core.js"></script>
 <script src="../kmatrix.js"></script>
 <script src="../share.js"></script>
 <script src="../glossary.js"></script>
