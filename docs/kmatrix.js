@@ -41,7 +41,7 @@
   };
   const M = 48, $ = (id) => document.getElementById(id);
   const nIn = $("kmxN"), nOut = $("kmxNV"), playBtn = $("kmxPlay"), msg = $("kmxMsg"), tip = $("kmxTip");
-  const fmt = (v, d = 3) => v.toLocaleString(LOC, { minimumFractionDigits: d, maximumFractionDigits: d });
+  const NFD = {}, fmt = (v, d = 3) => (NFD[d] || (NFD[d] = new Intl.NumberFormat(LOC, { minimumFractionDigits: d, maximumFractionDigits: d }))).format(v);
   playBtn.textContent = T.play;
 
   // sequential ramp: surface → gold (quantum) / green (projected)

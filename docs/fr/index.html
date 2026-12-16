@@ -1002,7 +1002,7 @@ const D = {"acc":[["moons",2,"Régression logistique","classique",0.86,0.0464,"3
 const C = { ink: "#ECE6D8", ink2: "#A79FBF", rule: "#2A2540", grid: "#241F37", classic: "#6FA3EF", quantum: "#E3B04B", ideal: "#8C84A6", good: "#5CC8A1", violet: "#A98BFF", cyan: "#F07A5A", bg: "#171328" };
 const NS = "http://www.w3.org/2000/svg";
 const el = (t, a, p, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; if (p) p.appendChild(e); return e; };
-const fr = (v, d = 2) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const NFD = {}, fr = (v, d = 2) => (NFD[d] || (NFD[d] = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }))).format(v);   // formatters built once
 const tip = document.getElementById("tip");
 const showTip = (html, ev) => { tip.innerHTML = html; tip.style.display = "block"; const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14; if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14; tip.style.left = x + "px"; tip.style.top = y + "px"; };
 const hideTip = () => (tip.style.display = "none");

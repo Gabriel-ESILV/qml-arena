@@ -15,34 +15,47 @@
     .sort((a, b) => b.re.source.length - a.re.source.length);
   const SKIP = "a, code, pre, h1, h2, h3, h4, button, svg, script, style, figcaption, table, label, select, textarea, .gl, .part-label, .tip, .lbv, #lbTable, nav, .legend, .dm-head";
 
-  function firstMatch(root, re) {
+  // Text nodes of one part, read once (not once per term): each term then scans this list.
+  function textNodes(root) {
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) => (!n.nodeValue.trim() || n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
     });
-    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-      const m = re.exec(n.nodeValue);
-      if (m && m[0].trim()) return { node: n, index: m.index, text: m[0] };
-    }
-    return null;
+    const out = [];
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) out.push(n);
+    return out;
   }
 
-  function mark() {
-    const parts = document.querySelectorAll("header.hero, main section.part:not(#glossary)");
-    parts.forEach((part) => {
-      terms.forEach((t) => {
-        const hit = firstMatch(part, t.re);
-        if (!hit) return;
-        const after = hit.node.splitText(hit.index);
-        after.splitText(hit.text.length);
+  function markPart(part) {
+    const nodes = textNodes(part);
+    terms.forEach((t) => {
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i], m = t.re.exec(n.nodeValue);
+        if (!m || !m[0].trim()) continue;
+        const after = n.splitText(m.index), rest = after.splitText(m[0].length);
         const a = document.createElement("a");
         a.className = "gl"; a.href = "#" + t.id; a.dataset.gl = t.id;
         a.setAttribute("aria-describedby", "glTip");
         a.textContent = after.nodeValue;
         after.replaceWith(a);
-      });
-      // the opening of the page stays light: only its first 3 terms
-      if (part.matches("header.hero")) [...part.querySelectorAll("a.gl")].slice(3).forEach((a) => a.replaceWith(a.textContent));
+        // the text before the link stays at i (if any is left), the text after it follows; the link itself is skipped
+        nodes.splice(i, 1, ...[n, rest].filter((x) => x.nodeValue.trim()));
+        break;
+      }
     });
+    // the opening of the page stays light: only its first 3 terms
+    if (part.matches("header.hero")) [...part.querySelectorAll("a.gl")].slice(3).forEach((a) => a.replaceWith(a.textContent));
+  }
+
+  // One part per idle moment, so marking the whole page never blocks the reader.
+  function mark(done) {
+    const parts = [...document.querySelectorAll("header.hero, main section.part:not(#glossary)")];
+    const idle = "requestIdleCallback" in window ? (f) => requestIdleCallback(f, { timeout: 200 }) : (f) => setTimeout(f, 50);
+    const next = (deadline) => {
+      do { const p = parts.shift(); if (p) markPart(p); }
+      while (parts.length && deadline && deadline.timeRemaining && deadline.timeRemaining() > 12);
+      parts.length ? idle(next) : done && done();
+    };
+    idle(next);
   }
 
   // one shared popover
@@ -108,6 +121,6 @@
     tip.addEventListener("click", (e) => { if (e.target.closest("a")) hide(true); });
   }
 
-  const start = () => { mark(); wire(); };
-  ("requestIdleCallback" in window) ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300);
+  wire();          // the popover listens on the document: it works for links added later
+  mark();
 })();

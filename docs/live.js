@@ -1,10 +1,16 @@
 (() => {
   "use strict";
   const EN = document.documentElement.lang === "en";
+  const PLATEAU = 120;   // epochs without a 0.5 % better loss before the demo pauses itself
   const LOC = EN ? "en-US" : "fr-FR", PCT = EN ? "%" : " %";
-  const f2 = (v) => v.toLocaleString(LOC, { maximumFractionDigits: 2, minimumFractionDigits: 2 });
-  const T = EN ? { out: "Output ⟨Z⟩", len: "· arrow length", ent: "The arrow has moved inside the sphere: the qubit is <b>entangled</b> with the second one.", pure: "Arrow on the surface: the qubit is in a pure state.", rate: "million circuits per second", inf: "infinite (perfect simulator)", pause: "Pause", resume: "Resume", start: "Start training" }
-    : { out: "Sortie ⟨Z⟩", len: "· longueur de la flèche", ent: "La flèche est rentrée dans la sphère : le qubit est <b>intriqué</b> avec le second.", pure: "Flèche sur la surface : le qubit est dans un état pur.", rate: "million de circuits par seconde", inf: "infini (simulateur parfait)", pause: "Pause", resume: "Reprendre", start: "Lancer l'entraînement" };
+  // number formatters built once: toLocaleString(…, options) builds a new one on every call, every frame
+  const NF2 = new Intl.NumberFormat(LOC, { maximumFractionDigits: 2, minimumFractionDigits: 2 }), NF0 = new Intl.NumberFormat(LOC, { maximumFractionDigits: 0 }),
+    NF1 = new Intl.NumberFormat(LOC, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const f2 = (v) => NF2.format(v);
+  const T = EN ? { out: "Output ⟨Z⟩", len: "· arrow length", ent: "The arrow has moved inside the sphere: the qubit is <b>entangled</b> with the second one.", pure: "Arrow on the surface: the qubit is in a pure state.", rate: "million circuits per second", inf: "infinite (perfect simulator)", pause: "Pause", resume: "Resume", start: "Start training",
+      conv: (n) => `Converged: no progress over the last ${PLATEAU} epochs (epoch ${n}). Training paused to save battery; Resume to keep going.` }
+    : { out: "Sortie ⟨Z⟩", len: "· longueur de la flèche", ent: "La flèche est rentrée dans la sphère : le qubit est <b>intriqué</b> avec le second.", pure: "Flèche sur la surface : le qubit est dans un état pur.", rate: "million de circuits par seconde", inf: "infini (simulateur parfait)", pause: "Pause", resume: "Reprendre", start: "Lancer l'entraînement",
+      conv: (n) => `Convergé : plus de progrès depuis ${PLATEAU} époques (époque ${n}). Entraînement mis en pause pour économiser la batterie ; Reprendre pour continuer.` };
   /* live.js — démo d'ouverture : entraînement en direct d'un classifieur quantique à 2 qubits. */
   const Q = window.QSim;
   const $ = (id) => document.getElementById(id);
@@ -13,7 +19,7 @@
 
   const GOLD = [227, 176, 75], VIOLET = [169, 139, 255], BG = [16, 13, 28];
   const SHOTS = [Infinity, 1000, 100, 30, 10];
-  const S = { ds: "moons", L: 3, noise: 0, shotsIdx: 0, running: !reduce, epoch: 0, acc: 0, loss: 1, hover: [0.25, 0.35], visible: true };
+  const S = { ds: "moons", L: 3, noise: 0, shotsIdx: 0, running: !reduce, converged: 0, best: Infinity, bestEpoch: 0, epoch: 0, acc: 0, loss: 1, hover: [0.25, 0.35], visible: true };
   let data = Q.dataset(S.ds), model = new Q.Model(S.L, 7), t0 = performance.now(), evals0 = 0, rate = 0, phi = 0.6;
 
   /* ------------------------------------------------ Carte de décision */
@@ -118,18 +124,24 @@
   }
 
   /* ------------------------------------------------ Boucle */
-  const fmt = (n) => Math.round(n).toLocaleString(LOC);
+  const fmt = (n) => NF0.format(Math.round(n));
   function stats() {
     $("stEpoch").textContent = fmt(S.epoch);
     $("stAcc").textContent = `${Math.round(S.acc * 100)}${PCT}`;
     $("stEvals").textContent = fmt(model.evals);
-    $("stRate").textContent = rate ? `${(rate / 1e6).toLocaleString(LOC, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} ${T.rate}` : "";
+    $("stRate").textContent = rate ? `${NF1.format(rate / 1e6)} ${T.rate}` : "";
   }
   function frame(force) {
     // a training step is spread over frames (10 ms each) on slow devices; on a fast one it fits in one
     if (S.running && S.visible) {
       const r = model.stepChunk(data.X, data.Y, S.noise, SHOTS[S.shotsIdx], 0.018, 10);
-      if (r) { S.epoch++; S.acc = r.acc; S.loss = r.loss; }
+      if (r) {
+        S.epoch++; S.acc = r.acc; S.loss = r.loss;
+        if (r.loss < S.best * 0.995) { S.best = r.loss; S.bestEpoch = S.epoch; }
+        else if (S.epoch - S.bestEpoch >= PLATEAU) {          // converged: stop spending the battery on it
+          S.running = false; S.converged = S.epoch; setPlay(); note.textContent = T.conv(fmt(S.epoch));
+        }
+      }
     }
     if ((S.running && S.visible) || force) {          // nothing is computed while the lab is off-screen
       drawMap(force === true); drawBloch(); stats();
@@ -141,7 +153,8 @@
   function loop() { frame(); requestAnimationFrame(loop); }
 
   /* ------------------------------------------------ Contrôles */
-  function restart() { data = Q.dataset(S.ds); model = new Q.Model(S.L, 7); S.epoch = 0; S.acc = 0; evals0 = 0; t0 = performance.now(); rate = 0; frame(true); }
+  function unconverge() { S.converged = 0; S.best = Infinity; S.bestEpoch = S.epoch; note.textContent = ""; }
+  function restart() { unconverge(); data = Q.dataset(S.ds); model = new Q.Model(S.L, 7); S.epoch = 0; S.acc = 0; evals0 = 0; t0 = performance.now(); rate = 0; frame(true); }
   function group(id, attr, key, cast) {
     $(id).querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
       S[key] = cast(b.dataset[attr]);
@@ -151,11 +164,15 @@
   }
   group("ctlDs", "ds", "ds", String);
   group("ctlL", "l", "L", Number);
-  $("ctlNoise").addEventListener("input", (e) => { S.noise = +e.target.value; $("ctlNoiseV").textContent = `${Math.round(S.noise * 100)}${PCT}`; if (!S.running) frame(true); });
-  $("ctlShots").addEventListener("input", (e) => { S.shotsIdx = +e.target.value; const s = SHOTS[S.shotsIdx]; $("ctlShotsV").textContent = isFinite(s) ? fmt(s) : T.inf; if (!S.running) frame(true); });
+  $("ctlNoise").addEventListener("input", (e) => { S.noise = +e.target.value; $("ctlNoiseV").textContent = `${Math.round(S.noise * 100)}${PCT}`; resumeIfConverged(); if (!S.running) frame(true); });
+  $("ctlShots").addEventListener("input", (e) => { S.shotsIdx = +e.target.value; const s = SHOTS[S.shotsIdx]; $("ctlShotsV").textContent = isFinite(s) ? fmt(s) : T.inf; resumeIfConverged(); if (!S.running) frame(true); });
+  const resumeIfConverged = () => { if (S.converged) { unconverge(); S.running = true; setPlay(); } };
   const play = $("ctlPlay");
   const setPlay = () => { play.textContent = S.running ? T.pause : (S.epoch ? T.resume : T.start); };
-  play.addEventListener("click", () => { S.running = !S.running; setPlay(); });
+  const note = document.createElement("p");
+  note.className = "rate live-note"; note.setAttribute("aria-live", "polite");
+  play.parentElement.after(note);
+  play.addEventListener("click", () => { S.running = !S.running; if (S.running) unconverge(); setPlay(); });
   $("ctlReset").addEventListener("click", () => { restart(); });
 
   new IntersectionObserver((es) => es.forEach((e) => (S.visible = e.isIntersecting)), { threshold: 0.05 }).observe(cv);

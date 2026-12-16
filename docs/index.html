@@ -1002,7 +1002,7 @@ const D = {"acc":[["moons",2,"Régression logistique","classique",0.86,0.0464,"3
 const C = { ink: "#ECE6D8", ink2: "#A79FBF", rule: "#2A2540", grid: "#241F37", classic: "#6FA3EF", quantum: "#E3B04B", ideal: "#8C84A6", good: "#5CC8A1", violet: "#A98BFF", cyan: "#F07A5A", bg: "#171328" };
 const NS = "http://www.w3.org/2000/svg";
 const el = (t, a, p, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; if (p) p.appendChild(e); return e; };
-const fr = (v, d = 2) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const NFD = {}, fr = (v, d = 2) => (NFD[d] || (NFD[d] = new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }))).format(v);   // formatters built once
 const MODEL_EN = { "Régression logistique": "Logistic regression", "Noyau quantique": "Quantum kernel", "classique": "classical", "quantique": "quantum" };
 const tr = (s) => MODEL_EN[s] || s;
 const tip = document.getElementById("tip");

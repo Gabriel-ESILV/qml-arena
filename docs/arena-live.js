@@ -24,7 +24,7 @@
     fight: "Lancer le combat", again: "Relancer le combat",
     verdict: (c, q) => `Meilleur classique ${c} · meilleur quantique ${q} (précision sur les points mis de côté)`,
   };
-  const f2 = (v) => v.toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const NF2 = new Intl.NumberFormat(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), f2 = (v) => NF2.format(v);
   const $ = (id) => document.getElementById(id);
   const pad = $("drawPad"), pctx = pad.getContext("2d");
   const GOLD = [245, 200, 96], VIOLET = [187, 166, 255], BG = [16, 13, 28];
