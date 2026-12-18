@@ -671,7 +671,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <p><b>What it would cost on a processor.</b> A processor estimates each kernel entry from S shots, with a noise of about √(k(1−k)/S). For that noise to merely equal the differences between entries, the site's embedding needs about 10 shots per entry at 4 qubits, 1,000 at 12 and 30,000 at 24 (Figure 10c). That is why the 1,024-shot track of the benchmark changes almost nothing at 4 qubits, and why 12 qubits is where it would start to hurt. With independent pair weights the cost follows 2<sup>n</sup>: 25 million shots per entry at 24 qubits, or about 5 × 10<sup>11</sup> for a 200-point kernel, before any noise of the processor itself. The concentrated values are not just hard to learn from: they are expensive to measure.</p>
 
 
-      <p><b>What it means.</b> Being matched to the data is not enough: an advantage that needs exponentially many examples is not usable. And the advantage at 4 qubits is genuine: a classical model given the same Fourier structure as the embedding, without simulating the circuit, reached only 0.59 against 0.765. Next step: projected quantum kernels (Huang et al. 2021), designed precisely to avoid this concentration.</p>
+      <p><b>What it means.</b> Being matched to the data is not enough: an advantage that needs exponentially many examples is not usable. And the advantage at 4 qubits is genuine: a classical model given the same Fourier structure as the embedding, without simulating the circuit, reached only 0.59 against 0.765. Projected quantum kernels (Huang et al. 2021) were designed precisely to avoid this concentration: <a href="#projected">they are tested below</a>.</p>
     </div>
     <h3 id="kmatrix">See it: the quantum kernel forgets distances</h3>
     <div class="kmx" id="kmx" role="group" aria-label="Similarity matrices of 48 points">
@@ -700,7 +700,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       </div>
     </div>
     <p class="lab-note">The quantum kernel measures the overlap of two quantum states. With n qubits each state lives in a space of 2<sup>n</sup> dimensions, so two different inputs end up almost orthogonal: the matrix tends towards the identity and the model can no longer generalise. The projected kernel first reduces each state to its qubits seen one at a time, then compares those: its matrix keeps its structure. Its bandwidth is set by the median heuristic. Hover or touch a pixel to read the value.</p>
-    <h3>New result: projected kernels trade one problem for another</h3>
+    <h3 id="projected">New result: projected kernels trade one problem for another</h3>
     <div class="col">
       <p>Huang and colleagues proposed in 2021 a fix for concentration: instead of comparing whole quantum states, compare what each qubit (or each pair of qubits) looks like on its own, its reduced density matrix. Those local pictures do not become orthogonal when qubits are added. I tested both versions on the same data.</p>
     </div>
@@ -899,13 +899,17 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
   <div class="wrap">
     <p class="part-label" data-n="VII">Reproduce</p>
     <h2>Everything is reproducible</h2>
-    <div class="col"><p>The code, raw data and IBM job IDs are public. All experiments run on a laptop in about 25 minutes.</p></div>
+    <div class="col"><p>The code, raw data and IBM job IDs are public. Everything runs on a laptop: the main experiments in about 25 minutes, the wall up to 24 qubits in about 12 more.</p></div>
 <pre>git clone https://github.com/Gabriel-ESILV/qml-arena && cd qml-arena
 pip install -e ".[dev,ibm]"
 
 python -m qarena.benchmark      # arena + noise + shots
-python -m qarena.plateaus       # barren plateaus up to 14 qubits
+python -m qarena.plateaus       # barren plateaus up to 14 qubits (--max-qubits 16)
+python -m qarena.noisy_plateaus # plateaus built by noise
 python -m qarena.mitigation     # zero-noise extrapolation
+python -m qarena.kernel_study   # quantum vs classical kernels, 4 to 12 qubits (--curve, --local)
+python -m qarena.wall           # the wall: exact states up to 24 qubits
+python -m qarena.bench evaluate submissions/my-model   # QML-Bench, the 5 × 5-fold protocol
 python -m qarena.hardware train --out modele.npz
 python -m qarena.hardware run --model modele.npz --fake torino --zne   # IBM replica
 python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # real processor</pre>
@@ -913,7 +917,7 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # real pr
     <h3>Limitations</h3>
     <div class="col">
       <ul>
-        <li>2 to 4 qubits and 100 to 250 samples: everything simulates exactly on a laptop. Nothing here supports a conclusion about a possible large-scale advantage.</li>
+        <li>The real datasets use 2 to 4 qubits and 100 to 250 samples; the scaling studies go further (kernels up to 12 qubits, barren plateaus up to 16, the wall up to 24), but on synthetic data and in exact simulation. Nothing here supports a conclusion about a possible large-scale advantage.</li>
         <li>The quantum models are not finely tuned (3 layers, 100 Adam steps). A hyperparameter search could improve them a little.</li>
         <li>The hardware run covers 20 patients: it is a demonstration, not a statistical study.</li>
       </ul>

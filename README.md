@@ -157,6 +157,9 @@ python -m qarena.benchmark --quick  # quick version
 python -m qarena.plateaus           # ≈ 5 min up to 14 qubits (--max-qubits 16: ≈ 20 min)
 python -m qarena.mitigation         # ≈ 2 min: ZNE
 python -m qarena.noisy_plateaus     # ≈ 1.5 min: noise-induced barren plateaus
+python -m qarena.kernel_study       # quantum vs classical kernels, 4 to 12 qubits (--curve, --local)
+python -m qarena.wall               # ≈ 12 min: the wall, exact states up to 24 qubits (8 min for 24 alone)
+python -m qarena.bench evaluate submissions/my-model   # QML-Bench: 5 × 5-fold protocol
 python -m qarena.plots              # -> figures/*.png (French) and figures/en/*.png (English)
 ```
 

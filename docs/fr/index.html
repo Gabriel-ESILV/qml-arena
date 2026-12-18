@@ -671,7 +671,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <p><b>Ce que ça coûterait sur un processeur.</b> Un processeur estime chaque case du noyau à partir de S mesures, avec un bruit d'environ √(k(1−k)/S). Pour que ce bruit égale simplement les écarts entre les cases, l'encodage du site demande environ 10 mesures par case à 4 qubits, 1 000 à 12 et 30 000 à 24 (figure 10c). C'est pour cela que la piste à 1 024 mesures du classement ne change presque rien à 4 qubits, et que c'est vers 12 qubits qu'elle commencerait à gêner. Avec des poids indépendants par paire, le coût suit 2<sup>n</sup> : 25 millions de mesures par case à 24 qubits, soit environ 5 × 10<sup>11</sup> pour un noyau de 200 points, avant même le bruit propre du processeur. Les valeurs concentrées ne sont pas seulement difficiles à apprendre : elles coûtent cher à mesurer.</p>
 
 
-      <p><b>Ce que ça veut dire.</b> Être adapté aux données ne suffit pas : un avantage qui demande un nombre exponentiel d'exemples n'est pas utilisable. Et l'avantage à 4 qubits est bien réel : un modèle classique doté de la même structure de Fourier que l'encodage, sans simuler le circuit, n'atteint que 0,59 contre 0,765. Prochaine étape : les noyaux quantiques projetés (Huang et al. 2021), conçus justement pour éviter cette concentration.</p>
+      <p><b>Ce que ça veut dire.</b> Être adapté aux données ne suffit pas : un avantage qui demande un nombre exponentiel d'exemples n'est pas utilisable. Et l'avantage à 4 qubits est bien réel : un modèle classique doté de la même structure de Fourier que l'encodage, sans simuler le circuit, n'atteint que 0,59 contre 0,765. Les noyaux quantiques projetés (Huang et al. 2021) ont été conçus justement pour éviter cette concentration : <a href="#projected">ils sont testés plus bas</a>.</p>
     </div>
     <h3 id="kmatrix">À voir : le noyau quantique oublie les distances</h3>
     <div class="kmx" id="kmx" role="group" aria-label="Matrices de similarité de 48 points">
@@ -700,7 +700,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       </div>
     </div>
     <p class="lab-note">Le noyau quantique mesure le recouvrement de deux états quantiques. Avec n qubits, chaque état vit dans un espace de 2<sup>n</sup> dimensions : deux entrées différentes deviennent presque orthogonales, la matrice tend vers l'identité et le modèle ne peut plus généraliser. Le noyau projeté réduit d'abord chaque état à ses qubits vus un par un, puis compare ces réductions : sa matrice garde sa structure. Sa largeur de bande est fixée par l'heuristique de la médiane. Survolez ou touchez un pixel pour lire la valeur.</p>
-    <h3>Nouveau résultat : les noyaux projetés échangent un problème contre un autre</h3>
+    <h3 id="projected">Nouveau résultat : les noyaux projetés échangent un problème contre un autre</h3>
     <div class="col">
       <p>Huang et ses collègues ont proposé en 2021 un remède à la concentration : au lieu de comparer des états quantiques entiers, comparer ce que voit chaque qubit (ou chaque paire de qubits) pris isolément, sa matrice densité réduite. Ces vues locales ne deviennent pas orthogonales quand on ajoute des qubits. J'ai testé les deux versions sur les mêmes données.</p>
     </div>
@@ -899,13 +899,17 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
   <div class="wrap">
     <p class="part-label" data-n="VII">Reproduire</p>
     <h2>Tout est reproductible</h2>
-    <div class="col"><p>Le code, les données brutes et les identifiants des jobs IBM sont publics. Toutes les expériences tournent sur un ordinateur portable, en environ 25 minutes.</p></div>
+    <div class="col"><p>Le code, les données brutes et les identifiants des jobs IBM sont publics. Tout tourne sur un ordinateur portable : les expériences principales en environ 25 minutes, le mur jusqu'à 24 qubits en environ 12 de plus.</p></div>
 <pre>git clone https://github.com/Gabriel-ESILV/qml-arena && cd qml-arena
 pip install -e ".[dev,ibm]"
 
 python -m qarena.benchmark      # arène + bruit + mesures
-python -m qarena.plateaus       # barren plateaus jusqu'à 14 qubits
+python -m qarena.plateaus       # barren plateaus jusqu'à 14 qubits (--max-qubits 16)
+python -m qarena.noisy_plateaus # plateaux créés par le bruit
 python -m qarena.mitigation     # extrapolation au bruit nul
+python -m qarena.kernel_study   # noyaux quantiques vs classiques, 4 à 12 qubits (--curve, --local)
+python -m qarena.wall           # le mur : états exacts jusqu'à 24 qubits
+python -m qarena.bench evaluate submissions/mon-modele   # QML-Bench, protocole 5 × 5 plis
 python -m qarena.hardware train --out modele.npz
 python -m qarena.hardware run --model modele.npz --fake torino --zne   # réplique IBM
 python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # vrai processeur</pre>
@@ -913,7 +917,7 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # vrai pr
     <h3>Limites</h3>
     <div class="col">
       <ul>
-        <li>2 à 4 qubits et 100 à 250 exemples : tout se simule exactement sur un portable. Rien ne permet de conclure sur un avantage éventuel à grande échelle.</li>
+        <li>Les vrais jeux de données utilisent 2 à 4 qubits et 100 à 250 exemples ; les études de passage à l'échelle vont plus loin (noyaux jusqu'à 12 qubits, barren plateaus jusqu'à 16, le mur jusqu'à 24), mais sur des données synthétiques et en simulation exacte. Rien ne permet de conclure sur un avantage éventuel à grande échelle.</li>
         <li>Les modèles quantiques ne sont pas finement réglés (3 couches, 100 pas d'Adam). Une recherche d'hyperparamètres pourrait les améliorer un peu.</li>
         <li>Le passage sur matériel porte sur 20 patients : c'est une démonstration, pas une étude statistique.</li>
       </ul>

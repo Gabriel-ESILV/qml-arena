@@ -142,6 +142,9 @@ Sur le matériel : `python -m qarena.hardware run --fake torino --zne` (ou `--ib
 - Notre passage sur Kingston (15 % de signal perdu en 3 couches) correspond à au plus ≈ 1,3 % de bruit effectif par qubit et par couche. À ce niveau, 40 couches coûtent déjà plusieurs dizaines de fois plus de mesures par gradient.
 
 `python -m qarena.noisy_plateaus --qubits 4 --max-depth 40 --samples 400` (≈ 1,5 min)
+python -m qarena.kernel_study       # noyaux quantiques vs classiques, 4 à 12 qubits (--curve, --local)
+python -m qarena.wall               # ≈ 12 min : le mur, états exacts jusqu'à 24 qubits (8 min pour 24 seul)
+python -m qarena.bench evaluate submissions/mon-modele   # QML-Bench : protocole 5 × 5 plis
 
 ## Utilisation
 
