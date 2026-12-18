@@ -1,5 +1,10 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"   # every Monday: catches a dependency update (Qiskit, PennyLane) that breaks something
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -10,3 +15,30 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest -q
       - run: python -m qarena.benchmark --quick --out results_ci
+
+  # The IBM pipeline (PennyLane -> Qiskit, batching, ZNE folding) with the same, unpinned packages as the real run
+  # (hardware.yml). The tests are skipped without Qiskit: here a skip fails the job.
+  hardware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev,ibm]"
+      - name: Hardware tests (must not be skipped)
+        shell: bash
+        run: |
+          pytest -q -rs tests/test_hardware.py tests/test_hardware_plateaus.py | tee pytest.txt
+          ! grep -qi "skipped" pytest.txt
+      # The two steps of hardware.yml (the real run), on IBM's offline replica of the Fez processor, kept small.
+      # Run outside the repository: they write into results/.
+      - name: hardware.yml's steps on the replica of IBM Fez
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m qarena.hardware_plateaus estimate --fake fez
+          python -m qarena.hardware_plateaus run --fake fez --samples 4 --depths 1,4,10 --shots 256
+      - name: The classifier run on the replica of IBM Torino (2 patients, ZNE)
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m qarena.hardware train --out model.npz
+          python -m qarena.hardware run --model model.npz --fake torino --n 2 --zne
