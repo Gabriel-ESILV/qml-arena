@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QML Arena — 404</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23100D1C%27/%3E%3Cellipse cx=%2716%27 cy=%2716%27 rx=%2712%27 ry=%274.6%27 fill=%27none%27 stroke=%27%23E3B04B%27 stroke-width=%272%27 transform=%27rotate(-32 16 16)%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274.2%27 fill=%27%23E3B04B%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Unbounded:wght@600&display=swap">
+<style>
+:root { --bg:#100D1C;--bg2:#171328;--line:#2A2540;--ink:#ECE6D8;--ink2:#A79FBF;--accent:#E3B04B;--focus:#E3B04B;
+   --display:"Unbounded","Arial Black",system-ui,sans-serif;--text:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--text); }
+main { max-width: 640px; margin: 0 auto; padding: 56px 22px 64px; display: grid; gap: 40px; }
+section + section { border-top: 1px solid var(--line); padding-top: 32px; }
+.code { font: 600 15px/1 var(--display); letter-spacing: .04em; color: var(--accent); margin: 0 0 10px; }
+h1 { font: 600 clamp(26px, 6vw, 34px)/1.2 var(--display); margin: 0 0 12px; }
+p { margin: 0 0 14px; color: var(--ink2); }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+a { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg2); color: var(--ink); text-decoration: none; }
+a:hover { border-color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+li:first-child a { border-color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+<main id="main">
+    <section lang="en" data-lang="en">
+      <p class="code">404</p>
+      <h1>This page does not exist</h1>
+      <p>The address may be mistyped, or the page has moved. The whole study is on one page:</p>
+      <ul>
+        <li><a href="/qml-arena/">QML Arena, in English</a></li>
+        <li><a href="/qml-arena/fr/">QML Arena, en français</a></li>
+        <li><a href="/qml-arena/#arene">The arena: six models, five datasets</a></li>
+        <li><a href="/qml-arena/#bench">QML-Bench: submit a model</a></li>
+        <li><a href="/qml-arena/#glossary">Glossary</a></li>
+      </ul>
+    </section>
+    <section lang="fr" data-lang="fr">
+      <p class="code">404</p>
+      <h1>Cette page n'existe pas</h1>
+      <p>L'adresse contient peut-être une faute, ou la page a changé de place. Toute l'étude tient sur une seule page&nbsp;:</p>
+      <ul>
+        <li><a href="/qml-arena/fr/">QML Arena, en français</a></li>
+        <li><a href="/qml-arena/">QML Arena, in English</a></li>
+        <li><a href="/qml-arena/fr/#arene">L'arène&nbsp;: six modèles, cinq jeux de données</a></li>
+        <li><a href="/qml-arena/fr/#bench">QML-Bench&nbsp;: soumettre un modèle</a></li>
+        <li><a href="/qml-arena/fr/#glossary">Glossaire</a></li>
+      </ul>
+    </section>
+</main>
+<script>
+// A French address (…/fr/…) shows the French text first.
+if (/\/fr(\/|$)/.test(location.pathname)) {
+  const m = document.getElementById("main"); m.prepend(m.querySelector('[data-lang="fr"]'));
+  document.documentElement.lang = "fr"; document.title = "QML Arena — 404 · page introuvable";
+}
+</script>
+</body>
+</html>
