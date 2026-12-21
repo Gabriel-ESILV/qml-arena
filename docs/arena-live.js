@@ -14,6 +14,14 @@
     circuits: (n) => `${n.toLocaleString(LOC)} quantum circuits simulated`,
     fight: "Start the fight", again: "Fight again",
     verdict: (c, q) => `Best classical ${c} · best quantum ${q} (held-out accuracy)`,
+    loaded: (f, n, a, na, b, nb) => `${f}: ${n} points, class A = ${a} (${na}, gold), class B = ${b} (${nb}, violet). Each axis is rescaled to the pad.`,
+    other: (n, cs) => ` ${n} row${n > 1 ? "s" : ""} of ${cs} left out: the arena compares two classes.`,
+    missing: (n) => ` ${n} row${n > 1 ? "s" : ""} with a missing or non-numeric value skipped.`,
+    sampled: (n) => ` ${n} rows: 260 drawn at random, keeping each class's share.`,
+    bad: "No usable columns: the file needs two numeric columns and a column with 2 to 20 classes.",
+    oneClass: "The class column chosen holds a single class: pick another one.",
+    sameXY: "Pick two different columns for x and y.",
+    unreadable: "This file could not be read as text.",
   } : {
     names: { logreg: "Régression log.", svm: "SVM RBF", mlp: "MLP", vqc: "VQC", reup: "Re-uploading", qkernel: "Noyau quantique", projected: "Noyau projeté" },
     params: (p) => (p ? `${p} param.` : "SVM à noyau"),
@@ -23,6 +31,14 @@
     circuits: (n) => `${n.toLocaleString(LOC)} circuits quantiques simulés`,
     fight: "Lancer le combat", again: "Relancer le combat",
     verdict: (c, q) => `Meilleur classique ${c} · meilleur quantique ${q} (précision sur les points mis de côté)`,
+    loaded: (f, n, a, na, b, nb) => `${f} : ${n} points, classe A = ${a} (${na}, or), classe B = ${b} (${nb}, violet). Chaque axe est remis à l'échelle de la zone.`,
+    other: (n, cs) => ` ${n} ligne${n > 1 ? "s" : ""} de ${cs} laissée${n > 1 ? "s" : ""} de côté : l'arène compare deux classes.`,
+    missing: (n) => ` ${n} ligne${n > 1 ? "s" : ""} avec une valeur manquante ou non numérique ignorée${n > 1 ? "s" : ""}.`,
+    sampled: (n) => ` ${n} lignes : 260 tirées au hasard, en gardant la part de chaque classe.`,
+    bad: "Aucune colonne utilisable : il faut deux colonnes numériques et une colonne de 2 à 20 classes.",
+    oneClass: "La colonne de classe choisie ne contient qu'une classe : choisissez-en une autre.",
+    sameXY: "Choisissez deux colonnes différentes pour x et y.",
+    unreadable: "Ce fichier n'a pas pu être lu comme du texte.",
   };
   const NF2 = new Intl.NumberFormat(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), f2 = (v) => NF2.format(v);
   const $ = (id) => document.getElementById(id);
@@ -65,10 +81,51 @@
   });
   $("drawPresets").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
+    msg.hidden = true; colsBox.hidden = true; csv = null;          // a preset replaces the imported file
     if (b.dataset.p === "clear") pts = [];
     else { const d = QSim.dataset(b.dataset.p, 120, 5); pts = d.raw.map((p, i) => [Math.max(-0.98, Math.min(0.98, p[0])), Math.max(-0.98, Math.min(0.98, p[1])), d.Y[i]]); }
     drawPad();
   });
+
+  /* ---------- your own data: a CSV file (csv-data.js does the parsing; nothing leaves the page) */
+  let csv = null;
+  const msg = $("csvMsg"), colsBox = $("csvCols"), selX = $("csvX"), selY = $("csvY"), selL = $("csvLabel");
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const short = (v) => (v.length > 24 ? v.slice(0, 23) + "…" : v);
+  function say(text, err) { msg.hidden = false; msg.textContent = text; msg.classList.toggle("err", !!err); }
+  function applyCsv() {
+    const cols = { x: +selX.value, y: +selY.value, label: +selL.value };
+    if (cols.x === cols.y) return say(T.sameXY, true);
+    const b = CsvData.build(csv.t, cols);
+    if (b.error) return say(T.oneClass, true);
+    pts = b.points.map((p) => [Math.max(-0.98, Math.min(0.98, p[0])), Math.max(-0.98, Math.min(0.98, p[1])), p[2]]);
+    drawPad();
+    let text = T.loaded(csv.name, b.points.length, short(b.classes[0]), b.counts[0], short(b.classes[1]), b.counts[1]);
+    if (b.otherRows) text += T.other(b.otherRows, b.other.map(short).join(", "));
+    if (b.missing) text += T.missing(b.missing);
+    if (b.sampledFrom) text += T.sampled(b.sampledFrom);
+    say(text, false);
+  }
+  async function loadCsv(file) {
+    if (!file) return;
+    let text;
+    try { text = await file.text(); } catch (_) { colsBox.hidden = true; return say(T.unreadable, true); }
+    const t = CsvData.table(text), g = CsvData.guess(t);
+    if (!g) { colsBox.hidden = true; csv = null; return say(T.bad, true); }
+    csv = { t, name: file.name };
+    const opts = (keep) => t.header.map((h, j) => (keep(j) ? `<option value="${j}">${esc(short(h))}</option>` : "")).join("");
+    const numeric = CsvData.numericColumns(t);
+    selX.innerHTML = selY.innerHTML = opts((j) => numeric[j]);
+    selL.innerHTML = opts(() => true);
+    selX.value = g.x; selY.value = g.y; selL.value = g.label;
+    colsBox.hidden = false;
+    applyCsv();
+  }
+  [selX, selY, selL].forEach((el) => el.addEventListener("change", () => csv && applyCsv()));
+  $("csvFile").addEventListener("change", (e) => { loadCsv(e.target.files[0]); e.target.value = ""; });
+  pad.addEventListener("dragover", (e) => { if ([...(e.dataTransfer.types || [])].includes("Files")) { e.preventDefault(); pad.classList.add("drop-over"); } });
+  pad.addEventListener("dragleave", () => pad.classList.remove("drop-over"));
+  pad.addEventListener("drop", (e) => { e.preventDefault(); pad.classList.remove("drop-over"); loadCsv(e.dataTransfer.files[0]); });
 
   /* ---------- the seven contestants */
   const grid = $("drawModels");

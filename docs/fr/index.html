@@ -212,7 +212,20 @@ dl.gloss dd { margin: 4px 0 0; color: var(--ink-2); line-height: 1.55; }
 .draw-tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 12px; }
 .draw-tools .seg button[data-c="1"][aria-pressed="true"] { background: #F5C860; border-color: #F5C860; }
 .draw-tools .seg button[data-c="-1"][aria-pressed="true"] { background: #BBA6FF; border-color: #BBA6FF; }
-.draw-meta { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--ink-2); margin-top: 8px; }
+.draw-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: space-between; font-size: 13.5px; color: var(--ink-2); margin-top: 8px; }
+.seg .seg-file { position: relative; font: 700 13.5px var(--text); color: var(--ink); border: 1px dashed #5A5080; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.seg .seg-file:hover { border-color: var(--quantum); }
+.seg .seg-file:focus-within { outline: 2px solid var(--quantum); outline-offset: 2px; }
+.seg .seg-file input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+#drawPad.drop-over { outline: 2px dashed var(--quantum); outline-offset: 3px; }
+.csv { font-size: 13.5px; color: var(--ink-2); margin-top: 10px; line-height: 1.5; }
+.csv p { margin: 0 0 6px; }
+.csv #csvMsg { color: var(--ink); }
+.csv #csvMsg.err { color: #FF9C8A; }
+.csv-cols { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 6px; }
+.csv-cols label { display: inline-flex; gap: 6px; align-items: center; }
+.csv-cols select { font: 13.5px var(--text); color: var(--ink); background: var(--bg-2); border: 1px solid #3A3355; border-radius: 6px; padding: 3px 6px; max-width: 12em; }
+.csv a { color: var(--ink); }
 #drawModels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 561px) and (max-width: 760px) { #drawModels { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { #drawModels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -607,7 +620,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 
     <div class="draw" id="draw">
       <h3 style="margin-top:0">À vous : dessinez les données, lancez le combat</h3>
-      <p style="font-size:16px;color:#D9D2C3;max-width:78ch;margin:0">Peignez deux classes, ou partez d'un exemple. Sept modèles s'entraînent alors en direct dans votre navigateur : les six du benchmark, plus le noyau projeté, que vous retrouverez plus bas. Les quantiques tournent sur un simulateur exact avec la règle du décalage de paramètre, comme sur un vrai processeur. Un tiers de vos points est mis de côté : le score est la précision sur des points que les modèles n'ont jamais vus.</p>
+      <p style="font-size:16px;color:#D9D2C3;max-width:78ch;margin:0">Peignez deux classes, partez d'un exemple ou importez votre propre CSV. Sept modèles s'entraînent alors en direct dans votre navigateur : les six du benchmark, plus le noyau projeté, que vous retrouverez plus bas. Les quantiques tournent sur un simulateur exact avec la règle du décalage de paramètre, comme sur un vrai processeur. Un tiers de vos points est mis de côté : le score est la précision sur des points que les modèles n'ont jamais vus.</p>
       <div class="draw-grid">
         <div>
           <div class="draw-tools">
@@ -622,9 +635,21 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
               <button type="button" data-p="spiral">Spirale</button>
               <button type="button" data-p="clear">Effacer</button>
             </div>
+            <div class="seg" role="group" aria-label="Vos propres données">
+              <label class="seg-file">Importer un CSV<input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"></label>
+            </div>
           </div>
           <canvas id="drawPad" aria-label="Zone de dessin : cliquez ou glissez pour ajouter des points de la classe choisie. Maj + clic ajoute l'autre classe."></canvas>
           <div class="draw-meta"><span>Clic ou glisser · Maj : autre classe</span><span>A · B : <span id="drawCount">0 · 0</span></span></div>
+          <div class="csv">
+            <p id="csvMsg" role="status" hidden></p>
+            <div class="csv-cols" id="csvCols" hidden>
+              <label>x <select id="csvX"></select></label>
+              <label>y <select id="csvY"></select></label>
+              <label>Classe <select id="csvLabel"></select></label>
+            </div>
+            <p>Vos propres données : un CSV avec deux colonnes numériques et une colonne de classe, choisi comme fichier ou déposé sur la zone de dessin (<a href="../data/example-blobs.csv" download>fichier d'exemple</a>). Il est lu dans la page, rien n'est envoyé.</p>
+          </div>
         </div>
         <div id="drawModels"></div>
       </div>
@@ -1353,6 +1378,7 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 <script src="../live.js"></script>
 <script src="../landscape.js"></script>
 <script src="../arena-models.js"></script>
+<script src="../csv-data.js"></script>
 <script src="../arena-live.js"></script>
 <script src="../bench.js"></script>
 <script src="../locality.js"></script>
