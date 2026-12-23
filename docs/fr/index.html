@@ -432,12 +432,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
           <span class="map-tag">Survolez la carte</span>
           <span class="map-legend"><span><i style="background:#F5C860"></i>classe A</span><span><i style="background:#BBA6FF"></i>classe B</span></span>
         </div>
-        <p class="lab-note">Chaque pixel est un circuit quantique exécuté pour ce point : la couleur donne la classe prédite, son intensité la confiance |⟨Z⟩|. Le bruit pâlit la carte, les mesures limitées la font scintiller. Essayez la spirale avec 4 couches : le jeu le plus difficile.</p>
+        <p class="lab-note">Chaque pixel est un circuit quantique exécuté pour ce point&nbsp;: la couleur donne la classe prédite, son intensité la confiance |⟨Z⟩|. Le bruit pâlit la carte, les mesures limitées la font scintiller. Essayez la spirale avec 4 couches&nbsp;: le jeu le plus difficile.</p>
       </div>
       <div>
         <div class="live-stats" aria-live="off">
           <div><span>Époque</span><b id="stEpoch">0</b></div>
-          <div><span>Précision</span><b id="stAcc">0 %</b></div>
+          <div><span>Précision</span><b id="stAcc">0&nbsp;%</b></div>
           <div><span>Circuits simulés</span><b id="stEvals">0</b></div>
         </div>
         <p class="rate" id="stRate"></p>
@@ -458,7 +458,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
             <button type="button" data-l="4" aria-pressed="false">4</button>
           </div>
         </div>
-        <div class="ctl"><label for="ctlNoise">Bruit du processeur, par couche <output id="ctlNoiseV">0 %</output></label><input type="range" id="ctlNoise" min="0" max="0.35" step="0.01" value="0"></div>
+        <div class="ctl"><label for="ctlNoise">Bruit du processeur, par couche <output id="ctlNoiseV">0&nbsp;%</output></label><input type="range" id="ctlNoise" min="0" max="0.35" step="0.01" value="0"></div>
         <div class="ctl"><label for="ctlShots">Mesures par prédiction <output id="ctlShotsV">infini (simulateur parfait)</output></label><input type="range" id="ctlShots" min="0" max="4" step="1" value="0"></div>
         <div class="actions"><button type="button" class="btn" id="ctlPlay">Pause</button><button type="button" class="ghost" id="ctlReset">Recommencer</button></div>
 
@@ -469,7 +469,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       </div>
     </div>
 
-    <h2 style="margin-top:90px">Quantique contre classique : le verdict de l'arène</h2>
+    <h2 style="margin-top:90px">Quantique contre classique&nbsp;: le verdict de l'arène</h2>
     <p class="lede" style="margin-top:0">Trois modèles quantiques, trois modèles classiques, cinq jeux de données, à taille de modèle égale. Puis un passage sur un vrai processeur IBM de 156 qubits.</p>
     <div class="board" style="margin-top:30px" role="img" aria-label="Score : classique 2 victoires, quantique 1 victoire, 2 égalités">
       <div class="side c"><span class="who">Classique</span><span class="n">2</span></div>
@@ -485,21 +485,21 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
     </div>
     <p class="board-note">Meilleur modèle de chaque camp, précision en validation croisée à 5 plis. Écart de moins de 0,01 compté comme égalité.</p>
 
-    <h2 style="margin-top:80px">Le moment de vérité : un vrai processeur quantique</h2>
+    <h2 style="margin-top:80px">Le moment de vérité&nbsp;: un vrai processeur quantique</h2>
     <figure class="panel">
       <div class="controls" role="group" aria-label="Comparer">
-        <span class="lab">Afficher :</span>
+        <span class="lab">Afficher&nbsp;:</span>
         <button type="button" data-k="kingston" aria-pressed="true">Vrai processeur IBM</button>
         <button type="button" data-k="both" aria-pressed="false">+ réplique simulée</button>
       </div>
       <svg id="figK" viewBox="0 0 720 420" role="img" aria-label="Pour 20 patients, la valeur mesurée sur ibm_kingston est presque exactement 0,85 fois la valeur du simulateur parfait ; tous les signes concordent."></svg>
       <div class="legend" id="legK"></div>
-      <figcaption><b>Figure 1.</b> 20 patients du jeu « cancer du sein » classés le 27/11/2026 sur <b>ibm_kingston</b> (IBM Heron r2, 156 qubits), 1 000 mesures chacun. Chaque point compare la sortie du vrai processeur à celle d'un simulateur parfait. La diagonale pointillée correspond à « aucun bruit ». Les points s'alignent sur une droite de pente 0,85 : le processeur rétrécit le signal d'environ 15 % sans le déformer (corrélation 0,9992). Les 20 décisions sont identiques. Survolez un point pour le détail.</figcaption>
+      <figcaption><b>Figure 1.</b> 20 patients du jeu «&nbsp;cancer du sein&nbsp;» classés le 27/11/2026 sur <b>ibm_kingston</b> (IBM Heron r2, 156 qubits), 1&nbsp;000 mesures chacun. Chaque point compare la sortie du vrai processeur à celle d'un simulateur parfait. La diagonale pointillée correspond à «&nbsp;aucun bruit&nbsp;». Les points s'alignent sur une droite de pente 0,85&nbsp;: le processeur rétrécit le signal d'environ 15&nbsp;% sans le déformer (corrélation 0,9992). Les 20 décisions sont identiques. Survolez un point pour le détail.</figcaption>
     </figure>
 
     <div class="answer">
       <div><b>Sur des données réelles, le classique gagne ou égalise.</b>À taille de modèle égale, aucun modèle quantique ne fait mieux qu'un SVM ou une régression logistique.</div>
-      <div><b>Le quantique gagne là où les données lui ressemblent.</b>Sur des données générées par un circuit quantique : 0,77 contre 0,60. Mais un seul des trois modèles quantiques en profite.</div>
+      <div><b>Le quantique gagne là où les données lui ressemblent.</b>Sur des données générées par un circuit quantique&nbsp;: 0,77 contre 0,60. Mais un seul des trois modèles quantiques en profite.</div>
       <div><b>Le vrai mur, c'est l'entraînement.</b>À 16 qubits, le gradient est 160 millions de fois plus petit qu'à 2 qubits. Le bruit n'est que le deuxième problème.</div>
     </div>
 
@@ -507,13 +507,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
       <h2>L'histoire en 3 minutes</h2>
       <p class="lede" style="margin-top:0">Cinq résultats, dans l'ordre où ils s'enchaînent. Chacun renvoie à l'explication complète plus bas.</p>
       <ol>
-        <li><b>2 · 1 · 2</b><p>Six modèles, cinq jeux de données : 2 victoires classiques, 1 quantique, 2 égalités. Sur des données réelles, le classique gagne ou égalise. Le quantique ne gagne que sur des données fabriquées par un circuit quantique.</p><a href="#arene">L'arène</a></li>
+        <li><b>2 · 1 · 2</b><p>Six modèles, cinq jeux de données&nbsp;: 2 victoires classiques, 1 quantique, 2 égalités. Sur des données réelles, le classique gagne ou égalise. Le quantique ne gagne que sur des données fabriquées par un circuit quantique.</p><a href="#arene">L'arène</a></li>
         <li><b>× 0,85</b><p>Sur Kingston, le processeur IBM de 156 qubits, 20 patients reçoivent les mêmes décisions que sur un simulateur parfait. Le bruit rétrécit le signal, il ne le brouille pas.</p><a href="#ibm">Le vrai processeur</a></li>
-        <li><b>÷ 160 M</b><p>De 2 à 16 qubits, le gradient devient 160 millions de fois plus petit : un circuit profond et aléatoire est impossible à entraîner, quelle que soit la machine.</p><a href="#plateaus">Le mur</a></li>
-        <li><b>÷ 400 000</b><p>Le bruit fabrique son propre plateau : à 5 % de bruit et 40 couches, même le circuit qui échappait au mur devient plat.</p><a href="#nbp">Le plateau du bruit</a></li>
+        <li><b>÷ 160 M</b><p>De 2 à 16 qubits, le gradient devient 160 millions de fois plus petit&nbsp;: un circuit profond et aléatoire est impossible à entraîner, quelle que soit la machine.</p><a href="#plateaus">Le mur</a></li>
+        <li><b>÷ 400&nbsp;000</b><p>Le bruit fabrique son propre plateau&nbsp;: à 5&nbsp;% de bruit et 40 couches, même le circuit qui échappait au mur devient plat.</p><a href="#nbp">Le plateau du bruit</a></li>
         <li><b>0,92</b><p>L'avantage du noyau quantique meurt avec la taille, sauf s'il regarde les données à la bonne échelle. Il tient alors jusqu'à 10 qubits.</p><a href="#locality">La localité décide</a></li>
       </ol>
-      <div class="demos"><span>Ou jouez d'abord :</span><a href="#draw">Dessinez vos données</a><a href="#landscape">Survolez le paysage</a><a href="#loclab">Faites courir les noyaux</a><a href="#kmatrix">Regardez un noyau devenir aveugle</a><a href="#top">Entraînez un réseau quantique</a><a href="#bench">Classement</a></div>
+      <div class="demos"><span>Ou jouez d'abord&nbsp;:</span><a href="#draw">Dessinez vos données</a><a href="#landscape">Survolez le paysage</a><a href="#loclab">Faites courir les noyaux</a><a href="#kmatrix">Regardez un noyau devenir aveugle</a><a href="#top">Entraînez un réseau quantique</a><a href="#bench">Classement</a></div>
     </div>
   </div>
 </header>
@@ -524,16 +524,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 <section class="part" id="bases">
   <div class="wrap">
     <p class="part-label" data-n="I">Les bases en trois minutes</p>
-    <h2>Qu'est-ce qu'un modèle de machine learning quantique ?</h2>
+    <h2>Qu'est-ce qu'un modèle de machine learning quantique&nbsp;?</h2>
     <div class="col">
-      <p>Un bit vaut 0 ou 1. Un <b>qubit</b> peut être dans une superposition des deux : on le représente par un angle θ. Quand on le mesure, il tombe sur 0 avec la probabilité cos²(θ/2), et sur 1 sinon. Une mesure ne donne donc qu'un 0 ou un 1 : pour connaître les probabilités, il faut <b>répéter l'expérience</b> des centaines de fois. Retenez ce point, il reviendra.</p>
+      <p>Un bit vaut 0 ou 1. Un <b>qubit</b> peut être dans une superposition des deux&nbsp;: on le représente par un angle θ. Quand on le mesure, il tombe sur 0 avec la probabilité cos²(θ/2), et sur 1 sinon. Une mesure ne donne donc qu'un 0 ou un 1&nbsp;: pour connaître les probabilités, il faut <b>répéter l'expérience</b> des centaines de fois. Retenez ce point, il reviendra.</p>
     </div>
 
     <figure class="panel">
       <div class="qubit">
         <svg id="bloch" viewBox="0 0 250 250" role="img" aria-label="Un qubit représenté par une flèche dans un cercle : en haut l'état 0, en bas l'état 1."></svg>
         <div>
-          <label for="theta" style="font-weight:600">Angle θ du qubit : <span id="thetaVal">60°</span></label>
+          <label for="theta" style="font-weight:600">Angle θ du qubit&nbsp;: <span id="thetaVal">60°</span></label>
           <input type="range" id="theta" min="0" max="180" value="60">
           <div class="probs" aria-live="polite">
             <span>P(0)</span><div class="track"><div class="fill" id="p0"></div></div><span class="v" id="p0v"></span>
@@ -543,11 +543,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
           <p class="shots-out" id="shotsOut"></p>
         </div>
       </div>
-      <figcaption><b>Figure 2.</b> Un qubit et sa mesure. Chaque série de 100 mesures donne un résultat légèrement différent : c'est le <b>bruit statistique</b> en 1/√N, qui jouera un rôle central plus bas.</figcaption>
+      <figcaption><b>Figure 2.</b> Un qubit et sa mesure. Chaque série de 100 mesures donne un résultat légèrement différent&nbsp;: c'est le <b>bruit statistique</b> en 1/√N, qui jouera un rôle central plus bas.</figcaption>
     </figure>
 
     <div class="col">
-      <p>Un <b>modèle quantique</b> ressemble beaucoup à un réseau de neurones. Les données d'entrée deviennent des angles de rotation des qubits (l'<b>encodage</b>). Viennent ensuite des couches de rotations dont les angles sont les <b>paramètres appris</b>, entrecoupées de portes CNOT qui <b>intriquent</b> les qubits. Enfin, on mesure un qubit : la moyenne ⟨Z⟩, entre −1 et +1, donne la classe prédite. L'entraînement ajuste les angles par descente de gradient, comme pour un réseau classique.</p>
+      <p>Un <b>modèle quantique</b> ressemble beaucoup à un réseau de neurones. Les données d'entrée deviennent des angles de rotation des qubits (l'<b>encodage</b>). Viennent ensuite des couches de rotations dont les angles sont les <b>paramètres appris</b>, entrecoupées de portes CNOT qui <b>intriquent</b> les qubits. Enfin, on mesure un qubit&nbsp;: la moyenne ⟨Z⟩, entre −1 et +1, donne la classe prédite. L'entraînement ajuste les angles par descente de gradient, comme pour un réseau classique.</p>
     </div>
 
     <figure>
@@ -580,10 +580,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
           <text x="425" y="13" text-anchor="middle" fill="#A79FBF" font-size="12.5">intrication (CNOT en anneau)</text>
           <text x="690" y="125" text-anchor="middle" fill="#A79FBF" font-size="22">· · ·</text>
           <rect x="770" y="32" width="70" height="36" rx="4" fill="#E3B04B"/><text x="805" y="55" text-anchor="middle" fill="#100D1C" font-weight="700">⟨Z⟩</text>
-          <text x="805" y="92" text-anchor="middle" fill="#A79FBF" font-size="12.5">&gt; 0 : classe 1</text>
+          <text x="805" y="92" text-anchor="middle" fill="#A79FBF" font-size="12.5">&gt; 0&nbsp;: classe 1</text>
         </g>
       </svg>
-      <figcaption><b>Figure 3.</b> Le circuit « VQC » à 4 qubits utilisé dans l'arène. En bleu, les données ; en or, ce qui est appris. Le modèle « re-uploading » réinjecte les données à chaque couche, ce qui le rend plus expressif.</figcaption>
+      <figcaption><b>Figure 3.</b> Le circuit «&nbsp;VQC&nbsp;» à 4 qubits utilisé dans l'arène. En bleu, les données&nbsp;; en or, ce qui est appris. Le modèle «&nbsp;re-uploading&nbsp;» réinjecte les données à chaque couche, ce qui le rend plus expressif.</figcaption>
     </figure>
   </div>
 </section>
@@ -594,8 +594,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
     <p class="part-label" data-n="II">L'arène</p>
     <h2>Six modèles, cinq jeux de données, aucune complaisance</h2>
     <div class="col">
-      <p>Beaucoup de publications annoncent qu'un modèle quantique « fonctionne », sans le comparer sérieusement à un modèle classique. Ici, chaque modèle passe par la même validation croisée à 5 plis, et le petit réseau de neurones a <b>exactement le même nombre de paramètres</b> que le modèle quantique, soit 25 pour 2 qubits et 49 pour 4.</p>
-      <p>Un détail a failli fausser le résultat : avec ses réglages par défaut, ce petit réseau restait bloqué à 41 % sur <i>circles</i>, ce qui aurait offert une victoire facile au quantique. Il choisit désormais son optimiseur par validation croisée interne, sans changer de taille.</p>
+      <p>Beaucoup de publications annoncent qu'un modèle quantique «&nbsp;fonctionne&nbsp;», sans le comparer sérieusement à un modèle classique. Ici, chaque modèle passe par la même validation croisée à 5 plis, et le petit réseau de neurones a <b>exactement le même nombre de paramètres</b> que le modèle quantique, soit 25 pour 2 qubits et 49 pour 4.</p>
+      <p>Un détail a failli fausser le résultat&nbsp;: avec ses réglages par défaut, ce petit réseau restait bloqué à 41&nbsp;% sur <i>circles</i>, ce qui aurait offert une victoire facile au quantique. Il choisit désormais son optimiseur par validation croisée interne, sans changer de taille.</p>
     </div>
 
     <div class="table-wrap" style="margin:26px 0">
@@ -621,8 +621,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 
 
     <div class="draw" id="draw">
-      <h3 style="margin-top:0">À vous : dessinez les données, lancez le combat</h3>
-      <p style="font-size:16px;color:#D9D2C3;max-width:78ch;margin:0">Peignez deux classes, partez d'un exemple ou importez votre propre CSV. Sept modèles s'entraînent alors en direct dans votre navigateur : les six du benchmark, plus le noyau projeté, que vous retrouverez plus bas. Les quantiques tournent sur un simulateur exact avec la règle du décalage de paramètre, comme sur un vrai processeur. Le combat se joue sur dix découpages au hasard de vos points : à chaque fois, 30 % sont mis de côté, et le score est la précision sur ceux-là. Le premier découpage se joue en direct, les neuf autres en arrière-plan. Chaque carte donne ensuite le score moyen et, dessous, le plus bas et le plus haut ; un gagnant n'est déclaré que si l'écart dépasse ce qu'un changement de découpage peut expliquer.</p>
+      <h3 style="margin-top:0">À vous&nbsp;: dessinez les données, lancez le combat</h3>
+      <p style="font-size:16px;color:#D9D2C3;max-width:78ch;margin:0">Peignez deux classes, partez d'un exemple ou importez votre propre CSV. Sept modèles s'entraînent alors en direct dans votre navigateur&nbsp;: les six du benchmark, plus le noyau projeté, que vous retrouverez plus bas. Les quantiques tournent sur un simulateur exact avec la règle du décalage de paramètre, comme sur un vrai processeur. Le combat se joue sur dix découpages au hasard de vos points&nbsp;: à chaque fois, 30&nbsp;% sont mis de côté, et le score est la précision sur ceux-là. Le premier découpage se joue en direct, les neuf autres en arrière-plan. Chaque carte donne ensuite le score moyen et, dessous, le plus bas et le plus haut&nbsp;; un gagnant n'est déclaré que si l'écart dépasse ce qu'un changement de découpage peut expliquer.</p>
       <div class="draw-grid">
         <div>
           <div class="draw-tools">
@@ -642,7 +642,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
             </div>
           </div>
           <canvas id="drawPad" aria-label="Zone de dessin : cliquez ou glissez pour ajouter des points de la classe choisie. Maj + clic ajoute l'autre classe."></canvas>
-          <div class="draw-meta"><span>Clic ou glisser · Maj : autre classe</span><span>A · B : <span id="drawCount">0 · 0</span></span></div>
+          <div class="draw-meta"><span>Clic ou glisser · Maj&nbsp;: autre classe</span><span>A · B&nbsp;: <span id="drawCount">0 · 0</span></span></div>
           <div class="csv">
             <p id="csvMsg" role="status" hidden></p>
             <div class="csv-cols" id="csvCols" hidden>
@@ -650,7 +650,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
               <label>y <select id="csvY"></select></label>
               <label>Classe <select id="csvLabel"></select></label>
             </div>
-            <p>Vos propres données : un CSV avec deux colonnes numériques et une colonne de classe, choisi comme fichier ou déposé sur la zone de dessin (<a href="../data/example-blobs.csv" download>fichier d'exemple</a>). Il est lu dans la page, rien n'est envoyé.</p>
+            <p>Vos propres données&nbsp;: un CSV avec deux colonnes numériques et une colonne de classe, choisi comme fichier ou déposé sur la zone de dessin (<a href="../data/example-blobs.csv" download>fichier d'exemple</a>). Il est lu dans la page, rien n'est envoyé.</p>
           </div>
         </div>
         <div id="drawModels"></div>
@@ -665,44 +665,44 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 
     <h3>Pourquoi le quantique ne gagne qu'une fois</h3>
     <div class="col">
-      <p>Le jeu <i>quantum_teacher</i> est volontairement fabriqué par un circuit quantique aléatoire. C'est le seul où un modèle quantique écrase la concurrence. Encore faut-il que ce soit le bon : le noyau quantique atteint 0,77, alors que le VQC et le re-uploading plafonnent à 0,56, comme les modèles classiques.</p>
-      <p>Ce n'est donc pas le fait d'être quantique qui donne l'avantage, mais d'avoir le bon <b>biais inductif</b> : une forme de modèle adaptée à la structure des données. Les travaux récents arrivent à la même conclusion, par exemple Bowles et al. (2024) et Schuld &amp; Killoran (2022).</p>
+      <p>Le jeu <i>quantum_teacher</i> est volontairement fabriqué par un circuit quantique aléatoire. C'est le seul où un modèle quantique écrase la concurrence. Encore faut-il que ce soit le bon&nbsp;: le noyau quantique atteint 0,77, alors que le VQC et le re-uploading plafonnent à 0,56, comme les modèles classiques.</p>
+      <p>Ce n'est donc pas le fait d'être quantique qui donne l'avantage, mais d'avoir le bon <b>biais inductif</b>&nbsp;: une forme de modèle adaptée à la structure des données. Les travaux récents arrivent à la même conclusion, par exemple Bowles et al. (2024) et Schuld &amp; Killoran (2022).</p>
     </div>
 
     <figure>
       <div class="plate"><picture><source type="image/webp" srcset="../img/5_frontieres-1200.webp 1200w, ../img/5_frontieres.webp 2235w" sizes="(max-width: 1240px) 100vw, 1200px"><img src="../img/5_frontieres.png" alt="Frontières de décision de cinq modèles sur le jeu moons : le SVM et le MLP suivent les deux croissants, les modèles quantiques produisent des frontières plus lisses."  width="2235" height="501" loading="lazy" decoding="async"></picture></div>
       <figcaption><b>Figure 5.</b> Frontières de décision sur <i>moons</i>. Avec seulement 2 qubits, les modèles variationnels produisent des frontières très lisses, faute d'expressivité. Le noyau quantique suit mieux la forme des données.</figcaption>
     </figure>
-    <h3>Nouveau résultat : l'avantage est réel, et il devient exponentiellement cher</h3>
+    <h3>Nouveau résultat&nbsp;: l'avantage est réel, et il devient exponentiellement cher</h3>
     <div class="col">
-      <p>Sur <i>quantum_teacher</i>, les étiquettes sont construites à partir de l'encodage IQP lui-même : le noyau quantique est le modèle parfaitement adapté, il gagne donc par construction. La vraie question est ce qui se passe avec plus de qubits. J'ai régénéré le même type de données quantiques de 4 à 12 qubits, avec un simulateur NumPy du noyau IQP validé contre PennyLane, et donné aux modèles de plus en plus d'exemples.</p>
+      <p>Sur <i>quantum_teacher</i>, les étiquettes sont construites à partir de l'encodage IQP lui-même&nbsp;: le noyau quantique est le modèle parfaitement adapté, il gagne donc par construction. La vraie question est ce qui se passe avec plus de qubits. J'ai régénéré le même type de données quantiques de 4 à 12 qubits, avec un simulateur NumPy du noyau IQP validé contre PennyLane, et donné aux modèles de plus en plus d'exemples.</p>
     </div>
     <figure class="panel">
       <svg id="figKC" viewBox="0 0 720 350" role="img" aria-label="Précision en test selon le nombre d'exemples d'entraînement pour 4, 6, 8 et 10 qubits. Le noyau quantique atteint 0,94 à 4 qubits, 0,70 à 6 qubits avec 1 600 exemples, et reste proche du hasard à 8 et 10 qubits."></svg>
       <div class="legend" id="legKC"></div>
-      <figcaption><b>Figure 10.</b> Précision en test selon le nombre d'exemples d'entraînement, données quantiques régénérées à chaque taille, 400 points de test neufs, 3 répétitions. À 4 qubits, le noyau quantique monte à 0,94 (SVM RBF réglé : 0,75). À 6 qubits, il reste devant, mais il lui faut au moins 16 fois plus d'exemples pour atteindre 70 %. À 8 et 10 qubits, 1 600 exemples ne suffisent pas : il sort à peine du hasard. Survolez un point pour le détail.</figcaption>
+      <figcaption><b>Figure 10.</b> Précision en test selon le nombre d'exemples d'entraînement, données quantiques régénérées à chaque taille, 400 points de test neufs, 3 répétitions. À 4 qubits, le noyau quantique monte à 0,94 (SVM RBF réglé&nbsp;: 0,75). À 6 qubits, il reste devant, mais il lui faut au moins 16 fois plus d'exemples pour atteindre 70&nbsp;%. À 8 et 10 qubits, 1&nbsp;600 exemples ne suffisent pas&nbsp;: il sort à peine du hasard. Survolez un point pour le détail.</figcaption>
     </figure>
     <div class="col">
-      <p><b>Pourquoi : la concentration du noyau.</b> Quand le nombre de qubits augmente, deux entrées différentes deviennent des états quantiques presque orthogonaux. La similarité moyenne entre deux points tombe de 0,089 à 4 qubits à 0,0027 à 12, et sa variance est divisée par 4 à 12 tous les deux qubits. La matrice du noyau ressemble de plus en plus à l'identité, et le nombre d'exemples nécessaire pour y voir une structure grimpe au même rythme, comme l'avaient prédit Thanasilp et al. en 2022. Réduire l'échelle des entrées (le remède dit de « bande passante ») diminue la concentration mais éloigne aussi le noyau de la structure des données : ici, cela n'a pas aidé.</p>
+      <p><b>Pourquoi&nbsp;: la concentration du noyau.</b> Quand le nombre de qubits augmente, deux entrées différentes deviennent des états quantiques presque orthogonaux. La similarité moyenne entre deux points tombe de 0,089 à 4 qubits à 0,0027 à 12, et sa variance est divisée par 4 à 12 tous les deux qubits. La matrice du noyau ressemble de plus en plus à l'identité, et le nombre d'exemples nécessaire pour y voir une structure grimpe au même rythme, comme l'avaient prédit Thanasilp et al. en 2022. Réduire l'échelle des entrées (le remède dit de «&nbsp;bande passante&nbsp;») diminue la concentration mais éloigne aussi le noyau de la structure des données&nbsp;: ici, cela n'a pas aidé.</p>
     <figure class="panel">
       <svg id="figWall" viewBox="0 0 720 350" role="img" aria-label="Valeur moyenne du noyau de fidélité entre deux entrées en fonction du nombre de qubits, échelle logarithmique, de 4 à 24 qubits. Elle passe de 0,083 à 4 qubits à 0,0027 à 12, puis lentement à 0,00059 à 24, 43 fois au-dessus de la tendance exponentielle de 4 à 12 qubits et environ 10 000 fois au-dessus de 1 sur 2 puissance n. Le même circuit avec des phases aléatoires, et le même encodage avec des poids indépendants par paire, suivent tous deux 1 sur 2 puissance n."></svg>
       <div class="legend" id="legWall"></div>
-      <figcaption><b>Figure 10b.</b> Le mur mesuré jusqu'à 24 qubits : similarité moyenne |⟨φ(x)|φ(x′)⟩|² sur toutes les paires d'entrées, vecteurs d'état exacts jusqu'à 2<sup>24</sup> amplitudes (200 entrées jusqu'à 12 qubits, 14 à 24). Médiane et variance au survol. Mêmes résultats avec d'autres tirages. <code>python -m qarena.wall</code>, environ 12 minutes.</figcaption>
+      <figcaption><b>Figure 10b.</b> Le mur mesuré jusqu'à 24 qubits&nbsp;: similarité moyenne |⟨φ(x)|φ(x′)⟩|² sur toutes les paires d'entrées, vecteurs d'état exacts jusqu'à 2<sup>24</sup> amplitudes (200 entrées jusqu'à 12 qubits, 14 à 24). Médiane et variance au survol. Mêmes résultats avec d'autres tirages. <code>python -m qarena.wall</code>, environ 12 minutes.</figcaption>
     </figure>
-      <p><b>Mesuré plus loin, jusqu'à 24 qubits.</b> Prolonger la tendance de 4 à 12 qubits prédit une similarité moyenne de 1,4 × 10⁻⁵ à 24 qubits. Mesurée, elle vaut 5,9 × 10⁻⁴ : <b>43 fois plus</b>. Après 12 qubits, la chute ralentit : de 12 à 24 qubits, la moyenne est divisée par 4,6 et la variance par 136, là où des états aléatoires diviseraient la moyenne par 4 096. Sur cette plage, elle se comporte plutôt comme une puissance du nombre de qubits (environ n⁻²) que comme une exponentielle. La cause est l'encodage : dans la phase IQP, les termes de paires valent ((Σ x<sub>j</sub>s<sub>j</sub>)² − Σ x<sub>j</sub>²)/2, donc la phase de chaque état de base ne dépend que d'un seul nombre, Σ x<sub>j</sub>s<sub>j</sub>. C'est trop peu de liberté pour que deux états paraissent aléatoires l'un pour l'autre : le même circuit avec des phases aléatoires tombe bien en 1/2<sup>n</sup> (violet). Le mur est réel, la figure 10 le montre à 8 et 10 qubits, mais pour cet encodage c'est une pente, pas une falaise. Pour tester cette explication, le même circuit avec un poids indépendant sur chaque paire de qubits (corail) : la phase dépend alors de chaque bit séparément, et la similarité tombe exactement en 1/2<sup>n</sup>, de 4 à 24 qubits (6,1 × 10⁻⁸ à 24 qubits, pour 6,0 × 10⁻⁸). La pente appartient donc à l'encodage du site, pas aux noyaux quantiques en général : un encodage plus expressif heurte bien le mur exponentiel de Thanasilp et al. <a href="#kmatrix">Essayez les deux plongements en direct, de 2 à 14 qubits</a>.</p>
+      <p><b>Mesuré plus loin, jusqu'à 24 qubits.</b> Prolonger la tendance de 4 à 12 qubits prédit une similarité moyenne de 1,4 × 10⁻⁵ à 24 qubits. Mesurée, elle vaut 5,9 × 10⁻⁴&nbsp;: <b>43 fois plus</b>. Après 12 qubits, la chute ralentit&nbsp;: de 12 à 24 qubits, la moyenne est divisée par 4,6 et la variance par 136, là où des états aléatoires diviseraient la moyenne par 4&nbsp;096. Sur cette plage, elle se comporte plutôt comme une puissance du nombre de qubits (environ n⁻²) que comme une exponentielle. La cause est l'encodage&nbsp;: dans la phase IQP, les termes de paires valent ((Σ x<sub>j</sub>s<sub>j</sub>)² − Σ x<sub>j</sub>²)/2, donc la phase de chaque état de base ne dépend que d'un seul nombre, Σ x<sub>j</sub>s<sub>j</sub>. C'est trop peu de liberté pour que deux états paraissent aléatoires l'un pour l'autre&nbsp;: le même circuit avec des phases aléatoires tombe bien en 1/2<sup>n</sup> (violet). Le mur est réel, la figure 10 le montre à 8 et 10 qubits, mais pour cet encodage c'est une pente, pas une falaise. Pour tester cette explication, le même circuit avec un poids indépendant sur chaque paire de qubits (corail)&nbsp;: la phase dépend alors de chaque bit séparément, et la similarité tombe exactement en 1/2<sup>n</sup>, de 4 à 24 qubits (6,1 × 10⁻⁸ à 24 qubits, pour 6,0 × 10⁻⁸). La pente appartient donc à l'encodage du site, pas aux noyaux quantiques en général&nbsp;: un encodage plus expressif heurte bien le mur exponentiel de Thanasilp et al. <a href="#kmatrix">Essayez les deux plongements en direct, de 2 à 14 qubits</a>.</p>
     <figure class="panel">
       <svg id="figShots" viewBox="0 0 720 350" role="img" aria-label="Nombre de mesures par case du noyau pour que le bruit de mesure égale l'écart entre les valeurs du noyau, en fonction du nombre de qubits, échelle logarithmique. Encodage du site : 10 à 4 qubits, environ 1 000 à 12, 30 000 à 24. Encodage avec des poids indépendants par paire : 11, 3 900, puis 25 millions à 24, en croissance comme 2 puissance n. Ligne pointillée : les 1 024 mesures de la piste QML-Bench."></svg>
       <div class="legend" id="legShots"></div>
-      <figcaption><b>Figure 10c.</b> Ce que coûte le mur sur un processeur : mesures par case du noyau pour que le bruit de mesure √(k(1−k)/S) égale l'écart entre les valeurs, S = E[k(1−k)]/Var(k), d'après les mesures de la figure 10b. Vérifié par tirage de 8 à 20 qubits : à ce nombre, le noyau mesuré est corrélé à 0,70–0,72 avec le noyau exact, à 0,95–0,96 avec dix fois plus (attendu 0,71 et 0,95). <code>python -m qarena.wall --shots-check</code>.</figcaption>
+      <figcaption><b>Figure 10c.</b> Ce que coûte le mur sur un processeur&nbsp;: mesures par case du noyau pour que le bruit de mesure √(k(1−k)/S) égale l'écart entre les valeurs, S = E[k(1−k)]/Var(k), d'après les mesures de la figure 10b. Vérifié par tirage de 8 à 20 qubits&nbsp;: à ce nombre, le noyau mesuré est corrélé à 0,70–0,72 avec le noyau exact, à 0,95–0,96 avec dix fois plus (attendu 0,71 et 0,95). <code>python -m qarena.wall --shots-check</code>.</figcaption>
     </figure>
-      <p><b>Ce que ça coûterait sur un processeur.</b> Un processeur estime chaque case du noyau à partir de S mesures, avec un bruit d'environ √(k(1−k)/S). Pour que ce bruit égale simplement les écarts entre les cases, l'encodage du site demande environ 10 mesures par case à 4 qubits, 1 000 à 12 et 30 000 à 24 (figure 10c). C'est pour cela que la piste à 1 024 mesures du classement ne change presque rien à 4 qubits, et que c'est vers 12 qubits qu'elle commencerait à gêner. Avec des poids indépendants par paire, le coût suit 2<sup>n</sup> : 25 millions de mesures par case à 24 qubits, soit environ 5 × 10<sup>11</sup> pour un noyau de 200 points, avant même le bruit propre du processeur. Les valeurs concentrées ne sont pas seulement difficiles à apprendre : elles coûtent cher à mesurer.</p>
+      <p><b>Ce que ça coûterait sur un processeur.</b> Un processeur estime chaque case du noyau à partir de S mesures, avec un bruit d'environ √(k(1−k)/S). Pour que ce bruit égale simplement les écarts entre les cases, l'encodage du site demande environ 10 mesures par case à 4 qubits, 1&nbsp;000 à 12 et 30&nbsp;000 à 24 (figure 10c). C'est pour cela que la piste à 1&nbsp;024 mesures du classement ne change presque rien à 4 qubits, et que c'est vers 12 qubits qu'elle commencerait à gêner. Avec des poids indépendants par paire, le coût suit 2<sup>n</sup>&nbsp;: 25 millions de mesures par case à 24 qubits, soit environ 5 × 10<sup>11</sup> pour un noyau de 200 points, avant même le bruit propre du processeur. Les valeurs concentrées ne sont pas seulement difficiles à apprendre&nbsp;: elles coûtent cher à mesurer.</p>
 
 
-      <p><b>Ce que ça veut dire.</b> Être adapté aux données ne suffit pas : un avantage qui demande un nombre exponentiel d'exemples n'est pas utilisable. Et l'avantage à 4 qubits est bien réel : un modèle classique doté de la même structure de Fourier que l'encodage, sans simuler le circuit, n'atteint que 0,59 contre 0,765. Les noyaux quantiques projetés (Huang et al. 2021) ont été conçus justement pour éviter cette concentration : <a href="#projected">ils sont testés plus bas</a>.</p>
+      <p><b>Ce que ça veut dire.</b> Être adapté aux données ne suffit pas&nbsp;: un avantage qui demande un nombre exponentiel d'exemples n'est pas utilisable. Et l'avantage à 4 qubits est bien réel&nbsp;: un modèle classique doté de la même structure de Fourier que l'encodage, sans simuler le circuit, n'atteint que 0,59 contre 0,765. Les noyaux quantiques projetés (Huang et al. 2021) ont été conçus justement pour éviter cette concentration&nbsp;: <a href="#projected">ils sont testés plus bas</a>.</p>
     </div>
-    <h3 id="kmatrix">À voir : le noyau quantique oublie les distances</h3>
+    <h3 id="kmatrix">À voir&nbsp;: le noyau quantique oublie les distances</h3>
     <div class="kmx" id="kmx" role="group" aria-label="Matrices de similarité de 48 points">
-      <p class="small" style="margin-top:0;font-size:15.5px;color:#D9D2C3">Les mêmes 48 points aléatoires, comparés deux à deux (une coordonnée de plus par qubit ajouté). Chaque pixel est la similarité d'une paire : clair = semblables, sombre = sans rapport. La diagonale compare chaque point à lui-même. Ajoutez des qubits et regardez la matrice de gauche s'éteindre. Changez de plongement pour voir les deux murs de la figure 10b : une pente pour celui du site, une falaise avec un poids propre à chaque paire.</p>
+      <p class="small" style="margin-top:0;font-size:15.5px;color:#D9D2C3">Les mêmes 48 points aléatoires, comparés deux à deux (une coordonnée de plus par qubit ajouté). Chaque pixel est la similarité d'une paire&nbsp;: clair = semblables, sombre = sans rapport. La diagonale compare chaque point à lui-même. Ajoutez des qubits et regardez la matrice de gauche s'éteindre. Changez de plongement pour voir les deux murs de la figure 10b&nbsp;: une pente pour celui du site, une falaise avec un poids propre à chaque paire.</p>
       <div class="kmx-top">
         <div class="ctl"><label for="kmxN">Qubits <output><b id="kmxNV">4</b> (2 → 14)</output></label><input type="range" id="kmxN" min="2" max="14" step="1" value="4"></div>
         <button type="button" class="ghost" id="kmxPlay"></button>
@@ -726,33 +726,33 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
         <p class="kmx-s" id="kmxWs" aria-live="polite"></p>
       </div>
     </div>
-    <p class="lab-note">Le noyau quantique mesure le recouvrement de deux états quantiques. Avec n qubits, chaque état vit dans un espace de 2<sup>n</sup> dimensions : deux entrées différentes deviennent presque orthogonales, la matrice tend vers l'identité et le modèle ne peut plus généraliser. Le noyau projeté réduit d'abord chaque état à ses qubits vus un par un, puis compare ces réductions : sa matrice garde sa structure. Sa largeur de bande est fixée par l'heuristique de la médiane. Survolez ou touchez un pixel pour lire la valeur.</p>
-    <h3 id="projected">Nouveau résultat : les noyaux projetés échangent un problème contre un autre</h3>
+    <p class="lab-note">Le noyau quantique mesure le recouvrement de deux états quantiques. Avec n qubits, chaque état vit dans un espace de 2<sup>n</sup> dimensions&nbsp;: deux entrées différentes deviennent presque orthogonales, la matrice tend vers l'identité et le modèle ne peut plus généraliser. Le noyau projeté réduit d'abord chaque état à ses qubits vus un par un, puis compare ces réductions&nbsp;: sa matrice garde sa structure. Sa largeur de bande est fixée par l'heuristique de la médiane. Survolez ou touchez un pixel pour lire la valeur.</p>
+    <h3 id="projected">Nouveau résultat&nbsp;: les noyaux projetés échangent un problème contre un autre</h3>
     <div class="col">
-      <p>Huang et ses collègues ont proposé en 2021 un remède à la concentration : au lieu de comparer des états quantiques entiers, comparer ce que voit chaque qubit (ou chaque paire de qubits) pris isolément, sa matrice densité réduite. Ces vues locales ne deviennent pas orthogonales quand on ajoute des qubits. J'ai testé les deux versions sur les mêmes données.</p>
+      <p>Huang et ses collègues ont proposé en 2021 un remède à la concentration&nbsp;: au lieu de comparer des états quantiques entiers, comparer ce que voit chaque qubit (ou chaque paire de qubits) pris isolément, sa matrice densité réduite. Ces vues locales ne deviennent pas orthogonales quand on ajoute des qubits. J'ai testé les deux versions sur les mêmes données.</p>
     </div>
     <figure class="panel">
       <svg id="figPK" viewBox="0 0 720 350" role="img" aria-label="Précision en test avec 1 600 exemples selon le nombre de qubits pour quatre modèles. Les noyaux projetés sont proches du noyau de fidélité à 4 qubits, décrochent à 6 qubits, et tous les modèles sont proches du hasard à 8 et 10 qubits."></svg>
       <div class="legend" id="legPK"></div>
-      <figcaption><b>Figure 11.</b> Précision en test avec 1 600 exemples d'entraînement. À 4 qubits, le noyau projeté à 1 qubit est bien plus économe : 0,89 avec seulement 100 exemples, contre 0,765 pour le noyau de fidélité (survolez les points). Dès 6 qubits, il perd : 0,53 pour la version à 1 qubit et 0,63 pour la version à 2 qubits, contre 0,70. À 8 et 10 qubits, tous les modèles sont proches du hasard.</figcaption>
+      <figcaption><b>Figure 11.</b> Précision en test avec 1&nbsp;600 exemples d'entraînement. À 4 qubits, le noyau projeté à 1 qubit est bien plus économe&nbsp;: 0,89 avec seulement 100 exemples, contre 0,765 pour le noyau de fidélité (survolez les points). Dès 6 qubits, il perd&nbsp;: 0,53 pour la version à 1 qubit et 0,63 pour la version à 2 qubits, contre 0,70. À 8 et 10 qubits, tous les modèles sont proches du hasard.</figcaption>
     </figure>
     <div class="col">
-      <p><b>Un compromis, pas un remède.</b> Les étiquettes viennent d'une mesure que le circuit étale sur tous les qubits. Une vue locale échappe à la concentration mais ne voit pas cette structure globale ; le noyau de fidélité la voit mais se concentre. Local veut dire entraînable mais aveugle, global veut dire adapté mais concentré. Sur ce type de données quantiques, aucun des deux ne garde l'avantage au-delà de quelques qubits. Trouver un noyau qui soit les deux à la fois est la question ouverte, et la prochaine étape de ce projet.</p>
+      <p><b>Un compromis, pas un remède.</b> Les étiquettes viennent d'une mesure que le circuit étale sur tous les qubits. Une vue locale échappe à la concentration mais ne voit pas cette structure globale&nbsp;; le noyau de fidélité la voit mais se concentre. Local veut dire entraînable mais aveugle, global veut dire adapté mais concentré. Sur ce type de données quantiques, aucun des deux ne garde l'avantage au-delà de quelques qubits. Trouver un noyau qui soit les deux à la fois est la question ouverte, et la prochaine étape de ce projet.</p>
     </div>
-    <h3 id="locality">Nouveau résultat : l'expérience de contrôle confirme le mécanisme</h3>
+    <h3 id="locality">Nouveau résultat&nbsp;: l'expérience de contrôle confirme le mécanisme</h3>
     <div class="col">
-      <p>Si l'explication est juste, un noyau dont la localité correspond à celle de l'étiquette doit garder l'avantage à toutes les tailles. J'ai construit un contrôle : le même encodage IQP, mais l'étiquette ne dépend plus que de l'état conjoint des qubits 0 et 1 (rotations locales, aucune couche intriquante avant la mesure).</p>
+      <p>Si l'explication est juste, un noyau dont la localité correspond à celle de l'étiquette doit garder l'avantage à toutes les tailles. J'ai construit un contrôle&nbsp;: le même encodage IQP, mais l'étiquette ne dépend plus que de l'état conjoint des qubits 0 et 1 (rotations locales, aucune couche intriquante avant la mesure).</p>
     </div>
     <figure class="panel">
       <svg id="figPL" viewBox="0 0 720 350" role="img" aria-label="Contrôle avec une étiquette locale : le noyau projeté à 2 qubits reste entre 0,92 et 0,98 de 4 à 10 qubits, tandis que le noyau de fidélité tombe de 0,93 à 0,57."></svg>
       <div class="legend" id="legPL"></div>
-      <figcaption><b>Figure 12.</b> Même protocole que la Figure 11, mais l'étiquette ne dépend que d'un état réduit à 2 qubits. Le noyau projeté à 2 qubits reste à 0,98, 0,97, 0,93 et 0,92 de 4 à 10 qubits, tandis que le noyau de fidélité tombe de 0,93 à 0,57 et que le SVM RBF réglé ne dépasse jamais 0,78. Le noyau projeté à 1 qubit échoue : l'étiquette est une corrélation entre deux qubits, qu'aucun qubit seul ne voit.</figcaption>
+      <figcaption><b>Figure 12.</b> Même protocole que la Figure 11, mais l'étiquette ne dépend que d'un état réduit à 2 qubits. Le noyau projeté à 2 qubits reste à 0,98, 0,97, 0,93 et 0,92 de 4 à 10 qubits, tandis que le noyau de fidélité tombe de 0,93 à 0,57 et que le SVM RBF réglé ne dépasse jamais 0,78. Le noyau projeté à 1 qubit échoue&nbsp;: l'étiquette est une corrélation entre deux qubits, qu'aucun qubit seul ne voit.</figcaption>
     </figure>
     <div class="col">
-      <p><b>La règle qui en sort.</b> Un noyau quantique garde son avantage quand le nombre de qubits augmente s'il compare les données à la même localité que la structure à apprendre : trop global, il se concentre ; trop local, il est aveugle. Avec la bonne localité, l'avantage sur le meilleur modèle classique survit à toutes les tailles testées, avec un nombre modeste d'exemples. C'est la leçon la plus surprenante de tout le projet.</p>
+      <p><b>La règle qui en sort.</b> Un noyau quantique garde son avantage quand le nombre de qubits augmente s'il compare les données à la même localité que la structure à apprendre&nbsp;: trop global, il se concentre&nbsp;; trop local, il est aveugle. Avec la bonne localité, l'avantage sur le meilleur modèle classique survit à toutes les tailles testées, avec un nombre modeste d'exemples. C'est la leçon la plus surprenante de tout le projet.</p>
     </div>
 
-    <h3 id="loclab">À vous : choisissez ce dont dépend l'étiquette</h3>
+    <h3 id="loclab">À vous&nbsp;: choisissez ce dont dépend l'étiquette</h3>
     <div class="land loc" id="loclab-demo">
       <div class="land-stage loc-stage">
         <svg id="locSvg" role="img" aria-label="Courbes d'apprentissage de quatre noyaux."></svg>
@@ -774,7 +774,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
         <div class="actions" style="margin-top:14px"><button type="button" class="ghost" id="locNew">Nouveau circuit aléatoire</button></div>
       </div>
     </div>
-    <p class="lab-note">Ce qu'il faut regarder. Avec 1 qubit, le noyau projeté à 1 qubit gagne à toutes les tailles. Avec 2 qubits, le noyau projeté à 2 qubits prend le relais et continue d'apprendre jusqu'à 10 qubits. Avec tout le registre, tous les modèles tombent au pile ou face au-delà de 4 ou 5 qubits : rien de local à saisir, et le noyau de fidélité se perd dans un espace exponentiellement grand. Les quatre sont des classifieurs « kernel ridge » dont les réglages sont choisis par validation leave-one-out sur l'entraînement ; la simulation est vérifiée contre PennyLane dans les tests.</p>
+    <p class="lab-note">Ce qu'il faut regarder. Avec 1 qubit, le noyau projeté à 1 qubit gagne à toutes les tailles. Avec 2 qubits, le noyau projeté à 2 qubits prend le relais et continue d'apprendre jusqu'à 10 qubits. Avec tout le registre, tous les modèles tombent au pile ou face au-delà de 4 ou 5 qubits&nbsp;: rien de local à saisir, et le noyau de fidélité se perd dans un espace exponentiellement grand. Les quatre sont des classifieurs «&nbsp;kernel ridge&nbsp;» dont les réglages sont choisis par validation leave-one-out sur l'entraînement&nbsp;; la simulation est vérifiée contre PennyLane dans les tests.</p>
   </div>
 </section>
 
@@ -782,9 +782,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 <section class="part" id="bruit">
   <div class="wrap">
     <p class="part-label" data-n="III">Le bruit</p>
-    <h2>Le bruit ne fausse pas le calcul : il l'écrase</h2>
+    <h2>Le bruit ne fausse pas le calcul&nbsp;: il l'écrase</h2>
     <div class="col">
-      <p>Un vrai processeur commet des erreurs à chaque porte. Le modèle le plus simple de ce bruit, dit « dépolarisant », tire la sortie ⟨Z⟩ vers 0 sans en changer le signe. Sur un simulateur qui calcule ⟨Z⟩ exactement, la précision semble donc presque insensible au bruit.</p>
+      <p>Un vrai processeur commet des erreurs à chaque porte. Le modèle le plus simple de ce bruit, dit «&nbsp;dépolarisant&nbsp;», tire la sortie ⟨Z⟩ vers 0 sans en changer le signe. Sur un simulateur qui calcule ⟨Z⟩ exactement, la précision semble donc presque insensible au bruit.</p>
       <p>Mais un vrai processeur <b>estime</b> ⟨Z⟩ à partir de N mesures, avec une erreur d'environ 1/√N (Figure 2). Tant que le signal reste au-dessus de cette erreur, tout va bien. Dès qu'il passe en dessous, les prédictions deviennent du hasard. Le nombre de mesures nécessaire croît comme 1/signal², donc exponentiellement avec le bruit.</p>
     </div>
 
@@ -798,7 +798,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
         </div>
       </div>
       <div class="legend" id="legNoise"></div>
-      <figcaption><b>Figure 6.</b> Jeu « cancer du sein », modèles entraînés sans bruit puis évalués sur un processeur bruité. À gauche, le signal décroît exponentiellement ; la ligne pointillée marque l'erreur de mesure avec 1 000 mesures. À droite, la précision s'effondre au moment précis où le signal croise ce seuil : vers p = 0,1 pour le VQC, et p = 0,2 pour le re-uploading, dont le signal de départ est plus fort.</figcaption>
+      <figcaption><b>Figure 6.</b> Jeu «&nbsp;cancer du sein&nbsp;», modèles entraînés sans bruit puis évalués sur un processeur bruité. À gauche, le signal décroît exponentiellement&nbsp;; la ligne pointillée marque l'erreur de mesure avec 1&nbsp;000 mesures. À droite, la précision s'effondre au moment précis où le signal croise ce seuil&nbsp;: vers p = 0,1 pour le VQC, et p = 0,2 pour le re-uploading, dont le signal de départ est plus fort.</figcaption>
     </figure>
   </div>
 </section>
@@ -809,15 +809,15 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
     <p class="part-label" data-n="IV">Corriger</p>
     <h2>Ajouter du bruit pour en retirer</h2>
     <div class="col">
-      <p>On ne sait pas réduire le bruit d'un processeur, mais on sait <b>l'augmenter volontairement</b>. L'astuce s'appelle l'extrapolation au bruit nul (ZNE) : on exécute le même calcul avec un bruit multiplié par 1, 3 et 5, en « pliant » le circuit (U devient U·U†·U, ce qui fait le même calcul avec trois fois plus de portes). On observe comment le résultat se dégrade, puis on prolonge la courbe jusqu'à un bruit nul.</p>
-      <p>La comparaison est honnête : la ZNE consomme trois fois plus de mesures. On la compare donc à un calcul brut qui dispose du même budget.</p>
+      <p>On ne sait pas réduire le bruit d'un processeur, mais on sait <b>l'augmenter volontairement</b>. L'astuce s'appelle l'extrapolation au bruit nul (ZNE)&nbsp;: on exécute le même calcul avec un bruit multiplié par 1, 3 et 5, en «&nbsp;pliant&nbsp;» le circuit (U devient U·U†·U, ce qui fait le même calcul avec trois fois plus de portes). On observe comment le résultat se dégrade, puis on prolonge la courbe jusqu'à un bruit nul.</p>
+      <p>La comparaison est honnête&nbsp;: la ZNE consomme trois fois plus de mesures. On la compare donc à un calcul brut qui dispose du même budget.</p>
     </div>
 
     <figure class="panel">
       <div class="controls" role="group" aria-label="Modèle" id="zneCtl"></div>
       <svg id="figZne" viewBox="0 0 720 320" role="img" aria-label="Écart au résultat idéal en fonction du bruit, pour le calcul brut et trois méthodes d'extrapolation."></svg>
       <div class="legend" id="legZne"></div>
-      <figcaption><b>Figure 7.</b> Écart moyen entre la sortie mesurée et la sortie idéale (plus bas = mieux), à budget égal de 3 000 mesures. L'extrapolation de Richardson divise l'erreur par environ 2 à bruit modéré. Au-delà de p ≈ 0,3, plus rien n'est récupérable : on ne peut pas extrapoler un signal qu'on ne mesure plus. Sur la réplique du processeur IBM Torino, la ZNE divise aussi l'erreur par 2 (0,16 → 0,08).</figcaption>
+      <figcaption><b>Figure 7.</b> Écart moyen entre la sortie mesurée et la sortie idéale (plus bas = mieux), à budget égal de 3&nbsp;000 mesures. L'extrapolation de Richardson divise l'erreur par environ 2 à bruit modéré. Au-delà de p ≈ 0,3, plus rien n'est récupérable&nbsp;: on ne peut pas extrapoler un signal qu'on ne mesure plus. Sur la réplique du processeur IBM Torino, la ZNE divise aussi l'erreur par 2 (0,16 → 0,08).</figcaption>
     </figure>
   </div>
 </section>
@@ -826,9 +826,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 <section class="part" id="plateaus">
   <div class="wrap">
     <p class="part-label" data-n="V">Le mur</p>
-    <h2>Barren plateaus : quand le gradient disparaît</h2>
+    <h2>Barren plateaus&nbsp;: quand le gradient disparaît</h2>
     <div class="col">
-      <p>Pour entraîner un modèle, il faut un gradient : la direction dans laquelle ajuster les paramètres. En 2018, McClean et ses collègues (Google) ont montré que pour un circuit profond et aléatoire, ce gradient devient <b>exponentiellement petit</b> à mesure qu'on ajoute des qubits. Le paysage d'optimisation devient un immense plateau plat : un « barren plateau ».</p>
+      <p>Pour entraîner un modèle, il faut un gradient&nbsp;: la direction dans laquelle ajuster les paramètres. En 2018, McClean et ses collègues (Google) ont montré que pour un circuit profond et aléatoire, ce gradient devient <b>exponentiellement petit</b> à mesure qu'on ajoute des qubits. Le paysage d'optimisation devient un immense plateau plat&nbsp;: un «&nbsp;barren plateau&nbsp;».</p>
       <p>J'ai mesuré ce phénomène de 2 à 16 qubits, avec 200 initialisations aléatoires par point et un gradient exact calculé par la règle du décalage de paramètre.</p>
     </div>
 
@@ -862,31 +862,31 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
         <p id="landBallMsg" aria-live="polite"></p>
       </div>
     </div>
-    <p class="lab-note">La bille suit le gradient mesuré, avec le bruit de 1 000 mesures par estimation, comme sur un vrai processeur. Avec peu de qubits, elle roule dans une vallée. Sur un plateau, la vraie pente est plus petite que le bruit de mesure : elle ne peut qu'errer. L'histogramme se remplit de gradients tirés de circuits aléatoires ; sur un plateau, il s'effondre en un seul pic en zéro.</p>
+    <p class="lab-note">La bille suit le gradient mesuré, avec le bruit de 1&nbsp;000 mesures par estimation, comme sur un vrai processeur. Avec peu de qubits, elle roule dans une vallée. Sur un plateau, la vraie pente est plus petite que le bruit de mesure&nbsp;: elle ne peut qu'errer. L'histogramme se remplit de gradients tirés de circuits aléatoires&nbsp;; sur un plateau, il s'effondre en un seul pic en zéro.</p>
 
     <figure class="panel">
       <svg id="figBP" viewBox="0 0 720 360" role="img" aria-label="Variance du gradient en fonction du nombre de qubits pour quatre configurations, en échelle logarithmique."></svg>
       <div class="legend" id="legBP"></div>
-      <figcaption><b>Figure 8.</b> Variance du gradient, en échelle logarithmique. Avec un coût global, elle est divisée par <b>3,9 à chaque qubit ajouté</b>, alors que la théorie prédit 4. À 16 qubits, il faudrait environ 5 milliards de mesures pour estimer un seul gradient. Avec un coût local sur un circuit peu profond, ou une initialisation en petits angles, elle reste stable : le problème vient de l'architecture, et il a des parades.</figcaption>
+      <figcaption><b>Figure 8.</b> Variance du gradient, en échelle logarithmique. Avec un coût global, elle est divisée par <b>3,9 à chaque qubit ajouté</b>, alors que la théorie prédit 4. À 16 qubits, il faudrait environ 5 milliards de mesures pour estimer un seul gradient. Avec un coût local sur un circuit peu profond, ou une initialisation en petits angles, elle reste stable&nbsp;: le problème vient de l'architecture, et il a des parades.</figcaption>
     </figure>
 
-    <h3 id="nbp">Nouveau résultat : le bruit fabrique son propre plateau</h3>
+    <h3 id="nbp">Nouveau résultat&nbsp;: le bruit fabrique son propre plateau</h3>
     <div class="col">
-      <p>La Figure 8 a une porte de sortie : un coût local garde le gradient en vie. En 2021, Wang et ses collègues ont démontré que <b>le bruit la referme</b>. Sur un vrai processeur, chaque porte est légèrement bruitée, et chaque couche de bruit rétrécit le gradient un peu plus, quelle que soit la fonction de coût.</p>
-      <p>Je l'ai testé sur la configuration qui n'avait pas de plateau : 4 qubits, coût local. Après chaque couche, chaque qubit traverse un canal dépolarisant d'intensité p. Simulation exacte en matrices densité, 400 circuits aléatoires par point, validée contre PennyLane.</p>
+      <p>La Figure 8 a une porte de sortie&nbsp;: un coût local garde le gradient en vie. En 2021, Wang et ses collègues ont démontré que <b>le bruit la referme</b>. Sur un vrai processeur, chaque porte est légèrement bruitée, et chaque couche de bruit rétrécit le gradient un peu plus, quelle que soit la fonction de coût.</p>
+      <p>Je l'ai testé sur la configuration qui n'avait pas de plateau&nbsp;: 4 qubits, coût local. Après chaque couche, chaque qubit traverse un canal dépolarisant d'intensité p. Simulation exacte en matrices densité, 400 circuits aléatoires par point, validée contre PennyLane.</p>
     </div>
     <figure class="panel">
       <svg id="figNBP" viewBox="0 0 720 360" role="img" aria-label="Variance du gradient en fonction de la profondeur pour cinq niveaux de bruit, en échelle logarithmique. Sans bruit, elle se stabilise vers 0,03 ; avec 5 % de bruit, elle tombe vers 7 × 10⁻⁸ à 40 couches."></svg>
       <div class="legend" id="legNBP"></div>
-      <figcaption><b>Figure 9.</b> Variance du gradient selon la profondeur, 4 qubits, coût local. Sans bruit, elle se stabilise vers 0,03 : pas de plateau. Avec du bruit, elle chute exponentiellement avec la profondeur : à p = 5 % et 40 couches, elle est <b>400 000 fois plus petite</b>. Pointillés : la loi empirique décrite ci-dessous, partant de la mesure à 4 couches.</figcaption>
+      <figcaption><b>Figure 9.</b> Variance du gradient selon la profondeur, 4 qubits, coût local. Sans bruit, elle se stabilise vers 0,03&nbsp;: pas de plateau. Avec du bruit, elle chute exponentiellement avec la profondeur&nbsp;: à p = 5&nbsp;% et 40 couches, elle est <b>400&nbsp;000 fois plus petite</b>. Pointillés&nbsp;: la loi empirique décrite ci-dessous, partant de la mesure à 4 couches.</figcaption>
     </figure>
     <div class="col">
-      <p><b>Une loi simple colle aux mesures.</b> Chaque couche bruitée divise la variance du gradient par environ <b>(1 − 4p/3)<sup>−6</sup></b>. Sur 4 qubits : 1,080 mesuré contre 1,084 prédit à p = 1 %, 1,164 contre 1,176 à p = 2 %. À 5 %, la décroissance est un peu plus lente que la loi.</p>
-      <p><b>Elle ne dépend pas du nombre de qubits.</b> Sur 6 qubits (200 circuits par point, jusqu'à 30 couches), une fois retirée la tendance sans bruit, les facteurs sont presque identiques : 1,086 à p = 1 % et 1,163 à p = 2 %. C'est la profondeur et le bruit qui pilotent la chute, comme l'avaient prédit Wang et al. Tout se passe comme si le bruit frappait environ trois qubits par couche, deux fois dans une variance. Ce 3 est une mesure, pas une démonstration.</p>
-      <p><b>Ce que ça veut dire pour ibm_kingston.</b> Notre passage sur le processeur a perdu 15 % du signal en 3 couches sur 4 qubits. Avec la même image (environ trois qubits bruités par couche), cela correspond à un bruit effectif d'au plus 1,3 % environ par qubit et par couche (les erreurs de lecture sont comprises dans cette perte). À ce niveau, un circuit de 40 couches demande déjà plusieurs dizaines de fois plus de mesures par gradient que sans bruit (environ 40× en interpolant les mesures, 75× avec la loi). La profondeur est un budget : chaque couche doit mériter sa place.</p>
+      <p><b>Une loi simple colle aux mesures.</b> Chaque couche bruitée divise la variance du gradient par environ <b>(1 − 4p/3)<sup>−6</sup></b>. Sur 4 qubits&nbsp;: 1,080 mesuré contre 1,084 prédit à p = 1&nbsp;%, 1,164 contre 1,176 à p = 2&nbsp;%. À 5&nbsp;%, la décroissance est un peu plus lente que la loi.</p>
+      <p><b>Elle ne dépend pas du nombre de qubits.</b> Sur 6 qubits (200 circuits par point, jusqu'à 30 couches), une fois retirée la tendance sans bruit, les facteurs sont presque identiques&nbsp;: 1,086 à p = 1&nbsp;% et 1,163 à p = 2&nbsp;%. C'est la profondeur et le bruit qui pilotent la chute, comme l'avaient prédit Wang et al. Tout se passe comme si le bruit frappait environ trois qubits par couche, deux fois dans une variance. Ce 3 est une mesure, pas une démonstration.</p>
+      <p><b>Ce que ça veut dire pour ibm_kingston.</b> Notre passage sur le processeur a perdu 15&nbsp;% du signal en 3 couches sur 4 qubits. Avec la même image (environ trois qubits bruités par couche), cela correspond à un bruit effectif d'au plus 1,3&nbsp;% environ par qubit et par couche (les erreurs de lecture sont comprises dans cette perte). À ce niveau, un circuit de 40 couches demande déjà plusieurs dizaines de fois plus de mesures par gradient que sans bruit (environ 40× en interpolant les mesures, 75× avec la loi). La profondeur est un budget&nbsp;: chaque couche doit mériter sa place.</p>
     </div>
     <div class="col">
-      <p>C'est le résultat le plus important du projet. Un ordinateur quantique plus gros et moins bruité ne suffira pas : un circuit mal conçu restera <b>impossible à entraîner</b>, quelle que soit la machine. La conception des circuits (coûts locaux, faible profondeur, initialisation soignée) est aujourd'hui l'un des sujets de recherche les plus actifs du domaine.</p>
+      <p>C'est le résultat le plus important du projet. Un ordinateur quantique plus gros et moins bruité ne suffira pas&nbsp;: un circuit mal conçu restera <b>impossible à entraîner</b>, quelle que soit la machine. La conception des circuits (coûts locaux, faible profondeur, initialisation soignée) est aujourd'hui l'un des sujets de recherche les plus actifs du domaine.</p>
     </div>
   </div>
 </section>
@@ -897,7 +897,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
     <p class="part-label" data-n="VI">Sur un vrai processeur</p>
     <h2>De la simulation au processeur IBM Kingston</h2>
     <div class="col">
-      <p>Le modèle re-uploading, entraîné en simulation, a été compilé pour le processeur, puis exécuté sur <b>ibm_kingston</b> via l'offre gratuite d'IBM Quantum. Résultat (Figure 1) : <b>les 20 décisions sont identiques</b> à celles du simulateur parfait, et le signal mesuré vaut 0,85 fois le signal idéal.</p>
+      <p>Le modèle re-uploading, entraîné en simulation, a été compilé pour le processeur, puis exécuté sur <b>ibm_kingston</b> via l'offre gratuite d'IBM Quantum. Résultat (Figure 1)&nbsp;: <b>les 20 décisions sont identiques</b> à celles du simulateur parfait, et le signal mesuré vaut 0,85 fois le signal idéal.</p>
     </div>
     <div class="table-wrap" style="margin:24px 0">
       <table>
@@ -926,7 +926,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
   <div class="wrap">
     <p class="part-label" data-n="VII">Reproduire</p>
     <h2>Tout est reproductible</h2>
-    <div class="col"><p>Le code, les données brutes et les identifiants des jobs IBM sont publics. Tout tourne sur un ordinateur portable : les expériences principales en environ 25 minutes, le mur jusqu'à 24 qubits en environ 12 de plus.</p></div>
+    <div class="col"><p>Le code, les données brutes et les identifiants des jobs IBM sont publics. Tout tourne sur un ordinateur portable&nbsp;: les expériences principales en environ 25 minutes, le mur jusqu'à 24 qubits en environ 12 de plus.</p></div>
 <pre>git clone https://github.com/Gabriel-ESILV/qml-arena && cd qml-arena
 pip install -e ".[dev,ibm]"
 
@@ -944,9 +944,9 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # vrai pr
     <h3>Limites</h3>
     <div class="col">
       <ul>
-        <li>Les vrais jeux de données utilisent 2 à 4 qubits et 100 à 250 exemples ; les études de passage à l'échelle vont plus loin (noyaux jusqu'à 12 qubits, barren plateaus jusqu'à 16, le mur jusqu'à 24), mais sur des données synthétiques et en simulation exacte. Rien ne permet de conclure sur un avantage éventuel à grande échelle.</li>
+        <li>Les vrais jeux de données utilisent 2 à 4 qubits et 100 à 250 exemples&nbsp;; les études de passage à l'échelle vont plus loin (noyaux jusqu'à 12 qubits, barren plateaus jusqu'à 16, le mur jusqu'à 24), mais sur des données synthétiques et en simulation exacte. Rien ne permet de conclure sur un avantage éventuel à grande échelle.</li>
         <li>Les modèles quantiques ne sont pas finement réglés (3 couches, 100 pas d'Adam). Une recherche d'hyperparamètres pourrait les améliorer un peu.</li>
-        <li>Le passage sur matériel porte sur 20 patients : c'est une démonstration, pas une étude statistique.</li>
+        <li>Le passage sur matériel porte sur 20 patients&nbsp;: c'est une démonstration, pas une étude statistique.</li>
       </ul>
     </div>
 
@@ -967,13 +967,13 @@ python -m qarena.hardware run --model modele.npz --ibm --n 10 --zne    # vrai pr
 <section class="part" id="bench">
   <div class="wrap">
     <p class="part-label" data-n="VIII">Classement ouvert</p>
-    <h2>QML-Bench : votre modèle quantique gagne ? Prouvez-le.</h2>
+    <h2>QML-Bench&nbsp;: votre modèle quantique gagne&nbsp;? Prouvez-le.</h2>
     <div class="col">
-      <p>Tout ce qui précède compare six modèles choisis par moi. QML-Bench ouvre l'arène : n'importe qui peut soumettre un modèle, quantique, classique ou hybride, par une pull request. Un robot l'évalue avec exactement le même protocole et les mêmes plis que les modèles de référence, et publie le score ici. Aucun chiffre auto-déclaré.</p>
-      <p>Lisez le score global avec attention : il inclut <i>quantum_teacher</i>, un jeu de données fabriqué par un circuit quantique. C'est pour cela que le noyau quantique mène au global (0,889), alors que les modèles classiques gagnent ou égalisent sur chacun des quatre jeux ordinaires.</p>
-      <p><b>Le noyau projeté (depuis la v1.1).</b> Le noyau projeté à 2 qubits, celui qui a gagné l'expérience sur la localité plus haut, est deuxième au global (0,888) et atteint 0,984 sur <i>moons</i>. Il choisit ses réglages par validation croisée, donc la v1.1 a aussi ajouté un SVM RBF réglé avec exactement le même budget : 0,988 sur <i>moons</i>, 0,886 au global. À réglage égal, le noyau classique gagne ou égalise toujours sur les quatre jeux ordinaires. Avec 2 variables, le noyau projeté n'est en fait qu'une astucieuse transformation trigonométrique, que n'importe quel ordinateur portable calcule.</p>
-      <p><b>Nouveau en v1.2 : 25 plis au lieu de 5.</b> Chaque découpage en 5 plis est maintenant répété avec 5 mélanges différents, ce qui permet de distinguer un écart d'un point de la chance d'un seul découpage (le premier mélange est exactement l'ancien découpage). Les trois premiers au global se tiennent en 0,003 : lisez-le comme une égalité à trois. Pli par pli, l'avance quantique sur <i>quantum_teacher</i> tient sur les 25 plis (+0,199 en moyenne). Sur <i>breast_cancer</i>, le classique est devant sur 18 des 20 plis où les deux diffèrent. Sur <i>moons</i> et <i>iris</i>, l'ordre change d'un pli à l'autre.</p>
-      <p><b>Nouveau en v1.3 : mesuré comme sur un processeur.</b> Un simulateur lit des probabilités exactes ; un processeur ne fait que les estimer à partir d'un nombre fini de mesures. Passez la lecture ci-dessus à 1&#8239;024 mesures : de 2 à 4 qubits, presque rien ne bouge (au plus 0,024, le noyau projeté à 1 qubit sur <i>iris</i>), et l'avance quantique sur <i>quantum_teacher</i> survit intacte (0,771). La raison : ici, les valeurs du noyau et les sorties restent bien au-dessus de l'erreur de mesure, environ 1/√1&#8239;024 ≈ 0,03. La partie V montre ce qui se passe quand elles rétrécissent avec plus de qubits : la même erreur avale alors le signal.</p>
+      <p>Tout ce qui précède compare six modèles choisis par moi. QML-Bench ouvre l'arène&nbsp;: n'importe qui peut soumettre un modèle, quantique, classique ou hybride, par une pull request. Un robot l'évalue avec exactement le même protocole et les mêmes plis que les modèles de référence, et publie le score ici. Aucun chiffre auto-déclaré.</p>
+      <p>Lisez le score global avec attention&nbsp;: il inclut <i>quantum_teacher</i>, un jeu de données fabriqué par un circuit quantique. C'est pour cela que le noyau quantique mène au global (0,889), alors que les modèles classiques gagnent ou égalisent sur chacun des quatre jeux ordinaires.</p>
+      <p><b>Le noyau projeté (depuis la v1.1).</b> Le noyau projeté à 2 qubits, celui qui a gagné l'expérience sur la localité plus haut, est deuxième au global (0,888) et atteint 0,984 sur <i>moons</i>. Il choisit ses réglages par validation croisée, donc la v1.1 a aussi ajouté un SVM RBF réglé avec exactement le même budget&nbsp;: 0,988 sur <i>moons</i>, 0,886 au global. À réglage égal, le noyau classique gagne ou égalise toujours sur les quatre jeux ordinaires. Avec 2 variables, le noyau projeté n'est en fait qu'une astucieuse transformation trigonométrique, que n'importe quel ordinateur portable calcule.</p>
+      <p><b>Nouveau en v1.2&nbsp;: 25 plis au lieu de 5.</b> Chaque découpage en 5 plis est maintenant répété avec 5 mélanges différents, ce qui permet de distinguer un écart d'un point de la chance d'un seul découpage (le premier mélange est exactement l'ancien découpage). Les trois premiers au global se tiennent en 0,003&nbsp;: lisez-le comme une égalité à trois. Pli par pli, l'avance quantique sur <i>quantum_teacher</i> tient sur les 25 plis (+0,199 en moyenne). Sur <i>breast_cancer</i>, le classique est devant sur 18 des 20 plis où les deux diffèrent. Sur <i>moons</i> et <i>iris</i>, l'ordre change d'un pli à l'autre.</p>
+      <p><b>Nouveau en v1.3&nbsp;: mesuré comme sur un processeur.</b> Un simulateur lit des probabilités exactes&nbsp;; un processeur ne fait que les estimer à partir d'un nombre fini de mesures. Passez la lecture ci-dessus à 1&#8239;024 mesures&nbsp;: de 2 à 4 qubits, presque rien ne bouge (au plus 0,024, le noyau projeté à 1 qubit sur <i>iris</i>), et l'avance quantique sur <i>quantum_teacher</i> survit intacte (0,771). La raison&nbsp;: ici, les valeurs du noyau et les sorties restent bien au-dessus de l'erreur de mesure, environ 1/√1&#8239;024 ≈ 0,03. La partie V montre ce qui se passe quand elles rétrécissent avec plus de qubits&nbsp;: la même erreur avale alors le signal.</p>
     </div>
     <p class="small" style="color:var(--ink-2);margin:6px 0 0">Meilleur classique · meilleur quantique, par jeu de données. Choisissez-en un pour voir chaque modèle pli par pli.</p>
     <div id="lbDuel"></div>
@@ -992,26 +992,26 @@ python -m qarena.bench evaluate submissions/mon-modele  # protocole 5 × 5 plis,
 <section class="part" id="glossary">
   <div class="wrap">
     <h2>Glossaire</h2>
-    <p class="gloss-intro">Le jargon de la page, en mots simples. Dans le texte, la première apparition de chaque terme dans une partie est soulignée : survolez-la, touchez-la ou placez-y le focus pour lire la définition.</p>
+    <p class="gloss-intro">Le jargon de la page, en mots simples. Dans le texte, la première apparition de chaque terme dans une partie est soulignée&nbsp;: survolez-la, touchez-la ou placez-y le focus pour lire la définition.</p>
     <dl class="gloss">
-      <div><dt id="gl-plateau" data-match="(?&lt;![\p{L}\p{N}_])barren plateaus?(?![\p{L}\p{N}_])">Barren plateau</dt><dd>Un paysage d&#x27;entraînement plat : avec beaucoup de qubits, le gradient d&#x27;un circuit aléatoire devient exponentiellement petit, et l&#x27;entraînement ne trouve plus de direction.</dd></div>
-      <div><dt id="gl-noise" data-match="(?&lt;![\p{L}\p{N}_])dépolarisant\w*(?![\p{L}\p{N}_])">Bruit dépolarisant</dt><dd>Le modèle habituel des erreurs d&#x27;un processeur : après chaque porte, une petite chance que l&#x27;état d&#x27;un qubit soit remplacé par du pur hasard.</dd></div>
-      <div><dt id="gl-vqc" data-match="(?&lt;![\p{L}\p{N}_])(?:circuits?|modèles?|classifieurs?) variationnels?(?![\p{L}\p{N}_])|(?&lt;![\p{L}\p{N}_])VQC(?![\p{L}\p{N}_])">Circuit variationnel (VQC)</dt><dd>Un circuit dont les angles sont réglables, entraîné comme un petit réseau de neurones : les angles sont ajustés pas à pas pour réduire l&#x27;erreur.</dd></div>
-      <div><dt id="gl-concentration" data-match="(?&lt;![\p{L}\p{N}_])concentration(?![\p{L}\p{N}_])">Concentration du noyau</dt><dd>Avec plus de qubits, toutes les valeurs d&#x27;un noyau de fidélité se resserrent autour du même nombre : on ne distingue plus les exemples.</dd></div>
-      <div><dt id="gl-paramshift" data-match="(?&lt;![\p{L}\p{N}_])décalage de paramètre(?![\p{L}\p{N}_])|(?&lt;![\p{L}\p{N}_])parameter[- ]shift(?![\p{L}\p{N}_])">Décalage de paramètre</dt><dd>La façon d&#x27;obtenir un gradient exact sur un processeur quantique : lancer le circuit deux fois, un angle décalé de +π/2 puis −π/2, et prendre la demi-différence.</dd></div>
-      <div><dt id="gl-iqp" data-match="(?&lt;![\p{L}\p{N}_])IQP(?![\p{L}\p{N}_])">Encodage IQP</dt><dd>Une façon d&#x27;écrire des données dans des qubits : des rotations fixées par chaque variable, puis des interactions fixées par leurs produits. Les noyaux quantiques d&#x27;ici l&#x27;utilisent.</dd></div>
+      <div><dt id="gl-plateau" data-match="(?&lt;![\p{L}\p{N}_])barren plateaus?(?![\p{L}\p{N}_])">Barren plateau</dt><dd>Un paysage d&#x27;entraînement plat&nbsp;: avec beaucoup de qubits, le gradient d&#x27;un circuit aléatoire devient exponentiellement petit, et l&#x27;entraînement ne trouve plus de direction.</dd></div>
+      <div><dt id="gl-noise" data-match="(?&lt;![\p{L}\p{N}_])dépolarisant\w*(?![\p{L}\p{N}_])">Bruit dépolarisant</dt><dd>Le modèle habituel des erreurs d&#x27;un processeur&nbsp;: après chaque porte, une petite chance que l&#x27;état d&#x27;un qubit soit remplacé par du pur hasard.</dd></div>
+      <div><dt id="gl-vqc" data-match="(?&lt;![\p{L}\p{N}_])(?:circuits?|modèles?|classifieurs?) variationnels?(?![\p{L}\p{N}_])|(?&lt;![\p{L}\p{N}_])VQC(?![\p{L}\p{N}_])">Circuit variationnel (VQC)</dt><dd>Un circuit dont les angles sont réglables, entraîné comme un petit réseau de neurones&nbsp;: les angles sont ajustés pas à pas pour réduire l&#x27;erreur.</dd></div>
+      <div><dt id="gl-concentration" data-match="(?&lt;![\p{L}\p{N}_])concentration(?![\p{L}\p{N}_])">Concentration du noyau</dt><dd>Avec plus de qubits, toutes les valeurs d&#x27;un noyau de fidélité se resserrent autour du même nombre&nbsp;: on ne distingue plus les exemples.</dd></div>
+      <div><dt id="gl-paramshift" data-match="(?&lt;![\p{L}\p{N}_])décalage de paramètre(?![\p{L}\p{N}_])|(?&lt;![\p{L}\p{N}_])parameter[- ]shift(?![\p{L}\p{N}_])">Décalage de paramètre</dt><dd>La façon d&#x27;obtenir un gradient exact sur un processeur quantique&nbsp;: lancer le circuit deux fois, un angle décalé de +π/2 puis −π/2, et prendre la demi-différence.</dd></div>
+      <div><dt id="gl-iqp" data-match="(?&lt;![\p{L}\p{N}_])IQP(?![\p{L}\p{N}_])">Encodage IQP</dt><dd>Une façon d&#x27;écrire des données dans des qubits&nbsp;: des rotations fixées par chaque variable, puis des interactions fixées par leurs produits. Les noyaux quantiques d&#x27;ici l&#x27;utilisent.</dd></div>
       <div><dt id="gl-zne" data-match="(?&lt;![\p{L}\p{N}_])ZNE(?![\p{L}\p{N}_])">Extrapolation à bruit nul (ZNE)</dt><dd>Lancer le circuit à plusieurs niveaux de bruit volontairement amplifiés, puis extrapoler le résultat jusqu&#x27;à un bruit nul.</dd></div>
       <div><dt id="gl-entanglement" data-match="(?&lt;![\p{L}\p{N}_])intri(?:cation|qu\w*)(?![\p{L}\p{N}_])">Intrication</dt><dd>Un lien entre qubits qu&#x27;on ne peut pas décrire qubit par qubit. C&#x27;est ce qui fait grandir l&#x27;espace des états exponentiellement avec le nombre de qubits.</dd></div>
-      <div><dt id="gl-kernel" data-match="(?&lt;![\p{L}\p{N}_])noyaux?(?![\p{L}\p{N}_])">Noyau</dt><dd>Un score de ressemblance entre deux exemples. Une machine à vecteurs de support n&#x27;a besoin que de ces scores ; un noyau quantique les calcule avec un circuit.</dd></div>
+      <div><dt id="gl-kernel" data-match="(?&lt;![\p{L}\p{N}_])noyaux?(?![\p{L}\p{N}_])">Noyau</dt><dd>Un score de ressemblance entre deux exemples. Une machine à vecteurs de support n&#x27;a besoin que de ces scores&nbsp;; un noyau quantique les calcule avec un circuit.</dd></div>
       <div><dt id="gl-fidelity" data-match="(?&lt;![\p{L}\p{N}_])noyaux? de fidélité(?![\p{L}\p{N}_])">Noyau de fidélité</dt><dd>Le noyau quantique qui compare deux états encodés en entier. Puissant sur le papier, mais ses valeurs s&#x27;effacent vers 0 quand on ajoute des qubits.</dd></div>
       <div><dt id="gl-projected" data-match="(?&lt;![\p{L}\p{N}_])noyaux? projetés?(?![\p{L}\p{N}_])">Noyau projeté</dt><dd>Un noyau quantique qui ne compare que de petits morceaux des états, un ou deux qubits à la fois. Il résiste à l&#x27;effacement du noyau de fidélité.</dd></div>
-      <div><dt id="gl-rbf" data-match="(?&lt;![\p{L}\p{N}_])RBF(?![\p{L}\p{N}_])">Noyau RBF</dt><dd>Le noyau classique standard : une ressemblance qui décroît avec la distance entre deux points. La référence que tout modèle quantique doit battre.</dd></div>
-      <div><dt id="gl-fold" data-match="(?&lt;![\p{L}\p{N}_])validation croisée(?![\p{L}\p{N}_])|(?&lt;![\p{L}\p{N}_])plis?(?![\p{L}\p{N}_])">Pli, validation croisée</dt><dd>Les données sont coupées en 5 parts ; chaque part sert une fois de jeu de test (un pli) pendant que les autres entraînent le modèle. Le score est la moyenne sur les plis.</dd></div>
-      <div><dt id="gl-qubit" data-match="(?&lt;![\p{L}\p{N}_])qubits?(?![\p{L}\p{N}_])">Qubit</dt><dd>La version quantique d&#x27;un bit. À la mesure, il donne 0 ou 1 ; avant, il porte un mélange pondéré des deux, et les circuits font interférer ces poids.</dd></div>
+      <div><dt id="gl-rbf" data-match="(?&lt;![\p{L}\p{N}_])RBF(?![\p{L}\p{N}_])">Noyau RBF</dt><dd>Le noyau classique standard&nbsp;: une ressemblance qui décroît avec la distance entre deux points. La référence que tout modèle quantique doit battre.</dd></div>
+      <div><dt id="gl-fold" data-match="(?&lt;![\p{L}\p{N}_])validation croisée(?![\p{L}\p{N}_])|(?&lt;![\p{L}\p{N}_])plis?(?![\p{L}\p{N}_])">Pli, validation croisée</dt><dd>Les données sont coupées en 5 parts&nbsp;; chaque part sert une fois de jeu de test (un pli) pendant que les autres entraînent le modèle. Le score est la moyenne sur les plis.</dd></div>
+      <div><dt id="gl-qubit" data-match="(?&lt;![\p{L}\p{N}_])qubits?(?![\p{L}\p{N}_])">Qubit</dt><dd>La version quantique d&#x27;un bit. À la mesure, il donne 0 ou 1&nbsp;; avant, il porte un mélange pondéré des deux, et les circuits font interférer ces poids.</dd></div>
       <div><dt id="gl-reuploading" data-match="(?&lt;![\p{L}\p{N}_])re-uploading(?![\p{L}\p{N}_])">Re-uploading</dt><dd>Écrire l&#x27;entrée plusieurs fois dans le circuit, entre des couches entraînables. Même un seul qubit peut alors tracer des frontières courbes.</dd></div>
-      <div><dt id="gl-shots" data-match="(?&lt;![\p{L}\p{N}_])shots?(?![\p{L}\p{N}_])|\d[\d   ]*\s?mesures(?![\p{L}\p{N}_])">Shots (mesures)</dt><dd>Le nombre de fois qu&#x27;un circuit est lancé puis mesuré. Un processeur ne donne jamais une probabilité directement : il l&#x27;estime à partir des mesures, avec une erreur d&#x27;environ 1/√(nombre de mesures).</dd></div>
-      <div><dt id="gl-svm" data-match="(?&lt;![\p{L}\p{N}_])SVM(?![\p{L}\p{N}_])">SVM</dt><dd>Machine à vecteurs de support : un classifieur classique qui trace la frontière avec la plus grande marge entre les classes, à partir d&#x27;un noyau seulement.</dd></div>
-      <div><dt id="gl-expval" data-match="(?&lt;![\p{L}\p{N}_])valeurs? moyennes?(?![\p{L}\p{N}_])|⟨Z⟩">Valeur moyenne ⟨Z⟩</dt><dd>La moyenne d&#x27;une mesure sur de nombreux tirs : +1 si le qubit donne toujours 0, −1 s&#x27;il donne toujours 1. C&#x27;est la sortie des modèles variationnels.</dd></div>
+      <div><dt id="gl-shots" data-match="(?&lt;![\p{L}\p{N}_])shots?(?![\p{L}\p{N}_])|\d[\d   ]*\s?mesures(?![\p{L}\p{N}_])">Shots (mesures)</dt><dd>Le nombre de fois qu&#x27;un circuit est lancé puis mesuré. Un processeur ne donne jamais une probabilité directement&nbsp;: il l&#x27;estime à partir des mesures, avec une erreur d&#x27;environ 1/√(nombre de mesures).</dd></div>
+      <div><dt id="gl-svm" data-match="(?&lt;![\p{L}\p{N}_])SVM(?![\p{L}\p{N}_])">SVM</dt><dd>Machine à vecteurs de support&nbsp;: un classifieur classique qui trace la frontière avec la plus grande marge entre les classes, à partir d&#x27;un noyau seulement.</dd></div>
+      <div><dt id="gl-expval" data-match="(?&lt;![\p{L}\p{N}_])valeurs? moyennes?(?![\p{L}\p{N}_])|⟨Z⟩">Valeur moyenne ⟨Z⟩</dt><dd>La moyenne d&#x27;une mesure sur de nombreux tirs&nbsp;: +1 si le qubit donne toujours 0, −1 s&#x27;il donne toujours 1. C&#x27;est la sortie des modèles variationnels.</dd></div>
     </dl>
   </div>
 </section>
