@@ -73,6 +73,47 @@
     return Z0(s);
   }
 
+  /* ---------------- the same gradients, computed backwards
+   * Parameter shift runs two circuits per angle, as a processor must. A simulator can do better: undo the gates one by
+   * one from the end, on the state ψ and on λ = Z0·ψ; the derivative with respect to the angle of exp(-iθP/2) is
+   * Im⟨λ|P|ψ⟩. Same values to rounding (tests/test_arena_verdict_js.py), about ten times faster: used for the splits that
+   * run in the background, never for the live one. */
+  function imP(l, s, q, y) {                    // Im⟨λ|P_q|ψ⟩, P = Y or Z
+    const m = 1 << q; let t = 0;
+    for (let i = 0; i < 4; i++) {
+      if (y) {                                  // Y|0⟩ = i|1⟩, Y|1⟩ = -i|0⟩
+        const j = i ^ m, sg = i & m ? 1 : -1;   // (Yψ)_i = -i·ψ_j when bit q of i is 0, +i·ψ_j when it is 1
+        t += sg * (l[2 * i] * s[2 * j] + l[2 * i + 1] * s[2 * j + 1]);
+      } else t += (i & m ? -1 : 1) * (l[2 * i] * s[2 * i + 1] - l[2 * i + 1] * s[2 * i]);
+    }
+    return t;
+  }
+  /** ⟨Z0⟩ and its gradient with respect to the circuit's angles; g is filled in place (chain rule for RY(w0·x) included). */
+  function backward(kind, w, L, a, g) {
+    const s = S(), per = kind === "vqc" ? 3 : 4;
+    if (kind === "vqc") { RY(s, 0, a[0]); RY(s, 1, a[1]); }
+    for (let l = 0; l < L; l++) {
+      for (let q = 0; q < 2; q++) {
+        let o = (l * 2 + q) * per;
+        if (per === 4) RY(s, q, w[o++] * a[q]);
+        Rot(s, q, w[o], w[o + 1], w[o + 2]);
+      }
+      CNOT(s, 0, 1); CNOT(s, 1, 0);
+    }
+    const lam = Float64Array.from(s, (v, i) => ((i >> 1) & 1 ? -v : v)), f = Z0(s);
+    for (let l = L - 1; l >= 0; l--) {
+      for (const v of [s, lam]) { CNOT(v, 1, 0); CNOT(v, 0, 1); }
+      for (let q = 1; q >= 0; q--) {
+        const o = (l * 2 + q) * per, z = per === 4 ? o + 1 : o;
+        g[z + 2] = imP(lam, s, q, false); RZ(s, q, -w[z + 2]); RZ(lam, q, -w[z + 2]);
+        g[z + 1] = imP(lam, s, q, true); RY(s, q, -w[z + 1]); RY(lam, q, -w[z + 1]);
+        g[z] = imP(lam, s, q, false); RZ(s, q, -w[z]); RZ(lam, q, -w[z]);
+        if (per === 4) { g[o] = imP(lam, s, q, true) * a[q]; RY(s, q, -w[o] * a[q]); RY(lam, q, -w[o] * a[q]); }
+      }
+    }
+    return f;
+  }
+
   /* Variational classifier trained with Adam on the squared loss, gradients by parameter shift. */
   class Variational {
     constructor(kind, L = 3, steps = 80, lr = 0.1, seed = 0) {
@@ -87,7 +128,13 @@
     step() {
       if (this.t >= this.steps) return true;
       const { A, Y, w, L, nP } = this, n = A.length, g = new Float64Array(nP + 1);
-      for (let k = 0; k < n; k++) {
+      if (this.fast) {
+        const dg = new Float64Array(nP);
+        for (let k = 0; k < n; k++) {
+          const d = (2 * (backward(this.kind, w, L, A[k], dg) + this.b - Y[k])) / n;
+          g[nP] += d; for (let i = 0; i < nP; i++) g[i] += d * dg[i];
+        }
+      } else for (let k = 0; k < n; k++) {
         const a = A[k], f = this.out(w, L, a) + this.b, d = (2 * (f - Y[k])) / n;
         g[nP] += d; this.circuits++;
         for (let i = 0; i < nP; i++) {
@@ -295,6 +342,6 @@
     ];
   }
 
-  const api = { contestants, LogReg, SVM, MLP, Variational, vqcOut, reupOut, iqp, fidelity, pauliFeat, toAngle, lcg };
+  const api = { contestants, LogReg, SVM, MLP, Variational, vqcOut, reupOut, backward, iqp, fidelity, pauliFeat, toAngle, lcg };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ArenaModels = api;
 })(typeof window !== "undefined" ? window : globalThis);

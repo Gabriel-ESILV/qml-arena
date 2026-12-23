@@ -70,15 +70,36 @@
     return v.length > 2 && v.every((x, i) => x !== null && Number.isInteger(x) && (i === 0 || x === v[i - 1] + 1));
   }
 
-  /** A first choice of columns: the class is the last column with 2 to 20 distinct values (text preferred), x and y the
-   *  first two other numeric columns. null when the file cannot give two numeric columns and a class. */
+  // What a column's name says about it, in the words such files use
+  const CLASS_NAMES = [/^(?:class|classe|label|target|cible|[ée]tiquette)$/i,
+    /^(?:species|esp[èe]ce|diagnos(?:is|tic)|outcome|survived|churn|category|cat[ée]gorie|type|group|groupe|result|r[ée]sultat)$/i];
+  const ID_NAME = /^(?:#|n°|id|idx|index|row|no|num|num[ée]ro|key|cl[ée]|uuid|guid|code|ref|r[ée]f[ée]rence|unnamed.*)$|[\s_.-](?:id|idx|index|no|code)$|^(?:id|idx|index)[\s_.-]/i;
+  const ID_CAMEL = /[a-z](?:Id|ID)$/;            // PassengerId, patientID; not "acid" or "humid"
+
+  /** An identifier is not a feature: a patient number separates nothing, or separates the classes by accident. */
+  function isId(t, j) {
+    const name = t.header[j].trim();
+    if (ID_NAME.test(name) || ID_CAMEL.test(name) || isIndex(t, j)) return true;
+    if (!/id$/i.test(name)) return false;        // "patientid": an identifier if every row has its own whole number
+    const v = t.data.map((r) => num(r[j], t.delim)).filter((x) => x !== null);
+    return v.every(Number.isInteger) && new Set(v).size === v.length;
+  }
+
+  /** A first choice of columns. The class: a column named like one (class, target, species, diagnosis…), else the last text
+   *  column with 2 to 20 different values, else the last column with 2 to 20. x and y: the first two other numeric columns,
+   *  leaving out identifiers, and preferring measurements (at least 10 different values) to codes such as sex = 0 or 1.
+   *  null when the file cannot give two numeric columns and a class. */
   function guess(t) {
-    const numeric = numericColumns(t), cols = t.header.map((_, j) => j);
-    const labelOk = (j) => { const d = distinct(t, j); return d >= 2 && d <= 20; };
-    const label = [...cols].reverse().find((j) => !numeric[j] && labelOk(j)) ?? [...cols].reverse().find(labelOk);
+    const numeric = numericColumns(t), cols = t.header.map((_, j) => j), back = [...cols].reverse(), n = cols.map((j) => distinct(t, j));
+    const labelOk = (j) => n[j] >= 2 && n[j] <= 20, name = (j) => t.header[j].trim();
+    const yIsClass = !t.header.some((h) => /^x$/i.test(h.trim()));          // "y" is the class next to feature names, a coordinate next to "x"
+    const label = back.find((j) => labelOk(j) && (CLASS_NAMES[0].test(name(j)) || (yIsClass && /^y$/i.test(name(j))))) ?? back.find((j) => labelOk(j) && CLASS_NAMES[1].test(name(j)))
+      ?? back.find((j) => !numeric[j] && labelOk(j)) ?? back.find(labelOk);
     if (label === undefined) return null;
-    const xy = cols.filter((j) => j !== label && numeric[j] && !isIndex(t, j));
-    return xy.length >= 2 ? { x: xy[0], y: xy[1], label } : null;
+    const usable = cols.filter((j) => j !== label && numeric[j]), many = Math.min(10, Math.ceil(t.data.length / 2));
+    const rank = (j) => (isId(t, j) ? 2 : n[j] >= many ? 0 : 1);            // measurements, then codes, then identifiers if nothing else is left
+    const xy = usable.map((j) => [rank(j), j]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 2).map((p) => p[1]);
+    return xy.length === 2 && xy.some((j) => !isIndex(t, j)) ? { x: Math.min(...xy), y: Math.max(...xy), label } : null;
   }
 
   function lcg(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }

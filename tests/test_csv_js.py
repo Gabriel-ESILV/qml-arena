@@ -85,3 +85,39 @@ def test_example_file_shipped_with_the_site():
     for path in ("data/example-blobs.csv",):
         r = load(open(os.path.join(DOCS, path), encoding="utf-8").read())
         assert r["g"] == {"x": 1, "y": 2, "label": 3} and r["b"]["counts"] == [60, 60], path
+
+
+def _guess(header, rows):
+    r = load("\n".join([header] + [",".join(map(str, x)) for x in rows]) + "\n")
+    names = r["t"]["header"]
+    return {k: names[j] for k, j in r["g"].items()} if r["g"] else None
+
+
+def test_patient_numbers_are_not_features():
+    """Laid out like the well-known breast cancer file: id, diagnosis, measurements."""
+    rows = [(842302 + 7919 * (i * 13 % 60), "MB"[i % 2], round(10 + i * 0.13, 2), round(15 + (i * 7 % 60) * 0.21, 2), round(0.1 + i / 900, 4)) for i in range(60)]
+    assert _guess("id,diagnosis,radius_mean,texture_mean,smoothness_mean", rows) == {"x": "radius_mean", "y": "texture_mean", "label": "diagnosis"}
+    for name in ("patient_id", "PatientID", "patientid", "Id", "ref", "sample id", "uuid"):
+        assert _guess(f"{name},diagnosis,radius,texture,smoothness", rows) == {"x": "radius", "y": "texture", "label": "diagnosis"}, name
+    # "acid" and "humid" are measurements
+    assert _guess("acid,diagnosis,humid,texture,smoothness", [(round(3 + i / 7, 2), *r[1:]) for i, r in enumerate(rows)])["x"] == "acid"
+
+
+def test_passenger_list():
+    """Laid out like the Titanic file: the class is Survived, and age and fare say more than codes."""
+    rows = [(i + 1, i % 2, 1 + i % 3, f"Name {i}", ["male", "female"][i % 2], 20 + i % 40, i % 3, i % 2, f"A/{i}", round(7.25 + i * 1.3, 2), "", "SCQ"[i % 3]) for i in range(80)]
+    got = _guess("PassengerId,Survived,Pclass,Name,Sex,Age,SibSp,Parch,Ticket,Fare,Cabin,Embarked", rows)
+    assert got == {"x": "Age", "y": "Fare", "label": "Survived"}
+
+
+def test_class_column_names_and_order():
+    meas = [(round(i * 0.37, 2), round((i * 11 % 40) * 0.21, 2)) for i in range(40)]
+    assert _guess("species,bill,depth,sex,year", [("ab"[i % 2], *m, "mf"[i % 2], 2007 + i % 3) for i, m in enumerate(meas)]) == {"x": "bill", "y": "depth", "label": "species"}
+    assert _guess("x,y,c", [(*m, "ab"[i % 2]) for i, m in enumerate(meas[:12])]) == {"x": "x", "y": "y", "label": "c"}          # y is a coordinate next to x
+    assert _guess("f1,f2,y", [(*m, i % 2) for i, m in enumerate(meas)]) == {"x": "f1", "y": "f2", "label": "y"}
+    assert _guess("age,sex,cp,chol,target", [(30 + i * 7 % 45, i % 2, i % 4, 180 + i * 3, i % 2) for i in range(40)]) == {"x": "age", "y": "chol", "label": "target"}
+
+
+def test_codes_and_identifiers_only_when_nothing_else_is_left():
+    assert _guess("sex,cp,target", [(i % 2, i % 4, "ab"[i % 2]) for i in range(40)]) == {"x": "sex", "y": "cp", "label": "target"}
+    assert _guess("customer_id,amount,churn", [(9000 + i * 17 % 40, i * 1.5, i % 2) for i in range(40)]) == {"x": "customer_id", "y": "amount", "label": "churn"}

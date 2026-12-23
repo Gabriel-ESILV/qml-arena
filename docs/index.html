@@ -222,6 +222,7 @@ dl.gloss dd { margin: 4px 0 0; color: var(--ink-2); line-height: 1.55; }
 .csv p { margin: 0 0 6px; }
 .csv #csvMsg { color: var(--ink); }
 .csv #csvMsg.err { color: #FF9C8A; }
+[hidden] { display: none !important; }          /* a class that sets display must not show what is hidden */
 .csv-cols { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 6px; }
 .csv-cols label { display: inline-flex; gap: 6px; align-items: center; }
 .csv-cols select { font: 13.5px var(--text); color: var(--ink); background: var(--bg-2); border: 1px solid #3A3355; border-radius: 6px; padding: 3px 6px; max-width: 12em; }
@@ -241,7 +242,8 @@ dl.gloss dd { margin: 4px 0 0; color: var(--ink-2); line-height: 1.55; }
 .dm.classical .dm-head b { color: var(--classic); }
 .dm.quantum .dm-head b { color: var(--quantum); }
 .dm-acc { font: 700 18px var(--display); font-variant-numeric: tabular-nums; }
-.dm-sub { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); }
+.dm-sub { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; font-size: 12px; color: var(--ink-2); }
+.dm-sub span { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dm-bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 6px; overflow: hidden; }
 .dm-bar i { display: block; height: 100%; width: 0; background: var(--ink-2); }
 .dm.classical .dm-bar i { background: var(--classic); }
@@ -620,7 +622,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 
     <div class="draw" id="draw">
       <h3 style="margin-top:0">Your turn: draw the data, start the fight</h3>
-      <p style="font-size:16px;color:#D9D2C3;max-width:78ch;margin:0">Paint two classes, start from a preset, or import your own CSV. Seven models then train live in your browser: the six of the benchmark, plus the projected kernel, which you will meet further down. The quantum ones run on an exact simulator with the parameter-shift rule, like on real hardware. A third of your points is held out: the score is accuracy on points the models never saw.</p>
+      <p style="font-size:16px;color:#D9D2C3;max-width:78ch;margin:0">Paint two classes, start from a preset, or import your own CSV. Seven models then train live in your browser: the six of the benchmark, plus the projected kernel, which you will meet further down. The quantum ones run on an exact simulator with the parameter-shift rule, like on real hardware. The fight takes place on ten random splits of your points: each time 30% are held out, and the score is the accuracy on them. The first split plays live, the nine others run in the background. Each card then gives the average score and, below it, the lowest and the highest; a winner is declared only if the gap is larger than what changing the split can explain.</p>
       <div class="draw-grid">
         <div>
           <div class="draw-tools">
@@ -1380,6 +1382,7 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 <script src="live.js"></script>
 <script src="landscape.js"></script>
 <script src="arena-models.js"></script>
+<script src="arena-verdict.js"></script>
 <script src="csv-data.js"></script>
 <script src="arena-live.js"></script>
 <script src="bench.js"></script>

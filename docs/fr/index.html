@@ -222,6 +222,7 @@ dl.gloss dd { margin: 4px 0 0; color: var(--ink-2); line-height: 1.55; }
 .csv p { margin: 0 0 6px; }
 .csv #csvMsg { color: var(--ink); }
 .csv #csvMsg.err { color: #FF9C8A; }
+[hidden] { display: none !important; }          /* a class that sets display must not show what is hidden */
 .csv-cols { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 6px; }
 .csv-cols label { display: inline-flex; gap: 6px; align-items: center; }
 .csv-cols select { font: 13.5px var(--text); color: var(--ink); background: var(--bg-2); border: 1px solid #3A3355; border-radius: 6px; padding: 3px 6px; max-width: 12em; }
@@ -241,7 +242,8 @@ dl.gloss dd { margin: 4px 0 0; color: var(--ink-2); line-height: 1.55; }
 .dm.classical .dm-head b { color: var(--classic); }
 .dm.quantum .dm-head b { color: var(--quantum); }
 .dm-acc { font: 700 18px var(--display); font-variant-numeric: tabular-nums; }
-.dm-sub { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); }
+.dm-sub { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; font-size: 12px; color: var(--ink-2); }
+.dm-sub span { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dm-bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 6px; overflow: hidden; }
 .dm-bar i { display: block; height: 100%; width: 0; background: var(--ink-2); }
 .dm.classical .dm-bar i { background: var(--classic); }
@@ -620,7 +622,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
 
     <div class="draw" id="draw">
       <h3 style="margin-top:0">À vous : dessinez les données, lancez le combat</h3>
-      <p style="font-size:16px;color:#D9D2C3;max-width:78ch;margin:0">Peignez deux classes, partez d'un exemple ou importez votre propre CSV. Sept modèles s'entraînent alors en direct dans votre navigateur : les six du benchmark, plus le noyau projeté, que vous retrouverez plus bas. Les quantiques tournent sur un simulateur exact avec la règle du décalage de paramètre, comme sur un vrai processeur. Un tiers de vos points est mis de côté : le score est la précision sur des points que les modèles n'ont jamais vus.</p>
+      <p style="font-size:16px;color:#D9D2C3;max-width:78ch;margin:0">Peignez deux classes, partez d'un exemple ou importez votre propre CSV. Sept modèles s'entraînent alors en direct dans votre navigateur : les six du benchmark, plus le noyau projeté, que vous retrouverez plus bas. Les quantiques tournent sur un simulateur exact avec la règle du décalage de paramètre, comme sur un vrai processeur. Le combat se joue sur dix découpages au hasard de vos points : à chaque fois, 30 % sont mis de côté, et le score est la précision sur ceux-là. Le premier découpage se joue en direct, les neuf autres en arrière-plan. Chaque carte donne ensuite le score moyen et, dessous, le plus bas et le plus haut ; un gagnant n'est déclaré que si l'écart dépasse ce qu'un changement de découpage peut expliquer.</p>
       <div class="draw-grid">
         <div>
           <div class="draw-tools">
@@ -1378,6 +1380,7 @@ document.querySelectorAll("section.part").forEach((s) => obs.observe(s));
 <script src="../live.js"></script>
 <script src="../landscape.js"></script>
 <script src="../arena-models.js"></script>
+<script src="../arena-verdict.js"></script>
 <script src="../csv-data.js"></script>
 <script src="../arena-live.js"></script>
 <script src="../bench.js"></script>

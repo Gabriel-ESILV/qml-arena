@@ -1,19 +1,24 @@
 /* arena-live.js — "Draw your data": paint two classes, then seven models train live on them.
- * 70 % of the points train, 30 % are held out; the score is accuracy on the held-out points. */
+ * 70 % of the points train, 30 % are held out; the score is accuracy on the held-out points. The first split plays live;
+ * nine others run in a worker, and the verdict is given on the ten together (arena-verdict.js). */
 (() => {
   "use strict";
   const root = document.getElementById("draw");
-  if (!root || !window.ArenaModels) return;
+  if (!root || !window.ArenaModels || !window.ArenaVerdict) return;
+  const V = window.ArenaVerdict, SRC = document.currentScript && document.currentScript.src;
   const EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "fr-FR";
   const T = EN ? {
     names: { logreg: "Logistic reg.", svm: "RBF SVM", mlp: "MLP", vqc: "VQC", reup: "Re-uploading", qkernel: "Quantum kernel", projected: "Projected kernel" },
     params: (p) => (p ? `${p} params` : "kernel SVM"),
     training: "training…", waiting: "waiting", test: "test",
     need: "Draw at least 4 points of each class.",
-    winC: "Classical wins", winQ: "Quantum wins", tie: "Tie",
+    win: { classical: "Classical wins", quantum: "Quantum wins", tie: "Tie", close: "Too close to call" },
     circuits: (n) => `${n.toLocaleString(LOC)} quantum circuits simulated`,
     fight: "Start the fight", again: "Fight again",
-    verdict: (c, q) => `Best classical ${c} · best quantum ${q} (held-out accuracy)`,
+    first: "1st split", range: (a, b) => `${a}–${b}`,
+    checking: (c, q, k, n) => `First split: best classical ${c}, best quantum ${q}. Checking on ${n} other random splits… ${k}/${n}`,
+    verdict: (n, cn, c, qn, q) => `Average accuracy over ${n} random splits: best classical ${cn}, ${c}; best quantum ${qn}, ${q}.`,
+    why: { clear: (g, m) => ` The gap (${g}) is larger than what changing the split can explain (${m}).`, close: (g, m) => ` The gap (${g}) is within what changing the split can explain (${m}).`, tie: () => "" },
     loaded: (f, n, a, na, b, nb) => `${f}: ${n} points, class A = ${a} (${na}, gold), class B = ${b} (${nb}, violet). Each axis is rescaled to the pad.`,
     other: (n, cs) => ` ${n} row${n > 1 ? "s" : ""} of ${cs} left out: the arena compares two classes.`,
     missing: (n) => ` ${n} row${n > 1 ? "s" : ""} with a missing or non-numeric value skipped.`,
@@ -27,10 +32,13 @@
     params: (p) => (p ? `${p} param.` : "SVM à noyau"),
     training: "entraînement…", waiting: "en attente", test: "test",
     need: "Dessinez au moins 4 points de chaque classe.",
-    winC: "Le classique gagne", winQ: "Le quantique gagne", tie: "Égalité",
+    win: { classical: "Le classique gagne", quantum: "Le quantique gagne", tie: "Égalité", close: "Trop proche pour trancher" },
     circuits: (n) => `${n.toLocaleString(LOC)} circuits quantiques simulés`,
     fight: "Lancer le combat", again: "Relancer le combat",
-    verdict: (c, q) => `Meilleur classique ${c} · meilleur quantique ${q} (précision sur les points mis de côté)`,
+    first: "1er découpage", range: (a, b) => `${a} à ${b}`,
+    checking: (c, q, k, n) => `Premier découpage : meilleur classique ${c}, meilleur quantique ${q}. Vérification sur ${n} autres découpages au hasard… ${k}/${n}`,
+    verdict: (n, cn, c, qn, q) => `Précision moyenne sur ${n} découpages au hasard : meilleur classique ${cn}, ${c} ; meilleur quantique ${qn}, ${q}.`,
+    why: { clear: (g, m) => ` L'écart (${g}) dépasse ce qu'un changement de découpage peut expliquer (${m}).`, close: (g, m) => ` L'écart (${g}) ne dépasse pas ce qu'un changement de découpage peut expliquer (${m}).`, tie: () => "" },
     loaded: (f, n, a, na, b, nb) => `${f} : ${n} points, classe A = ${a} (${na}, or), classe B = ${b} (${nb}, violet). Chaque axe est remis à l'échelle de la zone.`,
     other: (n, cs) => ` ${n} ligne${n > 1 ? "s" : ""} de ${cs} laissée${n > 1 ? "s" : ""} de côté : l'arène compare deux classes.`,
     missing: (n) => ` ${n} ligne${n > 1 ? "s" : ""} avec une valeur manquante ou non numérique ignorée${n > 1 ? "s" : ""}.`,
@@ -41,6 +49,7 @@
     unreadable: "Ce fichier n'a pas pu être lu comme du texte.",
   };
   const NF2 = new Intl.NumberFormat(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), f2 = (v) => NF2.format(v);
+  const NF3 = new Intl.NumberFormat(LOC, { minimumFractionDigits: 3, maximumFractionDigits: 3 }), f3 = (v) => NF3.format(v);
   const $ = (id) => document.getElementById(id);
   const pad = $("drawPad"), pctx = pad.getContext("2d");
   const GOLD = [245, 200, 96], VIOLET = [187, 166, 255], BG = [16, 13, 28];
@@ -160,25 +169,26 @@
     const nA = pts.filter((p) => p[2] > 0).length, nB = pts.length - nA;
     if (nA < 4 || nB < 4) { $("drawVerdict").textContent = T.need; return; }
     cancelAnimationFrame(raf);
-    // deterministic stratified 70/30 split
-    const r = ArenaModels.lcg(pts.length * 131 + 7), split = pts.map(() => false);
-    for (const s of [1, -1]) {
-      const idx = pts.map((p, i) => (p[2] === s ? i : -1)).filter((i) => i >= 0).sort(() => r.u() - 0.5);
-      idx.slice(0, Math.max(1, Math.round(idx.length * 0.3))).forEach((i) => { split[i] = true; });
-    }
-    const Xtr = [], Ytr = [];
-    pts.forEach((p, i) => { if (!split[i]) { Xtr.push([p[0], p[1]]); Ytr.push(p[2]); } });
-    const data = pts.slice();
-    run = { split, data, models: C.map((c) => ({ c, m: c.make().fit(Xtr, Ytr), done: false, drawn: 0, acc: null })), circuits: 0 };
-    $("drawFight").textContent = T.again; $("drawVerdict").textContent = ""; $("drawWinner").textContent = "";
+    const data = pts.map((p) => p.slice()), split = V.split(data, 0), [Xtr, Ytr] = V.training(data, split);
+    run = { split, data, models: C.map((c) => ({ c, m: c.make().fit(Xtr, Ytr), done: false, drawn: 0, acc: null })), circuits: 0, accs: [], live: false };
+    $("drawFight").textContent = T.again; $("drawVerdict").textContent = ""; $("drawWinner").textContent = ""; $("drawWinner").className = "";
     root.classList.add("running");
+    otherSplits(run);
     run.models.forEach((o) => { $(`st-${o.c.id}`).textContent = T.training; $(`acc-${o.c.id}`).textContent = "—"; $(`dm-${o.c.id}`).classList.remove("win"); });
     loop();
   }
-  function accuracy(m) {
-    let ok = 0, n = 0;
-    run.data.forEach((p, i) => { if (run.split[i]) { n++; if ((m.decision([p[0], p[1]]) > 0) === (p[2] > 0)) ok++; } });
-    return n ? ok / n : 0;
+  /* the nine other splits: in a worker while the first one plays, or one per task on a page without workers (file://) */
+  let worker = null;
+  function otherSplits(R) {
+    if (worker) worker.terminate();
+    const got = (d) => { if (run !== R) return; R.accs[d.s] = d.acc; progress(); };
+    const fallback = () => { let s = 1; const step = () => { if (run !== R || s >= V.SPLITS) return; if (!R.accs[s]) got({ s, acc: V.evaluate(R.data, s) }); s++; setTimeout(step, 30); }; setTimeout(step, 30); };
+    try {
+      worker = new Worker(new URL("arena-worker.js", SRC || location.href));
+      worker.onmessage = (e) => got(e.data);
+      worker.onerror = (e) => { e.preventDefault(); worker.terminate(); worker = null; fallback(); };
+      worker.postMessage({ pts: R.data, from: 1, to: V.SPLITS });
+    } catch (_) { worker = null; fallback(); }
   }
   function loop() {
     const t0 = performance.now(), active = run.models.filter((o) => !o.done);
@@ -198,7 +208,7 @@
       if (o.c.id === "qkernel" && m.K) circuits += m.K.length * m.K.length;      // one overlap circuit per pair
       if (o.c.id === "projected" && m.F) circuits += m.F.length;                  // one state per point, then local measurements
       $(`bar-${o.c.id}`).style.width = `${Math.round((o.done ? 1 : m.progress) * 100)}%`;
-      if (o.done && o.acc === null) { o.acc = accuracy(m); $(`acc-${o.c.id}`).textContent = f2(o.acc); $(`st-${o.c.id}`).textContent = ""; drawModelMap(o.c, m, run.split, run.data); }
+      if (o.done && o.acc === null) { o.acc = V.accuracy(m, run.data, run.split); $(`acc-${o.c.id}`).textContent = f2(o.acc); $(`st-${o.c.id}`).textContent = T.first; drawModelMap(o.c, m, run.split, run.data); }
       else if (!o.done && now - o.drawn > 220) { o.drawn = now; drawModelMap(o.c, m, run.split, run.data); }
     });
     run.circuits = circuits;
@@ -206,16 +216,21 @@
     if (run.models.every((o) => o.done)) return finish();
     raf = requestAnimationFrame(loop);
   }
-  function finish() {
+  function finish() {                            // the live split is over
+    run.live = true; run.accs[0] = run.models.map((o) => o.acc);
+    progress();
+  }
+  function progress() {
+    if (!run.live) return;
+    const done = run.accs.filter(Boolean).length, best = (fam) => Math.max(...run.models.filter((o) => o.c.family === fam).map((o) => o.acc));
+    if (done < V.SPLITS) { $("drawVerdict").textContent = T.checking(f2(best("classical")), f2(best("quantum")), done - 1, V.SPLITS - 1); return; }
     root.classList.remove("running");
-    const best = (fam) => Math.max(...run.models.filter((o) => o.c.family === fam).map((o) => o.acc));
-    const bc = best("classical"), bq = best("quantum");
-    const top = Math.max(bc, bq);
-    run.models.forEach((o) => { if (o.acc === top) $(`dm-${o.c.id}`).classList.add("win"); });
-    const w = Math.abs(bc - bq) < 0.01 ? T.tie : bc > bq ? T.winC : T.winQ;
-    $("drawWinner").textContent = w;
-    $("drawWinner").className = Math.abs(bc - bq) < 0.01 ? "" : bc > bq ? "c" : "q";
-    $("drawVerdict").textContent = T.verdict(f2(bc), f2(bq));
+    const v = V.verdict(run.data, run.accs), c = v.models[v.best.classical], q = v.models[v.best.quantum], clear = v.winner === "classical" || v.winner === "quantum";
+    v.models.forEach((m) => { $(`acc-${m.id}`).textContent = f2(m.mean); $(`st-${m.id}`).textContent = T.range(f2(m.min), f2(m.max)); });
+    if (clear) $(`dm-${v.winner === "classical" ? c.id : q.id}`).classList.add("win");
+    $("drawWinner").textContent = T.win[v.winner];
+    $("drawWinner").className = clear ? v.winner[0] : "";
+    $("drawVerdict").textContent = T.verdict(v.splits, T.names[c.id], f2(c.mean), T.names[q.id], f2(q.mean)) + T.why[clear ? "clear" : v.winner](f3(Math.abs(v.gap)), f3(v.margin));
   }
   $("drawFight").addEventListener("click", fight);
 
